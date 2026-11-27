@@ -5,8 +5,10 @@ use std::process::exit;
 use std::rc::Rc;
 use gtk4::{gdk, style_context_add_provider_for_display, Application, ApplicationWindow, Builder, CssProvider, GestureClick, HeaderBar, Stack, StackPage, StyleContext, Widget};
 use gtk4::prelude::{BoxExt, Cast, GestureSingleExt, GtkWindowExt, ListModelExt, ObjectExt, StyleContextExt, WidgetExt};
+use crate::gtk4::actions::window_actions::register_window_actions;
 //use crate::gtk4::actions::window_actions::{register_stack_actions, register_window_actions};
 use crate::gtk4::views::bottom_bar::BottomBar;
+use crate::gtk4::views::containers_view::ContainersView;
 use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::views::main_view::MainView;
 //use crate::gtk4::views::main_view::MainView;
@@ -158,9 +160,10 @@ impl MainWindow {
             views
         };
 
-        _self.add_view(Box::new(MainView::new(&_self)));
+        _self.add_view(Box::new(ContainersView::new(&_self)));
+        //_self.add_view(Box::new(MainView::new(&_self)));
 
-        //register_window_actions(&_self);
+        register_window_actions(&_self);
         //register_stack_actions(&_self);
 
         _self

@@ -2,6 +2,7 @@ use gtk4::{gdk, gio, style_context_add_provider_for_display, Application, Builde
 use gtk4::gio::{resources_register, ApplicationFlags, Resource};
 use gtk4::glib::Bytes;
 use gtk4::prelude::{ApplicationExt, ApplicationExtManual, FileExt, GtkApplicationExt, ObjectExt, StaticType, StyleContextExt};
+use crate::gtk4::actions::app_actions::register_app_actions;
 use crate::gtk4::windows::main_window::MainWindow;
 
 pub struct App {
@@ -53,7 +54,7 @@ impl App {
 
             MainWindow::new(&app);
 
-            //register_app_actions(&app);
+            register_app_actions(&app);
         });
 
         self.app.run();

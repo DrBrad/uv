@@ -25,7 +25,7 @@ windowhandle {
 
 #title_bar {
     min-height: 40px;
-    padding: 4px 8px;
+    padding: 0 8px;
     /*background: linear-gradient(90deg, @background 0%, @primary 20%, @background 40%);*/
 }
 
