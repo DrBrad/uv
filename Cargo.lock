@@ -1043,6 +1043,7 @@ dependencies = [
  "aead",
  "aes-gcm",
  "argon2",
+ "gio",
  "gtk4",
  "rand",
  "rusqlite",

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+    <requires lib="gtk+" version="4.0"/>
+
+    <object class="GtkBox" id="root">
+        <property name="name">video_view</property>
+        <property name="visible">True</property>
+        <property name="hexpand">true</property>
+        <property name="vexpand">true</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">20</property>
+
+        <child>
+            <object class="GtkVideo" id="video_player">
+                <property name="visible">True</property>
+                <property name="autoplay">true</property>
+                <property name="hexpand">true</property>
+                <property name="vexpand">true</property>
+            </object>
+        </child>
+    </object>
+</interface>

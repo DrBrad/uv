@@ -14,6 +14,7 @@ use crate::gtk4::views::main_view::MainView;
 //use crate::gtk4::views::main_view::MainView;
 use crate::gtk4::views::notification_view::{NotificationTypes, NotificationView};
 use crate::gtk4::views::title_bar::TitleBar;
+use crate::gtk4::views::video_view::VideoView;
 
 #[derive(Clone)]
 pub struct MainWindow {
@@ -162,6 +163,7 @@ impl MainWindow {
 
         _self.add_view(Box::new(ContainersView::new(&_self)));
         //_self.add_view(Box::new(MainView::new(&_self)));
+        _self.add_view(Box::new(VideoView::new(&_self)));
 
         register_window_actions(&_self);
         //register_stack_actions(&_self);
