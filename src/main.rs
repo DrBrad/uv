@@ -1,0 +1,12 @@
+mod utils;
+mod gtk4;
+use crate::gtk4::app::App;
+
+fn main() -> Result<(), rusqlite::Error> {
+    //init("password")
+
+    let app = App::new();
+    app.run();
+
+    Ok(())
+}

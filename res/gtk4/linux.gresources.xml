@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+    <gresource prefix="/com/uv/rust">
+        <file preprocess="xml-stripblanks">res/ui/uv_ui.xml</file>
+        <file alias="res/ui/title_bar.ui" preprocess="xml-stripblanks">res/ui/gtk4/linux/title_bar.ui</file>
+        <file alias="res/ui/bottom_bar.ui" preprocess="xml-stripblanks">res/ui/gtk4/bottom_bar.ui</file>
+        <file alias="res/ui/notification_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/notification_view.ui</file>
+
+
+        <file alias="res/ui/window.ui" preprocess="xml-stripblanks">res/ui/gtk4/window.ui</file>
+        <file alias="res/ui/window.css">res/ui/gtk4/window.css</file>
+        <file alias="res/ui/theme.css">res/ui/gtk4/linux/theme.css</file>
+
+
+
+
+
+        <file alias="res/ui/main_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/main_view.ui</file>
+        <file alias="res/ui/main_view.css">res/ui/gtk4/main_view.css</file>
+
+
+
+
+
+
+
+        <file preprocess="xml-stripblanks">res/icons/ic_launcher.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_launcher_small.svg</file>
+
+        <file alias="res/icons/ic_menu.svg" preprocess="xml-stripblanks">res/icons/linux/ic_menu.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_back.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_back_active.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_next.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_next_active.svg</file>
+
+        <file preprocess="xml-stripblanks">res/icons/ic_start.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_stop.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_restart.svg</file>
+
+        <file preprocess="xml-stripblanks">res/icons/ic_dialog_close.svg</file>
+
+        <file preprocess="xml-stripblanks">res/icons/ic_status_good.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_status_warning.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_status_severe.svg</file>
+
+        <file preprocess="xml-stripblanks">res/icons/ic_notification_info.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_notification_warning.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_notification_error.svg</file>
+
+
+
+
+
+        <file preprocess="xml-stripblanks">res/icons/ic_replay.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_dismiss.svg</file>
+
+        <file preprocess="xml-stripblanks">res/icons/ic_expand_less.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_expand_more.svg</file>
+
+    </gresource>
+</gresources>

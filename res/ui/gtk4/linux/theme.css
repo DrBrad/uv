@@ -1,0 +1,31 @@
+@define-color primary #fcba03;
+@define-color secondary #fcc630;
+
+@define-color background #040c17;
+@define-color background_secondary #141c27;
+@define-color background_shimmer #242c37;
+
+@define-color text_primary #e6e6e6;
+@define-color text_secondary #b3b3b3;
+
+@define-color white #ffffff;
+@define-color black #000000;
+
+@define-color ripple rgba(255, 255, 255, 0.15);
+@define-color error #f55442;
+
+@define-color purple #784da1;
+@define-color green #57965C;
+@define-color red #db5c5c;
+
+#main_window {
+    border: solid 1px @background_shimmer;
+}
+
+windowhandle {
+    min-height: 40px;
+}
+
+#header_bar {
+    padding: 0 8px 0 0;
+}

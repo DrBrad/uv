@@ -1,0 +1,32 @@
+cargo-features = ["profile-rustflags"]
+
+[package]
+name = "uv"
+version = "0.1.0"
+edition = "2024"
+
+[profile.dev]
+opt-level = 0
+debug = true
+rustflags = ["--cfg", "profile=\"debug\""]
+
+[profile.release]
+opt-level = 3
+debug = false
+rustflags = ["--cfg", "profile=\"release\""]
+
+[profile.nightly]
+inherits = "dev"
+opt-level = 0
+debug = true
+split-debuginfo = "off"
+rustflags = ["--cfg", "profile=\"nightly\""]
+
+[dependencies]
+rusqlite = { version = "0.43.0", features = ["bundled-sqlcipher-vendored-openssl"] }
+gtk4 = { version = "0.11.5" }
+aes-gcm = "0.11.1"
+aead = "0.6.1"
+argon2 = "0.6.0"
+zeroize = "1.9.2"
+rand = "0.10.4"

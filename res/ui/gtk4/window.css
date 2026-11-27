@@ -1,0 +1,319 @@
+* {
+    box-shadow: none;
+    text-shadow: none;
+}
+
+window {
+    background-color: @background;
+}
+
+
+
+
+tooltip {
+    border: solid 1px @background_shimmer;
+    border-radius: 0;
+    color: @text_primary;
+    background-color: @background;
+    font-size: 12px;
+}
+
+windowhandle {
+    min-height: 40px;
+}
+
+
+#title_bar {
+    min-height: 40px;
+    padding: 4px 8px;
+    /*background: linear-gradient(90deg, @background 0%, @primary 20%, @background 40%);*/
+}
+
+#main_window.maximized {
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+}
+
+#main_window.maximized #title_bar {
+    border-top: none;
+    border-left: none;
+    border-right: none;
+}
+
+
+#navigation_buttons #menu {
+    background-image: url('../icons/ic_menu.svg');
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+
+
+
+button {
+    border: none;
+}
+
+button:focus, button:checked {
+    outline: none;
+    border: none;
+}
+
+
+paned separator {
+    min-height: 10px;
+    background: none;
+}
+
+
+
+
+
+#navigation_options > button {
+    margin: 4px;
+}
+
+#navigation_buttons {
+    padding: 4px 0;
+}
+
+#navigation_options button,
+        #app_options button {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 4px;
+    border-radius: 6px;
+    background-color: transparent;
+    background-size: auto;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+#navigation_options button:hover,
+        #app_options button:hover {
+    background-color: @ripple;
+}
+
+#navigation_buttons #back {
+    background-image: url('../icons/ic_back.svg');
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#navigation_buttons #back.active {
+    background-image: url('../icons/ic_back_active.svg');
+}
+
+#navigation_buttons #next {
+    background-image: url('../icons/ic_next.svg');
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#navigation_buttons #next.active {
+    background-image: url('../icons/ic_next_active.svg');
+}
+
+
+
+
+#container_name {
+    color: @text_primary;
+    font-size: 14px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+menuitem {
+    border: none;
+    color: @text_primary;
+    font-size: 14px;
+}
+
+menuitem:hover {
+    background-color: @ripple;
+}
+
+menuitem menuitem {
+    margin: 0 5px;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+menuitem menuitem:hover {
+    background-color: @primary;
+}
+
+menu separator {
+    margin: 5px 0;
+    background-color: @border;
+}
+
+menu {
+    padding: 5px 0;
+    border-radius: 0;
+    border: solid 1px @border;
+    background-color: @background;
+}
+
+
+
+#bottom_bar {
+    padding: 4px 10px;
+    font-size: 12px;
+    color: @text_secondary;
+    background-color: @background;
+}
+
+#bottom_bar #license {
+    padding: 0 6px;
+    border-radius: 28px;
+    font-size: 10px;
+    color: @red;
+    border: solid 1px @red;
+}
+
+window.nightly #bottom_bar #license {
+    color: @purple;
+    border: solid 1px @purple;
+}
+
+window.release #bottom_bar #license {
+    color: @green;
+    border: solid 1px @green;
+}
+
+#bottom_bar button {
+    min-height: 0;
+    padding: 0;
+    border-radius: 6px;
+    border: none;
+    background-color: transparent;
+    background-size: auto;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+#bottom_bar button:hover {
+    background-color: @ripple;
+}
+
+#bottom_bar #warning {
+    background-image: url('../icons/ic_status_good.svg');
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#bottom_bar #warning.warning {
+    background-image: url('../icons/ic_status_warning.svg');
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#bottom_bar #warning.severe {
+    background-image: url('../icons/ic_status_severe.svg');
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+
+
+
+
+
+#notifications {
+    margin: 0 20px 10px 0;
+}
+
+#notification {
+    padding: 15px;
+    border-radius: 10px;
+    background-color: @background_shimmer;
+}
+
+#notification label {
+    color: @text_primary;
+    font-size: 14px;
+}
+
+#notification #title {
+    font-weight: bold;
+}
+
+#notification #close {
+    border: 4px;
+    border-radius: 100%;
+    background-image: url('../icons/ic_dialog_close.svg');
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#notification button {
+    min-width: 0;
+    min-height: 0;
+    padding: 4px;
+    border-radius: 6px;
+    background-color: transparent;
+    background-size: auto;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+#notification button:hover {
+    background-color: @ripple;
+}
+
+
+
+
+
+
+/*
+scrollbar {
+    min-width: 5px;
+    min-height: 5px;
+    border: none;
+}
+*/
+
+scrollbar {
+    all: unset;
+    background: transparent;
+}
+
+scrollbar trough {
+    all: unset;
+    background: transparent; /* or match background */
+}
+
+scrollbar slider {
+    all: unset;
+    min-width: 8px;
+    min-height: 8px;
+    border-radius: 4px;
+    box-shadow: none;
+    background-color: #5a5a5a;
+}
+
+scrollbar.vertical slider {
+    margin: 5px 2px 5px 0;
+}
+
+scrollbar.horizontal slider {
+    margin: 0 5px 2px 5px;
+}
+
+overshoot {
+    background-image: linear-gradient(transparent, transparent);
+}

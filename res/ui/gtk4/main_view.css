@@ -1,0 +1,36 @@
+entry selection {
+    background-color: @primary;
+    color: @text_primary;
+}
+
+#main_view #side_navbar {
+    padding: 4px;
+}
+
+#main_view #side_navbar button {
+    min-width: 0;
+    padding: 4px;
+    border-radius: 6px;
+    border: none;
+    background-color: transparent;
+    background-size: auto;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+#main_view #side_navbar button.selected,
+        #main_view #side_navbar button:hover {
+    background-color: @ripple;
+}
+
+#main_view #side_navbar #terminal {
+    background-image: url('../icons/ic_expand_more.svg');
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#main_view #side_navbar #plugins {
+    background-image: url('../icons/ic_expand_less.svg');
+    background-position: center;
+    background-repeat: no-repeat;
+}
