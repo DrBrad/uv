@@ -23,11 +23,15 @@ split-debuginfo = "off"
 rustflags = ["--cfg", "profile=\"nightly\""]
 
 [dependencies]
+gtk4 = "0.11.5"
+gio = "0.22.11"
+gstreamer = "0.25.4"
+gstreamer-video = "0.25.4"
+
 rusqlite = { version = "0.43.0", features = ["bundled-sqlcipher-vendored-openssl"] }
-gtk4 = { version = "0.11.5" }
+
 aes-gcm = "0.11.1"
 aead = "0.6.1"
 argon2 = "0.6.0"
 zeroize = "1.9.2"
 rand = "0.10.4"
-gio = "0.22.11"

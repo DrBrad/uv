@@ -101,7 +101,7 @@ pub fn register_window_actions(window: &MainWindow) {
     });
     window.window.add_action(&action);
 }
-/*
+
 pub fn register_stack_actions(window: &MainWindow) {
     let action = SimpleAction::new("view", Some(&VariantTy::new("a{sv}").unwrap()));
     //let action = SimpleAction::new("open", Some(&glib::VariantTy::BYTE_STRING));//Some(&glib::VariantTy::ANY));
@@ -113,6 +113,7 @@ pub fn register_stack_actions(window: &MainWindow) {
                     if let Some(name) = dict.lookup::<String>("name").ok().unwrap() {
                         let view = match name.as_str() {
                             "main_view" => {
+                                /*
                                 if let Some(_type) = dict.lookup::<String>("type").ok().unwrap() {
                                     match _type.as_str() {
                                         "device" => {
@@ -127,6 +128,8 @@ pub fn register_stack_actions(window: &MainWindow) {
                                 } else {
                                     unimplemented!()
                                 }
+                                */
+                                unimplemented!()
                             }
                             _ => unimplemented!()
                         };
@@ -191,7 +194,6 @@ pub fn register_stack_actions(window: &MainWindow) {
     });
     window.window.add_action(&action);
 }
-*/
 
 pub fn open_about_dialog(window: &Window) {
     let icon_paintable = Texture::from_resource("/com/uv/rust/res/icons/ic_launcher.svg");

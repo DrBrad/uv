@@ -163,7 +163,7 @@ impl MainWindow {
 
         _self.add_view(Box::new(ContainersView::new(&_self)));
         //_self.add_view(Box::new(MainView::new(&_self)));
-        _self.add_view(Box::new(VideoView::new(&_self)));
+        //_self.add_view(Box::new(VideoView::new(&_self)));
 
         register_window_actions(&_self);
         //register_stack_actions(&_self);

@@ -1,10 +1,13 @@
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video};
+use gstreamer::prelude::ObjectExt;
+use gstreamer_video::gst;
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture};
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
-use gtk4::prelude::{ActionMapExt, ButtonExt, Cast, StyleContextExt, WidgetExt};
+use gtk4::prelude::{ActionMapExt, BoxExt, ButtonExt, Cast, MediaStreamExt, StyleContextExt, WidgetExt};
+use gstreamer::prelude::ElementExt;
 use crate::gtk4::views::container_list_item::ContainerListItem;
 use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
@@ -28,10 +31,73 @@ impl VideoView {
 
 
 
+        /*
         let video_player: Video = builder
             .object("video_player")
             .expect("Couldn't find 'video_player' in video_view.ui");
         video_player.set_file(Some(&gio::File::for_path("/Users/brad/Downloads/bunny.mp4")));
+
+        if let Some(stream) = video_player.media_stream() {
+            stream.connect_prepared_notify(|stream| {
+                println!("Prepared: {}", stream.is_prepared());
+                println!("Playing: {}", stream.is_playing());
+
+                if let Some(error) = stream.error() {
+                    println!("Error: {}", error);
+                }
+            });
+        }
+        */
+        gst::init().unwrap();
+
+        let video_container: gtk4::Box = builder
+            .object("video_container")
+            .expect("Couldn't find video_container");
+
+        // Create GStreamer pipeline
+        let pipeline = gst::ElementFactory::make("playbin")
+            .build().unwrap();
+
+        // Create GTK4 paintable sink
+        let sink = gst::ElementFactory::make("gtk4paintablesink")
+            .build().unwrap();
+
+        // Set video output
+        pipeline.set_property("video-sink", &sink);
+
+        // Get the paintable
+        let paintable = sink.property::<gtk4::gdk::Paintable>("paintable");
+
+        // Create GTK picture
+        let picture = Picture::for_paintable(&paintable);
+
+        picture.set_hexpand(true);
+        picture.set_vexpand(true);
+        picture.set_can_shrink(true);
+
+        video_container.append(&picture);
+
+        // Set video file
+        let uri = gst::glib::filename_to_uri(
+            "/Users/brad/Downloads/bunny.mp4",
+            None
+        ).unwrap();
+
+        pipeline.set_property("uri", uri);
+        match pipeline.set_state(gst::State::Playing) {
+            Ok(gst::StateChangeSuccess::Success) => {
+                println!("Playback started successfully");
+            }
+            Ok(gst::StateChangeSuccess::Async) => {
+                println!("Playback is starting asynchronously");
+            }
+            Ok(gst::StateChangeSuccess::NoPreroll) => {
+                println!("Pipeline does not require preroll");
+            }
+            Err(err) => {
+                eprintln!("Failed to start playback: {}", err);
+            }
+        }
 
         Self {
             //show_title_bar,

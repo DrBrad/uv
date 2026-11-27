@@ -11,9 +11,8 @@
         <property name="spacing">20</property>
 
         <child>
-            <object class="GtkVideo" id="video_player">
+            <object class="GtkBox" id="video_container">
                 <property name="visible">True</property>
-                <property name="autoplay">true</property>
                 <property name="hexpand">true</property>
                 <property name="vexpand">true</property>
             </object>
