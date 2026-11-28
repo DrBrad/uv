@@ -5,3 +5,16 @@
     border-radius: 10px;
 }
 
+#media_view {
+    padding: 15px;
+}
+
+#media_view #title {
+    font-weight: bold;
+    color: @text_primary;
+}
+
+#media_view #video_player {
+    background-color: @black;
+}
+

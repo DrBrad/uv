@@ -14,8 +14,8 @@ use crate::gtk4::windows::main_window::MainWindow;
 
 pub struct VideoView {
     pub root: gtk4::Box,
-    pub media_container: gtk4::Box,
-    pub video_container: gtk4::Box
+    pub video_player: gtk4::Box,
+    pub media_view: gtk4::Box
 }
 
 impl VideoView {
@@ -50,13 +50,13 @@ impl VideoView {
             });
         }
         */
-        let media_container: gtk4::Box = builder
-            .object("media_container")
-            .expect("Couldn't find 'media_container' in video_view.ui");
+        let media_view: gtk4::Box = builder
+            .object("media_view")
+            .expect("Couldn't find 'media_view' in video_view.ui");
 
-        let video_container: gtk4::Box = builder
-            .object("video_container")
-            .expect("Couldn't find 'video_container' in video_view.ui");
+        let video_player: gtk4::Box = builder
+            .object("video_player")
+            .expect("Couldn't find 'video_player' in video_view.ui");
 
         let title: Label = builder
             .object("title")
@@ -87,7 +87,7 @@ impl VideoView {
         picture.set_vexpand(true);
         picture.set_can_shrink(true);
 
-        video_container.append(&picture);
+        video_player.append(&picture);
 
         // Set video file
         let uri = gst::glib::filename_to_uri(
@@ -115,8 +115,8 @@ impl VideoView {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),
             root,
-            media_container,
-            video_container,
+            video_player,
+            media_view,
             //sidebar,
             //event_listener
         }
