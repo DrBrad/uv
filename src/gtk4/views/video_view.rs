@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use gstreamer::prelude::ObjectExt;
 use gstreamer_video::gst;
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture};
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label};
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, BoxExt, ButtonExt, Cast, MediaStreamExt, StyleContextExt, WidgetExt};
@@ -57,6 +57,11 @@ impl VideoView {
         let video_container: gtk4::Box = builder
             .object("video_container")
             .expect("Couldn't find 'video_container' in video_view.ui");
+
+        let title: Label = builder
+            .object("title")
+            .expect("Couldn't find 'title' in video_view.ui");
+        title.set_label("TEST VIDEO");
 
         gst::init().unwrap();
 

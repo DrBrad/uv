@@ -33,6 +33,13 @@
                         <property name="vexpand">true</property>
                         <property name="orientation">vertical</property>
                         <property name="spacing">20</property>
+
+                        <child>
+                            <object class="GtkLabel" id="title">
+                                <property name="name">title</property>
+                                <property name="visible">True</property>
+                            </object>
+                        </child>
                     </object>
                 </child>
             </object>
