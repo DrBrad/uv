@@ -33,23 +33,6 @@ impl VideoView {
 
 
 
-        /*
-        let video_player: Video = builder
-            .object("video_player")
-            .expect("Couldn't find 'video_player' in video_view.ui");
-        video_player.set_file(Some(&gio::File::for_path("/Users/brad/Downloads/bunny.mp4")));
-
-        if let Some(stream) = video_player.media_stream() {
-            stream.connect_prepared_notify(|stream| {
-                println!("Prepared: {}", stream.is_prepared());
-                println!("Playing: {}", stream.is_playing());
-
-                if let Some(error) = stream.error() {
-                    println!("Error: {}", error);
-                }
-            });
-        }
-        */
         let media_view: gtk4::Box = builder
             .object("media_view")
             .expect("Couldn't find 'media_view' in video_view.ui");
@@ -58,29 +41,21 @@ impl VideoView {
             .object("video_player")
             .expect("Couldn't find 'video_player' in video_view.ui");
 
-        let title: Label = builder
-            .object("title")
-            .expect("Couldn't find 'title' in video_view.ui");
-        title.set_label("TEST VIDEO");
+
+
 
         gst::init().unwrap();
 
-
-        // Create GStreamer pipeline
         let pipeline = gst::ElementFactory::make("playbin")
             .build().unwrap();
 
-        // Create GTK4 paintable sink
         let sink = gst::ElementFactory::make("gtk4paintablesink")
             .build().unwrap();
 
-        // Set video output
         pipeline.set_property("video-sink", &sink);
 
-        // Get the paintable
         let paintable = sink.property::<gtk4::gdk::Paintable>("paintable");
 
-        // Create GTK picture
         let picture = Picture::for_paintable(&paintable);
 
         picture.set_hexpand(true);
@@ -89,7 +64,6 @@ impl VideoView {
 
         video_player.append(&picture);
 
-        // Set video file
         let uri = gst::glib::filename_to_uri(
             "/Users/brad/Downloads/bunny.mp4",
             None
@@ -110,6 +84,24 @@ impl VideoView {
                 eprintln!("Failed to start playback: {}", err);
             }
         }
+
+
+
+
+
+
+
+        let title: Label = builder
+            .object("title")
+            .expect("Couldn't find 'title' in video_view.ui");
+        title.set_label("TEST VIDEO");
+
+
+
+
+
+
+
 
         Self {
             //show_title_bar,
