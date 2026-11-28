@@ -13,7 +13,9 @@ use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
 
 pub struct VideoView {
-    pub root: gtk4::Box
+    pub root: gtk4::Box,
+    pub media_container: gtk4::Box,
+    pub video_container: gtk4::Box
 }
 
 impl VideoView {
@@ -48,11 +50,16 @@ impl VideoView {
             });
         }
         */
-        gst::init().unwrap();
+        let media_container: gtk4::Box = builder
+            .object("media_container")
+            .expect("Couldn't find 'media_container' in video_view.ui");
 
         let video_container: gtk4::Box = builder
             .object("video_container")
-            .expect("Couldn't find video_container");
+            .expect("Couldn't find 'video_container' in video_view.ui");
+
+        gst::init().unwrap();
+
 
         // Create GStreamer pipeline
         let pipeline = gst::ElementFactory::make("playbin")
@@ -103,6 +110,8 @@ impl VideoView {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),
             root,
+            media_container,
+            video_container,
             //sidebar,
             //event_listener
         }

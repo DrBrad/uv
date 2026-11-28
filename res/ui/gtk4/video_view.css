@@ -1,0 +1,7 @@
+#video_view {
+    padding: 20px 160px;
+    margin: 0 10px;
+    background-color: @background_secondary;
+    border-radius: 10px;
+}
+
