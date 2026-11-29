@@ -9,12 +9,7 @@ fn main() -> Result<(), rusqlite::Error> {
     //init("password")
 
     let app = App::new();
-    //app.run();
-
-
-    println!("{}", read_container_title(
-        "/Users/brad/Downloads/z/bla.uv"
-    ).unwrap());
+    app.run();
 
     Ok(())
 }
