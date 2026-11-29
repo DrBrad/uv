@@ -5,7 +5,7 @@
 }
 
 #media_view {
-    padding: 15px;
+    padding-bottom: 15px;
 }
 
 #media_view #title {
@@ -13,7 +13,9 @@
     color: @text_primary;
 }
 
-#media_view #video_player {
+#video_player picture {
     background-color: @black;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
 }
 

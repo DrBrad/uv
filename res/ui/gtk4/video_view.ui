@@ -20,6 +20,7 @@
 
                 <child>
                     <object class="GtkBox" id="media_view">
+                        <property name="name">media_view</property>
                         <property name="visible">True</property>
                         <property name="hexpand">true</property>
                         <property name="vexpand">true</property>
@@ -28,6 +29,7 @@
 
                         <child>
                             <object class="GtkBox" id="video_player">
+                                <property name="name">video_player</property>
                                 <property name="visible">True</property>
                                 <property name="hexpand">true</property>
                                 <property name="vexpand">true</property>
