@@ -33,7 +33,6 @@
                                 <property name="visible">True</property>
                                 <property name="hexpand">true</property>
                                 <property name="vexpand">true</property>
-                                <property name="height-request">500</property>
                             </object>
                         </child>
 
