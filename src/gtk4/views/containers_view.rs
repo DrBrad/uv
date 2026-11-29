@@ -1,10 +1,12 @@
 use std::cell::RefCell;
+use std::fs;
 use std::path::PathBuf;
 use std::rc::Rc;
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox};
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, ButtonExt, Cast, StyleContextExt, WidgetExt};
+use crate::CONTAINER_PATH;
 use crate::gtk4::views::container_list_item::ContainerListItem;
 use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
@@ -35,6 +37,7 @@ impl ContainersView {
 
 
 
+
         /*
         devices_list.connect_row_activated({
             let window = window.window.clone();
@@ -60,6 +63,7 @@ impl ContainersView {
         });
         */
 
+        /*
         let mut container_list_item = Vec::new();
         let mut if_map = Vec::new();
 
@@ -67,6 +71,43 @@ impl ContainersView {
         containers_list.append(&container_item.root);
         if_map.push((0, -1));
         container_list_item.push(container_item);
+        */
+
+
+
+        match fs::read_dir(CONTAINER_PATH) {
+            Ok(entries) => {
+                for entry in entries {
+                    match entry {
+                        Ok(entry) => {
+                            let file_path = entry.path();
+
+                            if file_path.is_file() {
+                                match fs::canonicalize(&file_path) {
+                                    Ok(full_path) => {
+                                        println!("{}", full_path.display());
+                                        let container_item = ContainerListItem::from_path(full_path);
+                                        containers_list.append(&container_item.root);
+                                    }
+                                    Err(e) => {
+                                        eprintln!("Failed to resolve full path: {}", e);
+                                    }
+                                }
+                            }
+                        }
+                        Err(e) => {
+                            eprintln!("Failed to read directory entry: {}", e);
+                        }
+                    }
+                }
+            }
+            Err(e) => {
+                eprintln!("Failed to open directory '{}': {}", CONTAINER_PATH, e);
+            }
+        }
+
+
+
 
         /*
         let mut i = 1;
