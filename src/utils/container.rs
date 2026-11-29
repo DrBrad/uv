@@ -16,13 +16,13 @@ use argon2::{
 };
 
 use zeroize::Zeroizing;
-
+use crate::utils::container;
 // ==================================================
 // CONSTANTS
 // ==================================================
 
 const MAGIC: &[u8; 8] = b"BLACON01";
-const VERSION: u32 = 2;
+const VERSION: u32 = 1;
 
 const MAX_FILES: usize = 1000;
 const MAX_FREE_BLOCKS: usize = 10000;
@@ -33,7 +33,8 @@ const NONCE_SIZE: usize = 12;
 const TAG_SIZE: usize = 16;
 const VERIFY_SIZE: usize = NONCE_SIZE + TAG_SIZE;
 
-const HEADER_SIZE: u64 = 72;
+const TITLE_SIZE: usize = 256;
+const HEADER_SIZE: u64 = 328;
 const ENTRY_SIZE: u64 = 283;
 const FREE_ENTRY_SIZE: u64 = 16;
 
@@ -62,11 +63,13 @@ struct FreeBlock {
     size: u64,
 }
 
-struct Container {
+pub struct Container {
     file: File,
     files: Vec<FileEntry>,
     free_blocks: Vec<FreeBlock>,
     next_id: u64,
+
+    title: String,
 
     salt: [u8; SALT_SIZE],
     verifier: [u8; VERIFY_SIZE],
@@ -237,6 +240,7 @@ fn decrypt_data(
 
 fn write_header(
     file: &mut File,
+    title: &str,
     file_count: usize,
     free_count: usize,
     next_id: u64,
@@ -252,10 +256,26 @@ fn write_header(
         ));
     }
 
+    if title.len() > TITLE_SIZE {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "Archive title too long",
+        ));
+    }
+
     file.seek(SeekFrom::Start(0))?;
 
+    // Existing header.
     file.write_all(MAGIC)?;
     file.write_all(&VERSION.to_le_bytes())?;
+
+    // Unencrypted archive title.
+    let mut title_buffer = [0u8; TITLE_SIZE];
+
+    title_buffer[..title.len()]
+        .copy_from_slice(title.as_bytes());
+
+    file.write_all(&title_buffer)?;
 
     file.write_all(
         &(file_count as u32).to_le_bytes(),
@@ -587,11 +607,11 @@ impl Container {
     // CREATE
     // --------------------------------------------------
 
-    fn create(
+    pub fn create(
         path: &str,
+        title: &str,
         password: &str,
     ) -> io::Result<Self> {
-
         let mut salt = [0u8; SALT_SIZE];
 
         rand::fill(&mut salt);
@@ -623,6 +643,7 @@ impl Container {
 
         write_header(
             &mut file,
+            title,
             0,
             0,
             1,
@@ -634,6 +655,7 @@ impl Container {
 
         Ok(Self {
             file,
+            title: title.to_string(),
             files: Vec::new(),
             free_blocks: Vec::new(),
             next_id: 1,
@@ -643,15 +665,51 @@ impl Container {
         })
     }
 
+    pub fn create_from_files(
+        container_path: &str,
+        title: &str,
+        source_files: &[&str],
+        password: &str,
+    ) -> io::Result<Self> {
+        let mut container = Container::create(
+            container_path,
+            title,
+            password,
+        )?;
+
+        for source in source_files {
+            let source_path = Path::new(source);
+            let name = source_path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .ok_or_else(|| io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "Invalid filename",
+                ))?
+                .to_string();
+
+            container.insert(
+                source,
+                &name,
+            )?;
+        }
+
+        println!(
+            "Created encrypted container with {} files",
+            container.files.len(),
+        );
+
+        Ok(container)
+    }
+
     // --------------------------------------------------
     // OPEN
     // --------------------------------------------------
 
-    fn open(
+    pub fn open(
         path: &str,
         password: &str,
     ) -> io::Result<Self> {
-
         let mut file = OpenOptions::new()
             .read(true)
             .write(true)
@@ -664,7 +722,6 @@ impl Container {
         }
 
         let mut magic = [0u8; 8];
-
         file.read_exact(&mut magic)?;
 
         if &magic != MAGIC {
@@ -674,6 +731,9 @@ impl Container {
         }
 
         let mut version = [0u8; 4];
+        file.read_exact(&mut version)?;
+
+        let mut title = [0u8; TITLE_SIZE];
         let mut file_count = [0u8; 4];
         let mut free_count = [0u8; 4];
         let mut next_id = [0u8; 8];
@@ -681,7 +741,19 @@ impl Container {
         let mut salt = [0u8; SALT_SIZE];
         let mut verifier = [0u8; VERIFY_SIZE];
 
-        file.read_exact(&mut version)?;
+
+        file.read_exact(&mut title)?;
+
+        let end = title.iter()
+            .position(|&byte| byte == 0)
+            .unwrap_or(TITLE_SIZE);
+
+        let title = std::str::from_utf8(
+            &title[..end]
+        ).map_err(|_| invalid_data(
+            "Invalid archive title encoding",
+        ))?;
+
         file.read_exact(&mut file_count)?;
         file.read_exact(&mut free_count)?;
         file.read_exact(&mut next_id)?;
@@ -748,6 +820,7 @@ impl Container {
 
         Ok(Self {
             file,
+            title: title.to_string(),
             files,
             free_blocks,
             next_id: u64::from_le_bytes(next_id),
@@ -761,8 +834,7 @@ impl Container {
     // SAVE
     // --------------------------------------------------
 
-    fn save(&mut self) -> io::Result<()> {
-
+    pub fn save(&mut self) -> io::Result<()> {
         save_free_blocks(
             &mut self.file,
             &self.free_blocks,
@@ -770,6 +842,7 @@ impl Container {
 
         write_header(
             &mut self.file,
+            &self.title,
             self.files.len(),
             self.free_blocks.len(),
             self.next_id,
@@ -784,8 +857,7 @@ impl Container {
     // FILE LOOKUP
     // --------------------------------------------------
 
-    fn file_exists(&self, name: &str) -> bool {
-
+    pub fn file_exists(&self, name: &str) -> bool {
         self.files.iter().any(
             |entry| entry.name == name
         )
@@ -795,7 +867,7 @@ impl Container {
     // INSERT FILE
     // --------------------------------------------------
 
-    fn insert(
+    pub fn insert(
         &mut self,
         source_path: &str,
         container_path: &str,
@@ -898,7 +970,7 @@ impl Container {
     // EXTRACT ONE FILE
     // --------------------------------------------------
 
-    fn extract_file(
+    pub fn extract_file(
         &mut self,
         name: &str,
         output_directory: &str,
@@ -964,7 +1036,7 @@ impl Container {
     // EXTRACT ALL FILES
     // --------------------------------------------------
 
-    fn extract_all(
+    pub fn extract_all(
         &mut self,
         output_directory: &str,
     ) -> io::Result<()> {
@@ -991,7 +1063,7 @@ impl Container {
     // REMOVE FILE
     // --------------------------------------------------
 
-    fn remove_file(
+    pub fn remove_file(
         &mut self,
         name: &str,
     ) -> io::Result<()> {
@@ -1045,46 +1117,46 @@ impl Container {
     }
 }
 
-// ==================================================
-// CREATE CONTAINER FROM SOURCE FILES
-// ==================================================
+pub fn read_container_title(
+    path: &str,
+) -> io::Result<String> {
+    let mut file = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(path)?;
 
-fn create_container(
-    container_path: &str,
-    source_files: &[&str],
-    password: &str,
-) -> io::Result<()> {
-
-    let mut container = Container::create(
-        container_path,
-        password,
-    )?;
-
-    for source in source_files {
-
-        let source_path = Path::new(source);
-
-        let name = source_path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .ok_or_else(|| io::Error::new(
-                io::ErrorKind::InvalidInput,
-                "Invalid filename",
-            ))?
-            .to_string();
-
-        container.insert(
-            source,
-            &name,
-        )?;
+    if file.metadata()?.len() < HEADER_SIZE {
+        return Err(invalid_data(
+            "Incomplete container header",
+        ));
     }
 
-    println!(
-        "Created encrypted container with {} files",
-        container.files.len(),
-    );
+    let mut magic = [0u8; 8];
+    file.read_exact(&mut magic)?;
 
-    Ok(())
+    if &magic != MAGIC {
+        return Err(invalid_data(
+            "Invalid container",
+        ));
+    }
+
+    let mut version = [0u8; 4];
+    file.read_exact(&mut version)?;
+
+    let mut title = [0u8; TITLE_SIZE];
+    file.read_exact(&mut title)?;
+
+    let end = title.iter()
+        .position(|&byte| byte == 0)
+        .unwrap_or(TITLE_SIZE);
+
+    let title = std::str::from_utf8(
+        &title[..end]
+    ).map_err(|_| invalid_data(
+        "Invalid archive title encoding",
+    ))?;
+
+    Ok(title.to_string())
 }
 
 // ==================================================
