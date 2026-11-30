@@ -8,7 +8,7 @@ use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::views::lock_view::LockView;
 use crate::gtk4::views::main_view::MainView;
 use crate::gtk4::windows::main_window::MainWindow;
-use crate::utils::container::Container;
+use crate::utils::filesystem::FileSystem;
 
 pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
     let actions = SimpleActionGroup::new();
@@ -43,7 +43,7 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
             let password = password.text().to_string();
             println!("SUBMIT {}", password);
 
-            match Container::open(&container_path, &password) {
+            match FileSystem::open(&container_path, &password) {
                 Ok(container) => {
                     pop_stack(&window.stack);
                     window.add_view(MainView::from_container(&window, container).upcast());
