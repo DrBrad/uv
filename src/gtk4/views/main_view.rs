@@ -77,4 +77,8 @@ impl Stackable for MainView {
 
     fn on_destroy(&self) {
     }
+
+    fn upcast(self) -> Box<dyn Stackable> {
+        Box::new(self)
+    }
 }

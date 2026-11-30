@@ -13,4 +13,6 @@ pub trait Stackable {
     fn on_pause(&self);
 
     fn on_destroy(&self);
+
+    fn upcast(self) -> Box<dyn Stackable>;
 }

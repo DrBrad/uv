@@ -107,4 +107,8 @@ impl Stackable for ContainersView {
 
     fn on_destroy(&self) {
     }
+
+    fn upcast(self) -> Box<dyn Stackable> {
+        Box::new(self)
+    }
 }

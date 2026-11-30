@@ -3,8 +3,9 @@ use std::path::{Path, PathBuf};
 use gtk4::gio::{File, SimpleAction};
 use gtk4::glib::{VariantDict, VariantTy};
 use gtk4::prelude::{ActionMapExt, Cast, FileChooserExt, FileChooserExtManual, FileExt, GtkWindowExt, ListModelExt, NativeDialogExt, StyleContextExt, WidgetExt};
-use gtk4::{AboutDialog, FileChooserAction, FileChooserNative, ResponseType, StackPage, Window};
+use gtk4::{AboutDialog, FileChooserAction, FileChooserNative, ResponseType, Stack, StackPage, Widget, Window};
 use gtk4::gdk::Texture;
+use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::views::lock_view::LockView;
 use crate::gtk4::views::main_view::MainView;
 use crate::gtk4::windows::main_window::MainWindow;
@@ -108,6 +109,7 @@ pub fn register_stack_actions(window: &MainWindow) {
     //let action = SimpleAction::new("open", Some(&glib::VariantTy::BYTE_STRING));//Some(&glib::VariantTy::ANY));
     action.connect_activate({
         let window = window.clone();
+        let stack = window.stack.clone();
         move |_, param| {
             if let Some(param) = param {
                 if let Some(dict) = param.get::<VariantDict>() {
@@ -115,12 +117,12 @@ pub fn register_stack_actions(window: &MainWindow) {
                         let view = match name.as_str() {
                             "lock_view" => {
                                 let container_path = dict.lookup::<String>("container").ok().unwrap().unwrap();
-                                Box::new(LockView::from_container(&window, &container_path))
+                                LockView::from_container(&window, &container_path).upcast()
                             }
                             "main_view" => {
+                                pop_page(&stack);
                                 let container_path = dict.lookup::<String>("container").ok().unwrap().unwrap();
-                                //Box::new(MainView::from_container(&window, &container_path))
-                                unimplemented!()
+                                MainView::from_container(&window, &container_path).upcast()
                             }
                             _ => unimplemented!()
                         };
@@ -184,6 +186,21 @@ pub fn register_stack_actions(window: &MainWindow) {
         }
     });
     window.window.add_action(&action);
+}
+
+fn pop_page(stack: &Stack) {
+    let pages = stack.pages();
+
+    if pages.n_items() <= 1 {
+        return;
+    }
+
+    let child = pages.item(pages.n_items() - 1)
+        .expect("Failed to get page")
+        .downcast::<StackPage>()
+        .expect("Item is not a StackPage").child();
+
+    stack.remove(&child);
 }
 
 pub fn open_about_dialog(window: &Window) {

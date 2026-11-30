@@ -1,11 +1,13 @@
 use gio::{SimpleAction, SimpleActionGroup};
-use gio::prelude::ActionMapExt;
+use gio::glib::{Variant, VariantDict};
+use gio::prelude::{ActionGroupExt, ActionMapExt};
 use gtk4::Application;
 use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
 use crate::gtk4::views::lock_view::LockView;
+use crate::gtk4::windows::main_window::MainWindow;
 use crate::utils::container::Container;
 
-pub fn register_lock_actions(lock_view: &LockView) {
+pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
     let actions = SimpleActionGroup::new();
 
     lock_view.root.insert_action_group("lock", Some(&actions));
@@ -31,7 +33,7 @@ pub fn register_lock_actions(lock_view: &LockView) {
 
     let action = SimpleAction::new("submit", None);
     action.connect_activate({
-        //let window = window.window.clone();
+        let window = window.window.clone();
         let password = lock_view.password.clone();
         let container_path = lock_view.container_path.clone();
         move |_, _| {
@@ -41,22 +43,17 @@ pub fn register_lock_actions(lock_view: &LockView) {
             match Container::open(&container_path, &password) {
                 Ok(_) => {
                     println!("CONTAINER OPEN");
+
+                    let mut dict = VariantDict::new(None);
+                    dict.insert_value("name", &Variant::from("main_view"));
+                    dict.insert_value("container", &Variant::from(&container_path));
+                    let params = dict.end();
+                    ActionGroupExt::activate_action(&window, "view", Some(&params));
                 }
                 Err(e) => {
                     eprintln!("Failed to open container: {}", e);
                 }
             }
-
-            /*
-            match Profile::load(&password) {
-                Ok(profile) => {
-                    ActionGroupExt::activate_action(&window, "view", None);//Some(&params));
-                }
-                Err(_) => {
-                    println!("Invalid password");
-                }
-            }
-            */
         }
     });
     actions.add_action(&action);

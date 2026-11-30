@@ -42,6 +42,14 @@ impl LockView {
             .object("password_toggle")
             .expect("Couldn't find 'password_toggle' in lock_view.ui");
 
+        let submit: Button = builder
+            .object("submit")
+            .expect("Couldn't find 'submit' in lock_view.ui");
+
+        password.connect_activate(move |_| {
+            submit.emit_clicked();
+        });
+
         let _self = Self {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),
@@ -53,7 +61,7 @@ impl LockView {
             //event_listener
         };
 
-        register_lock_actions(&_self);
+        register_lock_actions(&window, &_self);
 
         _self
     }
@@ -82,5 +90,9 @@ impl Stackable for LockView {
     }
 
     fn on_destroy(&self) {
+    }
+
+    fn upcast(self) -> Box<dyn Stackable> {
+        Box::new(self)
     }
 }
