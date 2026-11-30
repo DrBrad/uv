@@ -3,7 +3,10 @@ use gio::glib::{Variant, VariantDict};
 use gio::prelude::{ActionGroupExt, ActionMapExt};
 use gtk4::Application;
 use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
+use crate::gtk4::actions::window_actions::pop_stack;
+use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::views::lock_view::LockView;
+use crate::gtk4::views::main_view::MainView;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::utils::container::Container;
 
@@ -33,7 +36,7 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
 
     let action = SimpleAction::new("submit", None);
     action.connect_activate({
-        let window = window.window.clone();
+        let window = window.clone();
         let password = lock_view.password.clone();
         let container_path = lock_view.container_path.clone();
         move |_, _| {
@@ -41,14 +44,9 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
             println!("SUBMIT {}", password);
 
             match Container::open(&container_path, &password) {
-                Ok(_) => {
-                    println!("CONTAINER OPEN");
-
-                    let mut dict = VariantDict::new(None);
-                    dict.insert_value("name", &Variant::from("main_view"));
-                    dict.insert_value("container", &Variant::from(&container_path));
-                    let params = dict.end();
-                    ActionGroupExt::activate_action(&window, "view", Some(&params));
+                Ok(container) => {
+                    pop_stack(&window.stack);
+                    window.add_view(MainView::from_container(&window, container).upcast());
                 }
                 Err(e) => {
                     eprintln!("Failed to open container: {}", e);

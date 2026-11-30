@@ -5,8 +5,10 @@ use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProv
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, ButtonExt, Cast, StyleContextExt, WidgetExt};
+use crate::gtk4::views::containers_view::ContainersView;
 use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
+use crate::utils::container::Container;
 
 pub struct MainView {
     //pub show_capture_bar: Option<Rc<RefCell<dyn Fn(bool)>>>,
@@ -14,13 +16,14 @@ pub struct MainView {
     pub root: gtk4::Box,
     pub activity_pane: Paned,
     pub content_pane: Paned,
+    pub container: Rc<RefCell<Container>>,
     //pub sidebar: Rc<RefCell<Option<SidebarView>>>,
     //pub event_listener: Option<RefCell<u32>>
 }
 
 impl MainView {
 
-    pub fn from_container(window: &MainWindow, container_path: &str) -> Self {
+    pub fn from_container(window: &MainWindow, container: Container) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/main_view.ui");
 
         let provider = CssProvider::new();
@@ -47,6 +50,7 @@ impl MainView {
             root,
             activity_pane,
             content_pane,
+            container: Rc::new(RefCell::new(container)),
             //sidebar,
             //event_listener
         }

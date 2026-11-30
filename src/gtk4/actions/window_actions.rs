@@ -109,7 +109,6 @@ pub fn register_stack_actions(window: &MainWindow) {
     //let action = SimpleAction::new("open", Some(&glib::VariantTy::BYTE_STRING));//Some(&glib::VariantTy::ANY));
     action.connect_activate({
         let window = window.clone();
-        let stack = window.stack.clone();
         move |_, param| {
             if let Some(param) = param {
                 if let Some(dict) = param.get::<VariantDict>() {
@@ -120,9 +119,9 @@ pub fn register_stack_actions(window: &MainWindow) {
                                 LockView::from_container(&window, &container_path).upcast()
                             }
                             "main_view" => {
-                                pop_page(&stack);
-                                let container_path = dict.lookup::<String>("container").ok().unwrap().unwrap();
-                                MainView::from_container(&window, &container_path).upcast()
+                                //let container_path = dict.lookup::<String>("container").ok().unwrap().unwrap();
+                                //MainView::from_container(&window, &container_path).upcast()
+                                unimplemented!()
                             }
                             _ => unimplemented!()
                         };
@@ -188,7 +187,7 @@ pub fn register_stack_actions(window: &MainWindow) {
     window.window.add_action(&action);
 }
 
-fn pop_page(stack: &Stack) {
+pub fn pop_stack(stack: &Stack) {
     let pages = stack.pages();
 
     if pages.n_items() <= 1 {
