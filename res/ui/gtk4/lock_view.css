@@ -8,14 +8,7 @@
     all: unset;
     padding: 10px 5px;
     font-size: 16px;
-}
-
-#lock_view entry.text {
-    border-bottom: solid 3px @background_shimmer;
-}
-
-#lock_view box.password {
-    border-bottom: solid 3px @background_shimmer;
+    border-bottom: solid 3px #ced0d6;
 }
 
 #lock_view box.password button {
