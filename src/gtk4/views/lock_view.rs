@@ -17,7 +17,8 @@ use crate::gtk4::windows::main_window::MainWindow;
 pub struct LockView {
     pub root: gtk4::Box,
     pub password: Entry,
-    pub password_toggle: Image
+    pub password_toggle: Image,
+    pub container_path: String
 }
 
 impl LockView {
@@ -46,7 +47,8 @@ impl LockView {
             //show_capture_bar: Some(show_capture_bar),
             root,
             password,
-            password_toggle
+            password_toggle,
+            container_path: container_path.to_string()
             //sidebar,
             //event_listener
         };

@@ -3,6 +3,7 @@ use gio::prelude::ActionMapExt;
 use gtk4::Application;
 use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
 use crate::gtk4::views::lock_view::LockView;
+use crate::utils::container::Container;
 
 pub fn register_lock_actions(lock_view: &LockView) {
     let actions = SimpleActionGroup::new();
@@ -32,9 +33,19 @@ pub fn register_lock_actions(lock_view: &LockView) {
     action.connect_activate({
         //let window = window.window.clone();
         let password = lock_view.password.clone();
+        let container_path = lock_view.container_path.clone();
         move |_, _| {
             let password = password.text().to_string();
             println!("SUBMIT {}", password);
+
+            match Container::open(&container_path, &password) {
+                Ok(_) => {
+                    println!("CONTAINER OPEN");
+                }
+                Err(e) => {
+                    eprintln!("Failed to open container: {}", e);
+                }
+            }
 
             /*
             match Profile::load(&password) {
