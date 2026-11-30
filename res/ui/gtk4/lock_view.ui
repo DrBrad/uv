@@ -19,6 +19,23 @@
                 <property name="spacing">40</property>
 
                 <child>
+                    <object class="GtkImage" id="icon">
+                        <property name="name">icon</property>
+                        <property name="visible">True</property>
+                        <property name="width-request">100</property>
+                        <property name="height-request">100</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkLabel" id="title">
+                        <property name="name">title</property>
+                        <property name="visible">True</property>
+                        <property name="label">Test</property>
+                    </object>
+                </child>
+
+                <child>
                     <object class="GtkBox">
                         <property name="visible">True</property>
                         <property name="orientation">horizontal</property>

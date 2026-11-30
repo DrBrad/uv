@@ -132,7 +132,13 @@ impl FileSystem {
         put_u32(&mut header, 12, HEADER_SIZE as u32);
 
         let mut rng = rand::rng();
-        rng.fill(&mut header[16..32]); // UUID bytes
+        let mut uuid = [0u8; 16];
+        rand::rng().fill(&mut uuid);
+
+        uuid[6] = (uuid[6] & 0x0F) | 0x40; // Version 4
+        uuid[8] = (uuid[8] & 0x3F) | 0x80; // Variant 1
+
+        header[16..32].copy_from_slice(&uuid);
         rng.fill(&mut header[32..48]); // Argon2 salt
         put_u32(&mut header, 48, DEFAULT_ARGON_MEMORY_KIB);
         put_u32(&mut header, 52, DEFAULT_ARGON_ITERATIONS);
@@ -291,6 +297,12 @@ impl FileSystem {
         let mut output = vec![0u8; capacity];
         read_entry_range(&mut inner, &entry, 0, &mut output)?;
         Ok(output)
+    }
+
+    pub fn file_exists(&self, path: &str) -> FsResult<bool> {
+        let path = normalize_path(path)?;
+        let mut inner = self.lock()?;
+        Ok(inner.files.contains_key(&path))
     }
 
     /// Read up to `buffer.len()` bytes starting at a logical file offset.
