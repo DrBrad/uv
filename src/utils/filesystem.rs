@@ -1,4 +1,4 @@
-//! BLAFS: an encrypted filesystem container with reusable data-record extents.
+//! BLAFS v2: an encrypted filesystem container with reusable data-record extents.
 //!
 //! Metadata records remain append-only. File data records can be reclaimed
 //! after they are no longer referenced and reused by later writes. Reused data
@@ -7,8 +7,8 @@
 //! written only by `create` and is never modified.
 //!
 //! This remains a development foundation: metadata/journal records are not yet
-//! compacted, there is no cross-process locking, and random nonces do not offer
-//! a mathematical no-reuse guarantee. See README.md.
+//! compacted, allocation is whole-record, and random nonces do not offer a
+//! mathematical no-reuse guarantee. See README.md.
 
 use aes_gcm::{aead::{Aead, Payload}, Aes256Gcm, KeyInit, Nonce};
 use argon2::{Algorithm, Argon2, Params, Version};
@@ -27,7 +27,11 @@ use zeroize::Zeroizing;
 
 pub const HEADER_SIZE: usize = 256;
 pub const DATA_CHUNK_SIZE: usize = 1024 * 1024;
-const HEADER_MAGIC: &[u8; 8] = b"BLAFS001";
+const HEADER_MAGIC: &[u8; 8] = b"BLAFS002";
+const HEADER_VERSION: u32 = 2;
+const TITLE_LEN_OFFSET: usize = 72;
+const TITLE_OFFSET: usize = 74;
+pub const MAX_TITLE_BYTES: usize = 128;
 const RECORD_MAGIC: &[u8; 4] = b"BLR1";
 const RECORD_HEADER_SIZE: usize = 36;
 const RECORD_DATA: u8 = 1;
@@ -93,7 +97,8 @@ struct FileEntry {
 struct Inner {
     file: File,
     header: [u8; HEADER_SIZE],
-    key: Zeroizing<[u8; 32]>,
+    data_key: Zeroizing<[u8; 32]>,
+    meta_key: Zeroizing<[u8; 32]>,
     files: HashMap<String, FileEntry>,
     directories: BTreeSet<String>,
     next_record_id: u64,
@@ -112,12 +117,18 @@ pub struct FileSystem {
 }
 
 impl FileSystem {
-    /// Create a new container. Fails if `path` already exists.
-    pub fn create<P: AsRef<Path>>(path: P, password: &str) -> FsResult<Self> {
+
+    /// Create a container with a public title stored in the plaintext header.
+    /// The title is visible to anyone who can read the container file.
+    pub fn create<P: AsRef<Path>>(path: P, password: &str, title: &str) -> FsResult<Self> {
+        if title.len() > MAX_TITLE_BYTES || title.as_bytes().contains(&0) {
+            return Err(FsError::InvalidFormat("title must be at most 128 UTF-8 bytes and contain no NUL"));
+        }
         let mut file = OpenOptions::new().read(true).write(true).create_new(true).open(path)?;
+        file.lock()?; // OS-backed advisory exclusive lock; held until the file is dropped.
         let mut header = [0u8; HEADER_SIZE];
         header[0..8].copy_from_slice(HEADER_MAGIC);
-        put_u32(&mut header, 8, 1);
+        put_u32(&mut header, 8, HEADER_VERSION);
         put_u32(&mut header, 12, HEADER_SIZE as u32);
 
         let mut rng = rand::rng();
@@ -130,15 +141,17 @@ impl FileSystem {
         let created = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default().as_secs();
         put_u64(&mut header, 64, created);
-        // 72..256 is reserved and remains zero.
+        header[TITLE_LEN_OFFSET..TITLE_LEN_OFFSET + 2].copy_from_slice(&(title.len() as u16).to_le_bytes());
+        header[TITLE_OFFSET..TITLE_OFFSET + title.len()].copy_from_slice(title.as_bytes());
+        // 202..256 is reserved and remains zero.
 
         // The only write to bytes 0..256 occurs here.
         file.write_all(&header)?;
         file.sync_all()?;
-        let key = derive_key(password, &header)?;
+        let (data_key, meta_key) = derive_keys(password, &header)?;
         let mut directories = BTreeSet::new();
         directories.insert(String::new());
-        let mut inner = Inner { file, header, key, files: HashMap::new(), directories, next_record_id: 1, data_records: BTreeMap::new(), free_data: BTreeMap::new() };
+        let mut inner = Inner { file, header, data_key, meta_key, files: HashMap::new(), directories, next_record_id: 1, data_records: BTreeMap::new(), free_data: BTreeMap::new() };
         // An authenticated initialization record also lets us reject a wrong
         // password even when the filesystem contains no user files yet.
         append_record(&mut inner, RECORD_META, &[META_INIT])?;
@@ -146,15 +159,30 @@ impl FileSystem {
         Ok(Self { inner: Arc::new(Mutex::new(inner)) })
     }
 
-    /// Open an existing container and replay its committed metadata records.
-    pub fn open<P: AsRef<Path>>(path: P, password: &str) -> FsResult<Self> {
-        let mut file = OpenOptions::new().read(true).write(true).open(path)?;
+    /// Return the public title without decrypting any filesystem records.
+    pub fn title(&self) -> FsResult<String> {
+        decode_title(&self.lock()?.header)
+    }
+
+    /// Read the public title directly from disk without a password.
+    pub fn read_title<P: AsRef<Path>>(path: P) -> FsResult<String> {
+        let mut file = File::open(path)?;
         let mut header = [0u8; HEADER_SIZE];
         file.read_exact(&mut header)?;
         validate_header(&header)?;
-        let key = derive_key(password, &header)?;
+        decode_title(&header)
+    }
+
+    /// Open an existing container and replay its committed metadata records.
+    pub fn open<P: AsRef<Path>>(path: P, password: &str) -> FsResult<Self> {
+        let mut file = OpenOptions::new().read(true).write(true).open(path)?;
+        file.lock()?; // Prevent another process opening this container for writes.
+        let mut header = [0u8; HEADER_SIZE];
+        file.read_exact(&mut header)?;
+        validate_header(&header)?;
+        let (data_key, meta_key) = derive_keys(password, &header)?;
         let mut inner = Inner {
-            file, header, key, files: HashMap::new(), directories: BTreeSet::new(), next_record_id: 1,
+            file, header, data_key, meta_key, files: HashMap::new(), directories: BTreeSet::new(), next_record_id: 1,
             data_records: BTreeMap::new(), free_data: BTreeMap::new(),
         };
         inner.directories.insert(String::new());
@@ -365,25 +393,43 @@ impl FileSystem {
     }
 }
 
-fn derive_key(password: &str, header: &[u8; HEADER_SIZE]) -> FsResult<Zeroizing<[u8; 32]>> {
+fn derive_keys(password: &str, header: &[u8; HEADER_SIZE]) -> FsResult<(Zeroizing<[u8; 32]>, Zeroizing<[u8; 32]>)> {
     let memory = get_u32(header, 48);
     let iterations = get_u32(header, 52);
     let lanes = get_u32(header, 56);
     // Bound hostile/corrupt KDF settings before allocating memory.
-    if memory < 8 * 1024 || memory > 1024 * 1024 || iterations == 0 || iterations > 20 || lanes == 0 || lanes > 16 {
+    if memory < 8 * 1024 || memory > 256 * 1024 || iterations == 0 || iterations > 10 || lanes == 0 || lanes > 8 {
         return Err(FsError::InvalidHeader);
     }
     let params = Params::new(memory, iterations, lanes, Some(32)).map_err(|_| FsError::InvalidHeader)?;
     let argon = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
-    let mut key = Zeroizing::new([0u8; 32]);
-    argon.hash_password_into(password.as_bytes(), &header[32..48], &mut key[..])
+    let mut data_key = Zeroizing::new([0u8; 32]);
+    let mut meta_key = Zeroizing::new([0u8; 32]);
+    argon.hash_password_into(password.as_bytes(), &header[32..48], &mut data_key[..])
         .map_err(|_| FsError::AuthenticationFailed)?;
-    Ok(key)
+    // Domain-separated salt for metadata encryption. This prevents using the
+    // same AES-GCM key for data and namespace/journal records.
+    let mut meta_salt = [0u8; 16];
+    meta_salt.copy_from_slice(&header[32..48]);
+    for (dst, src) in meta_salt.iter_mut().zip(*b"BLAFS-META-V2!!!") { *dst ^= src; }
+    argon.hash_password_into(password.as_bytes(), &meta_salt, &mut meta_key[..])
+        .map_err(|_| FsError::AuthenticationFailed)?;
+    Ok((data_key, meta_key))
+}
+
+fn decode_title(header: &[u8; HEADER_SIZE]) -> FsResult<String> {
+    let len = u16::from_le_bytes(header[TITLE_LEN_OFFSET..TITLE_LEN_OFFSET + 2].try_into().unwrap()) as usize;
+    if len > MAX_TITLE_BYTES { return Err(FsError::InvalidHeader); }
+    std::str::from_utf8(&header[TITLE_OFFSET..TITLE_OFFSET + len])
+        .map(str::to_owned)
+        .map_err(|_| FsError::InvalidHeader)
 }
 
 fn validate_header(header: &[u8; HEADER_SIZE]) -> FsResult<()> {
     if &header[0..8] != HEADER_MAGIC || get_u32(header, 12) != HEADER_SIZE as u32 { return Err(FsError::InvalidHeader); }
-    if get_u32(header, 8) != 1 { return Err(FsError::UnsupportedVersion); }
+    if get_u32(header, 8) != HEADER_VERSION { return Err(FsError::UnsupportedVersion); }
+    let _ = decode_title(header)?;
+    if header[202..].iter().any(|b| *b != 0) { return Err(FsError::InvalidHeader); }
     Ok(())
 }
 
@@ -451,7 +497,7 @@ fn append_data_record(inner: &mut Inner, plaintext: &[u8]) -> FsResult<(u64, u64
         rand::rng().fill(&mut nonce_bytes);
         new_prefix[16..28].copy_from_slice(&nonce_bytes);
 
-        let cipher = Aes256Gcm::new_from_slice(&inner.key[..]).map_err(|_| FsError::AuthenticationFailed)?;
+        let cipher = Aes256Gcm::new_from_slice(&inner.data_key[..]).map_err(|_| FsError::AuthenticationFailed)?;
         let mut aad = Vec::with_capacity(HEADER_SIZE + RECORD_HEADER_SIZE);
         aad.extend_from_slice(&inner.header);
         aad.extend_from_slice(&new_prefix);
@@ -483,7 +529,7 @@ fn append_data_record(inner: &mut Inner, plaintext: &[u8]) -> FsResult<(u64, u64
 }
 
 fn append_record(inner: &mut Inner, record_type: u8, plaintext: &[u8]) -> FsResult<(u64, u64)> {
-    let cipher = Aes256Gcm::new_from_slice(&inner.key[..]).map_err(|_| FsError::AuthenticationFailed)?;
+    let cipher = Aes256Gcm::new_from_slice(if record_type == RECORD_META { &inner.meta_key[..] } else { &inner.data_key[..] }).map_err(|_| FsError::AuthenticationFailed)?;
     let mut nonce_bytes = [0u8; 12];
     rand::rng().fill(&mut nonce_bytes);
     let id = inner.next_record_id;
@@ -514,6 +560,12 @@ fn read_record(inner: &mut Inner, offset: u64) -> FsResult<(u8, Vec<u8>, u64)> {
     inner.file.read_exact(&mut prefix)?;
     if &prefix[0..4] != RECORD_MAGIC { return Err(FsError::InvalidFormat("record magic")); }
     let record_type = prefix[4];
+    if record_type != RECORD_DATA && record_type != RECORD_META {
+        return Err(FsError::InvalidFormat("unknown record type"));
+    }
+    if prefix[5..8].iter().any(|b| *b != 0) {
+        return Err(FsError::InvalidFormat("record reserved bytes"));
+    }
     let cipher_len = u64::from_le_bytes(prefix[28..36].try_into().unwrap());
     let max_len = if record_type == RECORD_META { MAX_METADATA_RECORD_SIZE } else { DATA_CHUNK_SIZE as u64 + 16 };
     if cipher_len < 16 || cipher_len > max_len { return Err(FsError::InvalidFormat("record length")); }
@@ -523,7 +575,7 @@ fn read_record(inner: &mut Inner, offset: u64) -> FsResult<(u8, Vec<u8>, u64)> {
     let mut aad = Vec::with_capacity(HEADER_SIZE + RECORD_HEADER_SIZE);
     aad.extend_from_slice(&inner.header);
     aad.extend_from_slice(&prefix);
-    let cipher = Aes256Gcm::new_from_slice(&inner.key[..]).map_err(|_| FsError::AuthenticationFailed)?;
+    let cipher = Aes256Gcm::new_from_slice(if record_type == RECORD_META { &inner.meta_key[..] } else { &inner.data_key[..] }).map_err(|_| FsError::AuthenticationFailed)?;
     let plaintext = cipher.decrypt(Nonce::from_slice(&prefix[16..28]), Payload { msg: &ciphertext, aad: &aad })
         .map_err(|_| FsError::AuthenticationFailed)?;
     Ok((record_type, plaintext, RECORD_HEADER_SIZE as u64 + cipher_len))
@@ -552,32 +604,47 @@ fn replay(inner: &mut Inner) -> FsResult<()> {
     let mut offset = HEADER_SIZE as u64;
     let mut saw_metadata = false;
     while offset < file_len {
-        if file_len - offset < RECORD_HEADER_SIZE as u64 { break; } // torn tail
+        let remaining = file_len - offset;
+        // A partial final prefix can only be an interrupted append. It is safe
+        // to discard because no complete record header exists to reference it.
+        if remaining < RECORD_HEADER_SIZE as u64 { break; }
         inner.file.seek(SeekFrom::Start(offset))?;
         let mut prefix = [0u8; RECORD_HEADER_SIZE];
         inner.file.read_exact(&mut prefix)?;
         if &prefix[0..4] != RECORD_MAGIC { return Err(FsError::InvalidFormat("record magic during replay")); }
+        if prefix[5..8].iter().any(|b| *b != 0) { return Err(FsError::InvalidFormat("record reserved bytes")); }
+        let record_type = prefix[4];
+        let max_cipher_len = match record_type {
+            RECORD_META => MAX_METADATA_RECORD_SIZE,
+            RECORD_DATA => DATA_CHUNK_SIZE as u64 + 16,
+            _ => return Err(FsError::InvalidFormat("unknown record type")),
+        };
         let cipher_len = u64::from_le_bytes(prefix[28..36].try_into().unwrap());
+        if cipher_len < 16 || cipher_len > max_cipher_len {
+            return Err(FsError::InvalidFormat("record length during replay"));
+        }
         let total = (RECORD_HEADER_SIZE as u64).checked_add(cipher_len).ok_or(FsError::IntegerOverflow)?;
-        if cipher_len < 16 || offset.checked_add(total).ok_or(FsError::IntegerOverflow)? > file_len { break; }
+        let record_end = offset.checked_add(total).ok_or(FsError::IntegerOverflow)?;
+        // Do not silently truncate a complete but malformed record header whose
+        // claimed ciphertext extends beyond EOF. It may be corruption/tampering,
+        // not a harmless short prefix.
+        if record_end > file_len {
+            return Err(FsError::InvalidFormat("incomplete record ciphertext"));
+        }
         let id = u64::from_le_bytes(prefix[8..16].try_into().unwrap());
+        if id == 0 { return Err(FsError::InvalidFormat("zero record id")); }
         inner.next_record_id = inner.next_record_id.max(id.saturating_add(1));
-        if prefix[4] == RECORD_META {
+        if record_type == RECORD_META {
             let (_, payload, _) = read_record(inner, offset)?;
             apply_metadata(inner, &payload)?;
             saw_metadata = true;
-        } else if prefix[4] == RECORD_DATA {
-            if cipher_len < 16 || cipher_len > DATA_CHUNK_SIZE as u64 + 16 {
-                return Err(FsError::InvalidFormat("data record length"));
-            }
-            inner.data_records.insert(offset, total);
         } else {
-            return Err(FsError::InvalidFormat("unknown record type"));
+            inner.data_records.insert(offset, total);
         }
-        offset = offset.checked_add(total).ok_or(FsError::IntegerOverflow)?;
+        offset = record_end;
     }
-    // Discard an incomplete trailing record on next write. This truncation
-    // only removes an uncommitted tail, never changes the immutable header.
+    // Only an incomplete trailing prefix is discarded. Full headers with bad
+    // lengths or incomplete ciphertext are rejected above rather than truncated.
     if offset < file_len { inner.file.set_len(offset)?; }
     if !saw_metadata { return Err(FsError::InvalidFormat("missing authenticated initialization record")); }
     inner.file.seek(SeekFrom::End(0))?;
@@ -709,9 +776,43 @@ mod tests {
         std::env::temp_dir().join(format!("blafs-{}-{}", std::process::id(), name))
     }
     #[test]
+    fn plaintext_title_is_readable_without_password() {
+        let path = temp_path("title.container"); let _ = std::fs::remove_file(&path);
+        let fs = FileSystem::create(&path, "password", "My Private Media").unwrap();
+        assert_eq!(fs.title().unwrap(), "My Private Media");
+        drop(fs);
+        assert_eq!(FileSystem::read_title(&path).unwrap(), "My Private Media");
+        let fs = FileSystem::open(&path, "password").unwrap();
+        assert_eq!(fs.title().unwrap(), "My Private Media");
+        drop(fs); let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn changing_plaintext_title_invalidates_record_authentication() {
+        let path = temp_path("title-tamper.container"); let _ = std::fs::remove_file(&path);
+        let fs = FileSystem::create(&path, "password", "Original").unwrap();
+        fs.create_directory("docs").unwrap();
+        drop(fs);
+        let mut file = OpenOptions::new().write(true).open(&path).unwrap();
+        file.seek(SeekFrom::Start(TITLE_OFFSET as u64)).unwrap();
+        file.write_all(b"X").unwrap();
+        file.sync_all().unwrap();
+        assert!(matches!(FileSystem::open(&path, "password"), Err(FsError::AuthenticationFailed)));
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn title_length_is_checked_in_utf8_bytes() {
+        let path = temp_path("title-too-long.container"); let _ = std::fs::remove_file(&path);
+        let title = "é".repeat(65);
+        assert!(FileSystem::create(&path, "password", &title).is_err());
+        assert!(!path.exists());
+    }
+
+    #[test]
     fn create_write_read_reopen_append_delete() {
         let path = temp_path("basic.container"); let _ = std::fs::remove_file(&path);
-        let fs = FileSystem::create(&path, "correct horse battery staple").unwrap();
+        let fs = FileSystem::create(&path, "correct horse battery staple", "test").unwrap();
         fs.create_directory("media").unwrap();
         fs.write_file("media/a.bin", b"hello").unwrap();
         fs.append_file("media/a.bin", b" world").unwrap();
@@ -727,7 +828,7 @@ mod tests {
     #[test]
     fn range_write_preserves_unmodified_bytes_and_sparse_gap_is_zero() {
         let path = temp_path("range.container"); let _ = std::fs::remove_file(&path);
-        let fs = FileSystem::create(&path, "password").unwrap();
+        let fs = FileSystem::create(&path, "password", "test").unwrap();
         fs.write_file("file", b"abcdefghij").unwrap();
         fs.write_range("file", 3, b"XYZ").unwrap();
         assert_eq!(fs.read_file("file").unwrap(), b"abcXYZghij");
@@ -740,7 +841,7 @@ mod tests {
     fn deleted_data_record_is_reused_after_reopen() {
         let path = temp_path("reuse.container");
         let _ = std::fs::remove_file(&path);
-        let fs = FileSystem::create(&path, "password").unwrap();
+        let fs = FileSystem::create(&path, "password", "test").unwrap();
         fs.write_file("jimmy.bin", &vec![0x41; 4096]).unwrap();
         fs.delete_file("jimmy.bin").unwrap();
         let free_before = fs.reusable_space_bytes().unwrap();
@@ -765,7 +866,7 @@ mod tests {
     #[test]
     fn wrong_password_fails_when_reading_metadata() {
         let path = temp_path("wrong-password.container"); let _ = std::fs::remove_file(&path);
-        let fs = FileSystem::create(&path, "first password").unwrap();
+        let fs = FileSystem::create(&path, "first password","test").unwrap();
         fs.write_file("secret", b"data").unwrap(); drop(fs);
         assert!(FileSystem::open(&path, "wrong password").is_err());
         let _ = std::fs::remove_file(path);

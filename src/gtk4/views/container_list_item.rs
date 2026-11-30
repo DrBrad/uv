@@ -2,6 +2,7 @@ use std::path::PathBuf;
 use gtk4::{Builder, Image, Label, ListBoxRow};
 use gtk4::prelude::{StyleContextExt, WidgetExt};
 use crate::CONTAINER_PATH;
+use crate::utils::filesystem::FileSystem;
 
 #[derive(Clone)]
 pub struct ContainerListItem {
@@ -29,7 +30,7 @@ impl ContainerListItem {
         let title: Label = builder
             .object("title")
             .expect("Couldn't find 'title' in container_list_item.ui");
-        //title.set_label(&read_container_title(file_path).expect("Couldn't read title"));
+        title.set_label(&FileSystem::read_title(file_path).expect("Couldn't read title"));
 
         let description: Label = builder
             .object("description")
