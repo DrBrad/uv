@@ -23,6 +23,9 @@
 
         <file alias="res/ui/container_list_item.ui" preprocess="xml-stripblanks">res/ui/gtk4/container_list_item.ui</file>
 
+        <file alias="res/ui/lock_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/lock_view.ui</file>
+        <file alias="res/ui/lock_view.css">res/ui/gtk4/lock_view.css</file>
+
         <file alias="res/ui/video_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/video_view.ui</file>
         <file alias="res/ui/video_view.css">res/ui/gtk4/video_view.css</file>
 
@@ -53,6 +56,8 @@
         <file preprocess="xml-stripblanks">res/icons/ic_notification_error.svg</file>
 
 
+        <file preprocess="xml-stripblanks">res/icons/ic_visible.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_visible_off.svg</file>
 
 
 

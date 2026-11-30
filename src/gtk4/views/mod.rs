@@ -5,4 +5,5 @@ pub mod main_view;
 pub mod notification_view;
 pub mod containers_view;
 pub mod container_list_item;
+pub mod lock_view;
 pub mod video_view;

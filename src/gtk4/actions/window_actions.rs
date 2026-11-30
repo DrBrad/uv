@@ -5,6 +5,7 @@ use gtk4::glib::{VariantDict, VariantTy};
 use gtk4::prelude::{ActionMapExt, Cast, FileChooserExt, FileChooserExtManual, FileExt, GtkWindowExt, ListModelExt, NativeDialogExt, StyleContextExt, WidgetExt};
 use gtk4::{AboutDialog, FileChooserAction, FileChooserNative, ResponseType, StackPage, Window};
 use gtk4::gdk::Texture;
+use crate::gtk4::views::lock_view::LockView;
 use crate::gtk4::views::main_view::MainView;
 use crate::gtk4::windows::main_window::MainWindow;
 
@@ -112,23 +113,13 @@ pub fn register_stack_actions(window: &MainWindow) {
                 if let Some(dict) = param.get::<VariantDict>() {
                     if let Some(name) = dict.lookup::<String>("name").ok().unwrap() {
                         let view = match name.as_str() {
+                            "lock_view" => {
+                                let container_path = dict.lookup::<String>("container").ok().unwrap().unwrap();
+                                Box::new(LockView::from_container(&window, &container_path))
+                            }
                             "main_view" => {
-                                /*
-                                if let Some(_type) = dict.lookup::<String>("type").ok().unwrap() {
-                                    match _type.as_str() {
-                                        "device" => {
-                                            let device = Device::unserialize(&dict.lookup::<Vec<u8>>("device").ok().unwrap().unwrap());
-                                            Box::new(MainView::from_device(&window, &device))
-                                        }
-                                        "any" => {
-                                            Box::new(MainView::new(&window))
-                                        }
-                                        _ => unimplemented!()
-                                    }
-                                } else {
-                                    unimplemented!()
-                                }
-                                */
+                                let container_path = dict.lookup::<String>("container").ok().unwrap().unwrap();
+                                //Box::new(MainView::from_container(&window, &container_path))
                                 unimplemented!()
                             }
                             _ => unimplemented!()

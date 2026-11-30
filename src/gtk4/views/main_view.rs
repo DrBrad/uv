@@ -20,7 +20,7 @@ pub struct MainView {
 
 impl MainView {
 
-    pub fn new(window: &MainWindow) -> Self {
+    pub fn from_container(window: &MainWindow, container_path: &str) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/main_view.ui");
 
         let provider = CssProvider::new();
