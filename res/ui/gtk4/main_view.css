@@ -41,7 +41,6 @@ entry selection {
     border: 0;
     border-radius: 0;
     font-size: 16px;
-    font-weight: bold;
     color: @text_primary;
     background: transparent;
     background-color: @background;
