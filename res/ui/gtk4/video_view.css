@@ -1,20 +1,15 @@
-#video_view {
-    background-color: @background_secondary;
-    border-radius: 10px;
-}
-
-#media_view {
+#video_view #media_view {
     padding-bottom: 15px;
 }
 
-#media_view #title {
+#video_view #title {
+    font-size: 16px;
     font-weight: bold;
     color: @text_primary;
 }
 
 #video_player picture {
     background-color: @black;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
+    border-radius: 10px;
 }
 

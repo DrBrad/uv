@@ -23,28 +23,19 @@ entry selection {
     background-color: @ripple;
 }
 
-#main_view #side_navbar #terminal {
-    background-image: url('../icons/ic_expand_more.svg');
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-#main_view stack {
-    margin-right: 10px;
-    background-color: @background_secondary;
-    border-radius: 10px;
-}
-
-
-#side_navbar button {
-    padding: 0 15px;
+#main_view #side_navbar button {
+    padding: 10px 5px;
     border: 0;
-    border-radius: 0;
-    font-size: 16px;
+    border-radius: 10px;
+    font-size: 12px;
     color: @text_primary;
     background: transparent;
 }
 
-#side_navbar button:hover {
+#main_view #side_navbar button:hover {
     background-color: @background_shimmer;
+}
+
+#main_view stack {
+    margin-right: 10px;
 }

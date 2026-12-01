@@ -1,9 +1,3 @@
-#lock_view {
-    margin: 0 10px;
-    background-color: @background_secondary;
-    border-radius: 10px;
-}
-
 #lock_view #title {
     font-size: 16px;
     font-weight: bold;
@@ -30,15 +24,16 @@
     padding: 15px 0;
     border-radius: 40px;
     font-weight: bold;
-    color: @background_secondary;
-    background-color: @primary;
+    color: @background;
+    background-color: @text_primary;
     font-size: 14px;
 }
 
 #lock_view #submit:active {
-    background-color: @secondary;
+    background-color: @text_secondary;
 }
 
 #lock_view #submit:disabled {
-    background-color: @ripple;
+    color: @text_primary;
+    background-color: @background_secondary;
 }

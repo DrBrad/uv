@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<interface domain="net.ethernaught.rust">
+<interface domain="com.uv.rust">
     <requires lib="gtk+" version="4.0"/>
 
     <object class="GtkApplicationWindow" id="main_window">
         <property name="name">main_window</property>
-        <property name="title">Ethernaught</property>
+        <property name="title">UV</property>
         <property name="default_width">1200</property>
         <property name="default_height">700</property>
         <property name="can-focus">False</property>

@@ -1,12 +1,12 @@
 @define-color primary #fcba03;
 @define-color secondary #fcc630;
 
-@define-color background #040c17;
-@define-color background_secondary #141c27;
-@define-color background_shimmer #242c37;
+@define-color background #09090a;
+@define-color background_secondary #212122;
+@define-color background_shimmer #373738;
 
-@define-color text_primary #e6e6e6;
-@define-color text_secondary #b3b3b3;
+@define-color text_primary #f2f2f5;
+@define-color text_secondary #acacb2;
 
 @define-color white #ffffff;
 @define-color black #000000;

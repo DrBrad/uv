@@ -15,17 +15,17 @@
                 <property name="visible">True</property>
                 <property name="vexpand">True</property>
                 <property name="orientation">vertical</property>
-                <property name="width-request">200</property>
+                <property name="width-request">40</property>
 
                 <child>
                     <object class="GtkButton" id="home">
                         <property name="visible">True</property>
-                        <property name="width-request">200</property>
-                        <property name="height-request">60</property>
+                        <property name="width-request">40</property>
+                        <property name="height-request">40</property>
 
                         <child>
                             <object class="GtkBox">
-                                <property name="orientation">horizontal</property>
+                                <property name="orientation">vertical</property>
                                 <property name="spacing">12</property>
 
                                 <child>
@@ -38,7 +38,6 @@
                                 <child>
                                     <object class="GtkLabel">
                                         <property name="label">Home</property>
-                                        <property name="xalign">0</property>
                                     </object>
                                 </child>
                             </object>
@@ -49,12 +48,12 @@
                 <child>
                     <object class="GtkButton" id="categories">
                         <property name="visible">True</property>
-                        <property name="width-request">200</property>
-                        <property name="height-request">60</property>
+                        <property name="width-request">40</property>
+                        <property name="height-request">40</property>
 
                         <child>
                             <object class="GtkBox">
-                                <property name="orientation">horizontal</property>
+                                <property name="orientation">vertical</property>
                                 <property name="spacing">12</property>
 
                                 <child>
@@ -67,7 +66,6 @@
                                 <child>
                                     <object class="GtkLabel">
                                         <property name="label">Categories</property>
-                                        <property name="xalign">0</property>
                                     </object>
                                 </child>
                             </object>
@@ -78,12 +76,12 @@
                 <child>
                     <object class="GtkButton" id="tags">
                         <property name="visible">True</property>
-                        <property name="width-request">200</property>
-                        <property name="height-request">60</property>
+                        <property name="width-request">40</property>
+                        <property name="height-request">40</property>
 
                         <child>
                             <object class="GtkBox">
-                                <property name="orientation">horizontal</property>
+                                <property name="orientation">vertical</property>
                                 <property name="spacing">12</property>
 
                                 <child>
@@ -96,7 +94,6 @@
                                 <child>
                                     <object class="GtkLabel">
                                         <property name="label">Tags</property>
-                                        <property name="xalign">0</property>
                                     </object>
                                 </child>
                             </object>
@@ -107,12 +104,12 @@
                 <child>
                     <object class="GtkButton" id="people">
                         <property name="visible">True</property>
-                        <property name="width-request">200</property>
-                        <property name="height-request">60</property>
+                        <property name="width-request">40</property>
+                        <property name="height-request">40</property>
 
                         <child>
                             <object class="GtkBox">
-                                <property name="orientation">horizontal</property>
+                                <property name="orientation">vertical</property>
                                 <property name="spacing">12</property>
 
                                 <child>
@@ -125,7 +122,6 @@
                                 <child>
                                     <object class="GtkLabel">
                                         <property name="label">People</property>
-                                        <property name="xalign">0</property>
                                     </object>
                                 </child>
                             </object>
