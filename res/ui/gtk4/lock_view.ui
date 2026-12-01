@@ -24,6 +24,8 @@
                         <property name="visible">True</property>
                         <property name="width-request">100</property>
                         <property name="height-request">100</property>
+                        <property name="pixel-size">100</property>
+                        <property name="resource">/com/uv/rust/res/icons/ic_lock.svg</property>
                     </object>
                 </child>
 

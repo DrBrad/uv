@@ -1,7 +1,7 @@
 use gio::{SimpleAction, SimpleActionGroup};
 use gio::glib::{Variant, VariantDict};
 use gio::prelude::{ActionGroupExt, ActionMapExt};
-use gtk4::Application;
+use gtk4::{glib, Application};
 use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
 use crate::gtk4::actions::window_actions::pop_stack;
 use crate::gtk4::views::inter::stackable::Stackable;
@@ -37,21 +37,43 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
     let action = SimpleAction::new("submit", None);
     action.connect_activate({
         let window = window.clone();
+        let submit = lock_view.submit.clone();
         let password = lock_view.password.clone();
         let container_path = lock_view.container_path.clone();
-        move |_, _| {
-            let password = password.text().to_string();
-            println!("SUBMIT {}", password);
+        move |action, _| {
+            submit.set_sensitive(false);
 
-            match FileSystem::open(&container_path, &password) {
-                Ok(container) => {
-                    pop_stack(&window.stack);
-                    window.add_view(MainView::from_container(&window, container).upcast());
+            glib::spawn_future_local({
+                let window = window.clone();
+                let submit = submit.clone();
+                let password = password.text().to_string();
+                let container_path = container_path.clone();
+                async move {
+                    println!("SUBMIT {}", password);
+
+                    let result = gio::spawn_blocking(move || {
+                        FileSystem::open(&container_path, &password)
+                    }).await;
+
+                    match result {
+                        Ok(Ok(container)) => {
+                            pop_stack(&window.stack);
+
+                            window.add_view(
+                                MainView::from_container(&window, container)
+                                    .upcast()
+                            );
+                        }
+                        Ok(Err(e)) => {
+                            eprintln!("Failed to open container: {}", e);
+                        }
+                        Err(_) => {
+                            eprintln!("Background thread panicked");
+                        }
+                    }
+                        submit.set_sensitive(true);
                 }
-                Err(e) => {
-                    eprintln!("Failed to open container: {}", e);
-                }
-            }
+            });
         }
     });
     actions.add_action(&action);

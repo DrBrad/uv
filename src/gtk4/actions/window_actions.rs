@@ -150,8 +150,8 @@ pub fn register_stack_actions(window: &MainWindow) {
                         stack.set_visible_child(&pages.item(i - 1).expect("Failed to get page")
                             .downcast::<StackPage>()
                             .expect("Item is not a StackPage").child());
-                        title_bar.back.style_context().remove_class("active");
-                        title_bar.next.style_context().add_class("active");
+                        title_bar.back.set_sensitive(false);
+                        title_bar.next.set_sensitive(true);
                         break;
                     }
                 }
@@ -176,8 +176,8 @@ pub fn register_stack_actions(window: &MainWindow) {
                         stack.set_visible_child(&pages.item(i + 1).expect("Failed to get page")
                             .downcast::<StackPage>()
                             .expect("Item is not a StackPage").child());
-                        title_bar.next.style_context().remove_class("active");
-                        title_bar.back.style_context().add_class("active");
+                        title_bar.next.set_sensitive(false);
+                        title_bar.back.set_sensitive(true);
                         break;
                     }
                 }

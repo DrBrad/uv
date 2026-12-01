@@ -91,32 +91,38 @@ paned separator {
 }
 
 #navigation_options button:hover,
-        #app_options button:hover {
-    background-color: @ripple;
+        #navigation_buttons button:hover {
+    background-color: @background_secondary;
 }
 
 #navigation_buttons #back {
-    background-image: url('../icons/ic_back.svg');
+    background-image: url('../icons/ic_back_active.svg');
     background-position: center;
     background-repeat: no-repeat;
 }
 
-#navigation_buttons #back.active {
-    background-image: url('../icons/ic_back_active.svg');
+#navigation_buttons #back:disabled {
+    background-image: url('../icons/ic_back.svg');
 }
 
 #navigation_buttons #next {
-    background-image: url('../icons/ic_next.svg');
+    background-image: url('../icons/ic_next_active.svg');
     background-position: center;
     background-repeat: no-repeat;
 }
 
-#navigation_buttons #next.active {
-    background-image: url('../icons/ic_next_active.svg');
+#navigation_buttons #next:disabled {
+    background-image: url('../icons/ic_next.svg');
 }
 
 
-
+#container_icon {
+    min-height: 0;
+    padding: 4px;
+    margin: 4px;
+    border-radius: 6px;
+    background-color: @ripple;
+}
 
 #container_name {
     color: @text_primary;

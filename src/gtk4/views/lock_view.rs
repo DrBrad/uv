@@ -18,6 +18,7 @@ pub struct LockView {
     pub root: gtk4::Box,
     pub password: Entry,
     pub password_toggle: Image,
+    pub submit: Button,
     pub container_path: String
 }
 
@@ -46,8 +47,11 @@ impl LockView {
             .object("submit")
             .expect("Couldn't find 'submit' in lock_view.ui");
 
-        password.connect_activate(move |_| {
-            submit.emit_clicked();
+        password.connect_activate({
+            let submit = submit.clone();
+            move |_| {
+                submit.emit_clicked();
+            }
         });
 
         let _self = Self {
@@ -56,6 +60,7 @@ impl LockView {
             root,
             password,
             password_toggle,
+            submit,
             container_path: container_path.to_string()
             //sidebar,
             //event_listener

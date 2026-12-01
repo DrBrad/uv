@@ -56,7 +56,7 @@ impl TitleBar {
 
             let navigation_buttons: gtk4::Box = builder
                 .object("navigation_buttons")
-                .expect("Couldn't find 'navigation_buttons' in ethernaught_ui.xml");
+                .expect("Couldn't find 'navigation_buttons' in title_bar.ui");
 
             //.connect_deactivate
             menubar.connect_cursor_notify({
@@ -95,11 +95,11 @@ impl TitleBar {
 
         let back: Button = builder
             .object("back")
-            .expect("Couldn't find 'back' in ethernaught_ui.xml");
+            .expect("Couldn't find 'back' in title_bar.ui");
 
         let next: Button = builder
             .object("next")
-            .expect("Couldn't find 'next' in ethernaught_ui.xml");
+            .expect("Couldn't find 'next' in title_bar.ui");
 
         let container_name: Label = builder
             .object("container_name")
