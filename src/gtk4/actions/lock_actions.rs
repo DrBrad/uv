@@ -57,7 +57,7 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
 
                     match result {
                         Ok(Ok(container)) => {
-                            pop_stack(&window.stack);
+                            pop_stack(&window);
 
                             window.add_view(
                                 MainView::from_container(&window, container)

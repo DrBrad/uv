@@ -29,7 +29,7 @@ entry selection {
     background-repeat: no-repeat;
 }
 
-#content {
+#main_view stack {
     margin-right: 10px;
     background-color: @background_secondary;
     border-radius: 10px;

@@ -143,12 +143,10 @@
         </child>
 
         <child>
-            <object class="GtkBox" id="content">
-                <property name="name">content</property>
+            <object class="GtkStack" id="stack">
                 <property name="visible">True</property>
                 <property name="hexpand">True</property>
                 <property name="vexpand">True</property>
-                <property name="orientation">vertical</property>
             </object>
         </child>
     </object>

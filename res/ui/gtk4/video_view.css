@@ -1,5 +1,4 @@
 #video_view {
-    margin: 0 10px;
     background-color: @background_secondary;
     border-radius: 10px;
 }

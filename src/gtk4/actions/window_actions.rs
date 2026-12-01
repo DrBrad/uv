@@ -187,19 +187,23 @@ pub fn register_stack_actions(window: &MainWindow) {
     window.window.add_action(&action);
 }
 
-pub fn pop_stack(stack: &Stack) {
-    let pages = stack.pages();
+pub fn pop_stack(window: &MainWindow) {
+    let pages = window.stack.pages();
 
     if pages.n_items() <= 1 {
         return;
     }
 
-    let child = pages.item(pages.n_items() - 1)
+    let page = pages.item(pages.n_items() - 1)
         .expect("Failed to get page")
         .downcast::<StackPage>()
-        .expect("Item is not a StackPage").child();
+        .expect("Item is not a StackPage");
 
-    stack.remove(&child);
+    let eq = page.eq(&page.child());
+    let name = page.name().unwrap().to_string();
+    window.views.borrow().get(&name).unwrap().on_destroy();
+    window.stack.remove(&page.child());
+    window.views.borrow_mut().remove(&name);
 }
 
 pub fn open_about_dialog(window: &Window) {

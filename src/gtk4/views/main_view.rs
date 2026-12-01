@@ -1,12 +1,15 @@
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget};
+use gio::prelude::ListModelExt;
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, Stack, StackPage};
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, ButtonExt, Cast, StyleContextExt, WidgetExt};
 use crate::gtk4::views::containers_view::ContainersView;
 use crate::gtk4::views::inter::stackable::Stackable;
+use crate::gtk4::views::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::utils::filesystem::FileSystem;
 
@@ -14,8 +17,9 @@ pub struct MainView {
     //pub show_capture_bar: Option<Rc<RefCell<dyn Fn(bool)>>>,
     //pub show_title_bar: Box<dyn Fn(bool)>,
     pub root: gtk4::Box,
-    pub content: gtk4::Box,
+    pub stack: Stack,
     pub fs: Rc<RefCell<FileSystem>>,
+    pub views: Rc<RefCell<HashMap<String, Box<dyn Stackable>>>>
     //pub sidebar: Rc<RefCell<Option<SidebarView>>>,
     //pub event_listener: Option<RefCell<u32>>
 }
@@ -33,22 +37,82 @@ impl MainView {
             .object("root")
             .expect("Couldn't find 'root' in main_view.ui");
 
-        let content: gtk4::Box = builder
-            .object("content")
-            .expect("Couldn't find 'content' in main_view.ui");
+        let stack: Stack = builder
+            .object("stack")
+            .expect("Couldn't find 'stack' in main_view.ui");
 
         //activity_pane.set_child_shrink(content_pane.upcast_ref::<Container>(), false);
         //activity_pane.set_child_resize(content_pane.upcast_ref::<Container>(), true);
 
-        Self {
+        let _self = Self {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),
             root,
-            content,
+            stack,
             fs: Rc::new(RefCell::new(fs)),
+            views: Rc::new(RefCell::new(HashMap::new()))
             //sidebar,
             //event_listener
+        };
+
+        _self.add_view(Box::new(VideoView::new(&window)));
+
+        _self
+    }
+
+
+    pub fn add_view(&self, view: Box<dyn Stackable>) {
+        let name = view.get_name();
+
+        match self.stack.child_by_name(&name) {
+            Some(child) => {
+                //self.title_bar.back.set_sensitive(true);
+                //self.title_bar.next.set_sensitive(false);
+
+                let pages = self.stack.pages();
+                for i in (0..pages.n_items()).rev() {
+                    let page = pages.item(i).expect("Failed to get page")
+                        .downcast::<StackPage>()
+                        .expect("Item is not a StackPage");
+
+                    let eq = child.eq(&page.child());
+                    let name = page.name().unwrap().to_string();
+                    self.views.borrow().get(&name).unwrap().on_destroy();
+                    self.stack.remove(&page.child());
+                    self.views.borrow_mut().remove(&name);
+
+                    if eq {
+                        break;
+                    }
+                }
+            }
+            None => {
+                if let Some(current) = self.stack.visible_child() {
+                    let pages = self.stack.pages();
+                    for i in (0..pages.n_items()).rev() {
+                        let page = pages.item(i).expect("Failed to get page")
+                            .downcast::<StackPage>()
+                            .expect("Item is not a StackPage");
+
+                        if current.eq(&page.child()) {
+                            //self.title_bar.back.set_sensitive(true);
+                            //self.title_bar.next.set_sensitive(false);
+                            break;
+                        }
+
+                        let name = page.name().unwrap().to_string();
+                        self.views.borrow().get(&name).unwrap().on_destroy();
+                        self.stack.remove(&page.child());
+                        self.views.borrow_mut().remove(&name);
+                    }
+                }
+            }
         }
+
+        self.stack.add_named(view.get_root(), Some(&name));
+        self.stack.set_visible_child_name(&name);
+        view.on_create();
+        self.views.borrow_mut().insert(name, view);
     }
 }
 
