@@ -15,16 +15,121 @@
                 <property name="visible">True</property>
                 <property name="vexpand">True</property>
                 <property name="orientation">vertical</property>
-                <property name="width-request">40</property>
-                <property name="spacing">10</property>
+                <property name="width-request">200</property>
 
                 <child>
-                    <object class="GtkButton" id="plugins">
-                        <property name="name">plugins</property>
-                        <property name="tooltip-text">Plugins</property>
+                    <object class="GtkButton" id="home">
                         <property name="visible">True</property>
-                        <property name="width-request">24</property>
-                        <property name="height-request">24</property>
+                        <property name="width-request">200</property>
+                        <property name="height-request">60</property>
+
+                        <child>
+                            <object class="GtkBox">
+                                <property name="orientation">horizontal</property>
+                                <property name="spacing">12</property>
+
+                                <child>
+                                    <object class="GtkImage">
+                                        <property name="resource">/com/uv/rust/res/icons/ic_home.svg</property>
+                                        <property name="pixel-size">24</property>
+                                    </object>
+                                </child>
+
+                                <child>
+                                    <object class="GtkLabel">
+                                        <property name="label">Home</property>
+                                        <property name="xalign">0</property>
+                                    </object>
+                                </child>
+                            </object>
+                        </child>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkButton" id="categories">
+                        <property name="visible">True</property>
+                        <property name="width-request">200</property>
+                        <property name="height-request">60</property>
+
+                        <child>
+                            <object class="GtkBox">
+                                <property name="orientation">horizontal</property>
+                                <property name="spacing">12</property>
+
+                                <child>
+                                    <object class="GtkImage">
+                                        <property name="resource">/com/uv/rust/res/icons/ic_categories.svg</property>
+                                        <property name="pixel-size">24</property>
+                                    </object>
+                                </child>
+
+                                <child>
+                                    <object class="GtkLabel">
+                                        <property name="label">Categories</property>
+                                        <property name="xalign">0</property>
+                                    </object>
+                                </child>
+                            </object>
+                        </child>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkButton" id="tags">
+                        <property name="visible">True</property>
+                        <property name="width-request">200</property>
+                        <property name="height-request">60</property>
+
+                        <child>
+                            <object class="GtkBox">
+                                <property name="orientation">horizontal</property>
+                                <property name="spacing">12</property>
+
+                                <child>
+                                    <object class="GtkImage">
+                                        <property name="resource">/com/uv/rust/res/icons/ic_tags.svg</property>
+                                        <property name="pixel-size">24</property>
+                                    </object>
+                                </child>
+
+                                <child>
+                                    <object class="GtkLabel">
+                                        <property name="label">Tags</property>
+                                        <property name="xalign">0</property>
+                                    </object>
+                                </child>
+                            </object>
+                        </child>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkButton" id="people">
+                        <property name="visible">True</property>
+                        <property name="width-request">200</property>
+                        <property name="height-request">60</property>
+
+                        <child>
+                            <object class="GtkBox">
+                                <property name="orientation">horizontal</property>
+                                <property name="spacing">12</property>
+
+                                <child>
+                                    <object class="GtkImage">
+                                        <property name="resource">/com/uv/rust/res/icons/ic_people.svg</property>
+                                        <property name="pixel-size">24</property>
+                                    </object>
+                                </child>
+
+                                <child>
+                                    <object class="GtkLabel">
+                                        <property name="label">People</property>
+                                        <property name="xalign">0</property>
+                                    </object>
+                                </child>
+                            </object>
+                        </child>
                     </object>
                 </child>
 
@@ -34,32 +139,16 @@
                         <property name="vexpand">True</property>
                     </object>
                 </child>
-
-                <child>
-                    <object class="GtkButton" id="terminal">
-                        <property name="name">terminal</property>
-                        <property name="tooltip-text">Terminal</property>
-                        <property name="visible">True</property>
-                        <property name="width-request">24</property>
-                        <property name="height-request">24</property>
-                    </object>
-                </child>
             </object>
         </child>
 
         <child>
-            <object class="GtkPaned" id="activity_pane">
+            <object class="GtkBox" id="content">
+                <property name="name">content</property>
                 <property name="visible">True</property>
+                <property name="hexpand">True</property>
+                <property name="vexpand">True</property>
                 <property name="orientation">vertical</property>
-                <property name="position">400</property>
-
-                <child>
-                    <object class="GtkPaned" id="content_pane">
-                        <property name="visible">True</property>
-                        <property name="orientation">horizontal</property>
-                        <property name="position">700</property>
-                    </object>
-                </child>
             </object>
         </child>
     </object>

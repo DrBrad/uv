@@ -29,8 +29,24 @@ entry selection {
     background-repeat: no-repeat;
 }
 
-#main_view #side_navbar #plugins {
-    background-image: url('../icons/ic_expand_less.svg');
-    background-position: center;
-    background-repeat: no-repeat;
+#content {
+    margin-right: 10px;
+    background-color: @background_secondary;
+    border-radius: 10px;
+}
+
+
+#side_navbar button {
+    padding: 0 15px;
+    border: 0;
+    border-radius: 0;
+    font-size: 16px;
+    font-weight: bold;
+    color: @text_primary;
+    background: transparent;
+    background-color: @background;
+}
+
+#side_navbar button:hover {
+    background-color: @background_shimmer;
 }

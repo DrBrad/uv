@@ -14,8 +14,7 @@ pub struct MainView {
     //pub show_capture_bar: Option<Rc<RefCell<dyn Fn(bool)>>>,
     //pub show_title_bar: Box<dyn Fn(bool)>,
     pub root: gtk4::Box,
-    pub activity_pane: Paned,
-    pub content_pane: Paned,
+    pub content: gtk4::Box,
     pub fs: Rc<RefCell<FileSystem>>,
     //pub sidebar: Rc<RefCell<Option<SidebarView>>>,
     //pub event_listener: Option<RefCell<u32>>
@@ -34,13 +33,10 @@ impl MainView {
             .object("root")
             .expect("Couldn't find 'root' in main_view.ui");
 
-        let activity_pane: Paned = builder
-            .object("activity_pane")
-            .expect("Couldn't find 'activity_pane' in main_view.ui");
+        let content: gtk4::Box = builder
+            .object("content")
+            .expect("Couldn't find 'content' in main_view.ui");
 
-        let content_pane: Paned = builder
-            .object("content_pane")
-            .expect("Couldn't find 'content_pane' in main_view.ui");
         //activity_pane.set_child_shrink(content_pane.upcast_ref::<Container>(), false);
         //activity_pane.set_child_resize(content_pane.upcast_ref::<Container>(), true);
 
@@ -48,8 +44,7 @@ impl MainView {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),
             root,
-            activity_pane,
-            content_pane,
+            content,
             fs: Rc::new(RefCell::new(fs)),
             //sidebar,
             //event_listener

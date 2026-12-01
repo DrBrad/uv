@@ -41,10 +41,6 @@
         <file preprocess="xml-stripblanks">res/icons/ic_next.svg</file>
         <file preprocess="xml-stripblanks">res/icons/ic_next_active.svg</file>
 
-        <file preprocess="xml-stripblanks">res/icons/ic_start.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_stop.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_restart.svg</file>
-
         <file preprocess="xml-stripblanks">res/icons/ic_dialog_close.svg</file>
 
         <file preprocess="xml-stripblanks">res/icons/ic_status_good.svg</file>
@@ -61,13 +57,10 @@
         <file preprocess="xml-stripblanks">res/icons/ic_visible.svg</file>
         <file preprocess="xml-stripblanks">res/icons/ic_visible_off.svg</file>
 
-
-
-        <file preprocess="xml-stripblanks">res/icons/ic_replay.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_dismiss.svg</file>
-
-        <file preprocess="xml-stripblanks">res/icons/ic_expand_less.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_expand_more.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_home.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_categories.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_tags.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/ic_people.svg</file>
 
     </gresource>
 </gresources>

@@ -9,7 +9,7 @@ pub struct ContainerDatabase {
 }
 
 impl ContainerDatabase {
-    
+
     pub fn open(fs: FileSystem, path: &str) -> Result<Self, Box<dyn std::error::Error>> {
         let mut conn = Connection::open_in_memory()?;
 
@@ -84,7 +84,7 @@ impl ContainerDatabase {
                 ('White'),
                 ('Bald');
 
-            CREATE TABLE IF NOT EXISTS Actors (
+            CREATE TABLE IF NOT EXISTS People (
                 id INTEGER PRIMARY KEY,
                 name TEXT NOT NULL,
                 age INTEGER,
@@ -167,18 +167,18 @@ impl ContainerDatabase {
                     ON DELETE CASCADE
             );
 
-            CREATE TABLE IF NOT EXISTS Media_Actors (
+            CREATE TABLE IF NOT EXISTS Media_People (
                 media_id INTEGER NOT NULL,
-                actor_id INTEGER NOT NULL,
+                people_id INTEGER NOT NULL,
 
-                PRIMARY KEY (media_id, actor_id),
+                PRIMARY KEY (media_id, people_id),
 
                 FOREIGN KEY (media_id)
                     REFERENCES Media(id)
                     ON DELETE CASCADE,
 
-                FOREIGN KEY (actor_id)
-                    REFERENCES Actors(id)
+                FOREIGN KEY (people_id)
+                    REFERENCES People(id)
                     ON DELETE CASCADE
             );
 
