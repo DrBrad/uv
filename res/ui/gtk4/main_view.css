@@ -43,7 +43,6 @@ entry selection {
     font-size: 16px;
     color: @text_primary;
     background: transparent;
-    background-color: @background;
 }
 
 #side_navbar button:hover {
