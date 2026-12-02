@@ -33,5 +33,9 @@
                 <property name="visible">True</property>
             </object>
         </child>
+
+        <style>
+            <class name="bottom_bar" />
+        </style>
     </object>
 </interface>

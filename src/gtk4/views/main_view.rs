@@ -8,6 +8,7 @@ use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, ButtonExt, Cast, StyleContextExt, WidgetExt};
 use crate::gtk4::views::containers_view::ContainersView;
+use crate::gtk4::views::home_view::HomeView;
 use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::views::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
@@ -55,7 +56,7 @@ impl MainView {
             //event_listener
         };
 
-        //_self.add_view(Box::new(VideoView::new(&window)));
+        _self.add_view(Box::new(HomeView::new(&window)));
 
         _self
     }

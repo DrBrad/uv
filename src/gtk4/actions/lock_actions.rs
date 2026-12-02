@@ -58,11 +58,7 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
                     match result {
                         Ok(Ok(container)) => {
                             pop_stack(&window);
-
-                            window.add_view(
-                                MainView::from_container(&window, container)
-                                    .upcast()
-                            );
+                            window.add_view(MainView::from_container(&window, container).upcast());
                         }
                         Ok(Err(e)) => {
                             eprintln!("Failed to open container: {}", e);
@@ -71,7 +67,7 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
                             eprintln!("Background thread panicked");
                         }
                     }
-                        submit.set_sensitive(true);
+                    submit.set_sensitive(true);
                 }
             });
         }

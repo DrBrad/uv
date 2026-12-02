@@ -12,7 +12,6 @@
 
         <child>
             <object class="GtkBox">
-                <property name="name">header</property>
                 <property name="visible">True</property>
 
                 <child>
@@ -22,12 +21,15 @@
                         <property name="label">UV</property>
                     </object>
                 </child>
+
+                <style>
+                    <class name="header" />
+                </style>
             </object>
         </child>
 
         <child>
-            <object class="GtkScrolledWindow" id="list_scroll_layout">
-                <property name="name">list_scroll_layout</property>
+            <object class="GtkScrolledWindow">
                 <property name="visible">True</property>
                 <property name="hexpand">True</property>
                 <property name="vexpand">True</property>
@@ -43,5 +45,9 @@
                 </child>
             </object>
         </child>
+
+        <style>
+            <class name="containers" />
+        </style>
     </object>
 </interface>

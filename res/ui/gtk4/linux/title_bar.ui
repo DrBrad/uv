@@ -71,20 +71,24 @@
                         </child>
 
                         <child>
-                            <object class="GtkImage" id="container_icon">
-                                <property name="name">container_icon</property>
+                            <object class="GtkImage" id="icon">
+                                <property name="name">icon</property>
                                 <property name="visible">False</property>
                                 <property name="icon-name">network-type</property>
                             </object>
                         </child>
 
                         <child>
-                            <object class="GtkLabel" id="container_name">
-                                <property name="name">container_name</property>
+                            <object class="GtkLabel" id="name">
+                                <property name="name">name</property>
                                 <property name="visible">False</property>
                             </object>
                         </child>
                     </object>
+
+                    <style>
+                        <class name="navigation" />
+                    </style>
                 </child>
 
                 <child>

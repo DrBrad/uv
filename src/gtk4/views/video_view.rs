@@ -14,8 +14,7 @@ use crate::gtk4::windows::main_window::MainWindow;
 
 pub struct VideoView {
     pub root: gtk4::Box,
-    pub video_player: gtk4::Box,
-    pub media_view: gtk4::Box
+    pub video_player: gtk4::Box
 }
 
 impl VideoView {
@@ -33,9 +32,6 @@ impl VideoView {
 
 
 
-        let media_view: gtk4::Box = builder
-            .object("media_view")
-            .expect("Couldn't find 'media_view' in video_view.ui");
 
         let video_player: gtk4::Box = builder
             .object("video_player")
@@ -108,7 +104,6 @@ impl VideoView {
             //show_capture_bar: Some(show_capture_bar),
             root,
             video_player,
-            media_view,
             //sidebar,
             //event_listener
         }

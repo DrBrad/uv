@@ -19,8 +19,7 @@
                 <property name="vscrollbar-policy">automatic</property>
 
                 <child>
-                    <object class="GtkBox" id="media_view">
-                        <property name="name">media_view</property>
+                    <object class="GtkBox">
                         <property name="visible">True</property>
                         <property name="hexpand">true</property>
                         <property name="vexpand">true</property>
@@ -75,5 +74,9 @@
                 </child>
             </object>
         </child>
+
+        <style>
+            <class name="media" />
+        </style>
     </object>
 </interface>

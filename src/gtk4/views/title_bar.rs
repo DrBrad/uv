@@ -8,7 +8,8 @@ pub struct TitleBar {
     pub title_bar: gtk4::Box,
     pub back: Button,
     pub next: Button,
-    pub container_name: Label
+    pub icon: Image,
+    pub name: Label
     //pub start: Button,
     //pub stop: Button
 }
@@ -101,9 +102,13 @@ impl TitleBar {
             .object("next")
             .expect("Couldn't find 'next' in title_bar.ui");
 
-        let container_name: Label = builder
-            .object("container_name")
-            .expect("Couldn't find 'container_name' in title_bar.ui");
+        let icon: Image = builder
+            .object("icon")
+            .expect("Couldn't find 'icon' in title_bar.ui");
+
+        let name: Label = builder
+            .object("name")
+            .expect("Couldn't find 'name' in title_bar.ui");
 
         window.set_titlebar(Some(&handle));
 
@@ -112,7 +117,8 @@ impl TitleBar {
             title_bar,
             back,
             next,
-            container_name
+            name,
+            icon
         }
     }
 }

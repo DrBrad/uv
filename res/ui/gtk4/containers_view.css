@@ -2,7 +2,7 @@
     padding: 20px 160px;
 }
 
-#containers_view #header #title {
+.containers .header #title {
     padding: 10px 15px;
     border-radius: 40px;
     font-weight: bold;
@@ -10,11 +10,11 @@
     background-color: @background_secondary;
 }
 
-#containers_view list {
+.containers list {
     background-color: @background;
 }
 
-#containers_view list row {
+.containers list row {
     background-color: @background;
     outline: none;
     border: none;
@@ -24,26 +24,21 @@
     font-size: 12px;
 }
 
-#containers_view list row:hover {
+.containers list row:hover {
     background-color: @background_secondary;
 }
 
-#containers_view list row #icon {
+.containers list row #icon {
     padding: 4px;
     border-radius: 6px;
 }
 
-
-#containers_view list row.any #icon {
-    background-color: @purple;
-}
-
-#containers_view list row #title {
+.containers list row #title {
     font-size: 16px;
     font-weight: bold;
     color: @text_primary;
 }
 
-#containers_view list row label {
+.containers list row label {
     color: @text_secondary;
 }

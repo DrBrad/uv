@@ -56,5 +56,9 @@
                 <property name="valign">start</property>
             </object>
         </child>
+
+        <style>
+            <class name="notification" />
+        </style>
     </object>
 </interface>

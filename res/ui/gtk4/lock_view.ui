@@ -88,5 +88,9 @@
                 </child>
             </object>
         </child>
+
+        <style>
+            <class name="lock" />
+        </style>
     </object>
 </interface>
