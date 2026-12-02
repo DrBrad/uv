@@ -55,7 +55,7 @@ impl MainView {
             //event_listener
         };
 
-        _self.add_view(Box::new(VideoView::new(&window)));
+        //_self.add_view(Box::new(VideoView::new(&window)));
 
         _self
     }

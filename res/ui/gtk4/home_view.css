@@ -1,0 +1,70 @@
+#video_view {
+    background-color: #09090a;
+}
+
+.section-title {
+    font-size: 22px;
+    font-weight: bold;
+    color: white;
+}
+
+.carousel-arrow {
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    box-shadow: none;
+}
+
+.carousel-arrow:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.person-button {
+    background: transparent;
+    border: none;
+    padding: 5px;
+    box-shadow: none;
+    border-radius: 10px;
+}
+
+.person-button:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.person-thumbnail {
+    border-radius: 50%;
+    background-color: #202022;
+}
+
+.media-button {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+}
+
+.media-thumbnail {
+    border-radius: 5px;
+    background-color: #151517;
+}
+
+.media-button:hover {
+    opacity: 0.85;
+}
+
+.video-duration {
+    background-color: rgba(0, 0, 0, 0.75);
+    color: white;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-size: 12px;
+}
+
+flowboxchild {
+    padding: 0;
+    margin: 0;
+}

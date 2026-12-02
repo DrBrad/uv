@@ -1,0 +1,116 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+    <requires lib="gtk" version="4.0"/>
+
+    <object class="GtkBox" id="root">
+        <property name="name">home_view</property>
+        <property name="hexpand">True</property>
+        <property name="vexpand">True</property>
+        <property name="orientation">vertical</property>
+
+        <child>
+            <object class="GtkScrolledWindow" id="list_scroll_layout">
+                <property name="hexpand">True</property>
+                <property name="vexpand">True</property>
+                <property name="overlay-scrolling">True</property>
+                <property name="hscrollbar-policy">never</property>
+                <property name="vscrollbar-policy">automatic</property>
+
+                <child>
+                    <object class="GtkBox" id="media_view">
+                        <property name="orientation">vertical</property>
+                        <property name="hexpand">True</property>
+                        <property name="spacing">20</property>
+                        <property name="margin-top">20</property>
+                        <property name="margin-bottom">20</property>
+                        <property name="margin-start">20</property>
+                        <property name="margin-end">20</property>
+
+                        <!-- People header -->
+                        <child>
+                            <object class="GtkBox">
+                                <property name="spacing">10</property>
+
+                                <child>
+                                    <object class="GtkLabel">
+                                        <property name="label">People</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="xalign">0</property>
+                                        <style>
+                                            <class name="section-title"/>
+                                        </style>
+                                    </object>
+                                </child>
+
+                                <child>
+                                    <object class="GtkButton" id="people_previous">
+                                        <property name="icon-name">go-previous-symbolic</property>
+                                        <style>
+                                            <class name="carousel-arrow"/>
+                                        </style>
+                                    </object>
+                                </child>
+
+                                <child>
+                                    <object class="GtkButton" id="people_next">
+                                        <property name="icon-name">go-next-symbolic</property>
+                                        <style>
+                                            <class name="carousel-arrow"/>
+                                        </style>
+                                    </object>
+                                </child>
+                            </object>
+                        </child>
+
+                        <!-- Horizontally scrolling people -->
+                        <child>
+                            <object class="GtkScrolledWindow" id="people_scroll">
+                                <property name="hexpand">True</property>
+                                <property name="vexpand">False</property>
+                                <property name="hscrollbar-policy">external</property>
+                                <property name="vscrollbar-policy">never</property>
+                                <property name="kinetic-scrolling">True</property>
+                                <property name="min-content-height">130</property>
+
+                                <child>
+                                    <object class="GtkBox" id="people_list">
+                                        <property name="orientation">horizontal</property>
+                                        <property name="spacing">16</property>
+                                        <property name="valign">start</property>
+                                    </object>
+                                </child>
+                            </object>
+                        </child>
+
+                        <!-- Media header -->
+                        <child>
+                            <object class="GtkLabel">
+                                <property name="label">Media</property>
+                                <property name="xalign">0</property>
+                                <style>
+                                    <class name="section-title"/>
+                                </style>
+                            </object>
+                        </child>
+
+                        <!-- Responsive media gallery -->
+                        <child>
+                            <object class="GtkFlowBox" id="media_grid">
+                                <property name="hexpand">True</property>
+                                <property name="valign">start</property>
+                                <property name="homogeneous">True</property>
+                                <property name="selection-mode">none</property>
+                                <property name="min-children-per-line">1</property>
+                                <property name="max-children-per-line">20</property>
+                                <property name="column-spacing">5</property>
+                                <property name="row-spacing">5</property>
+                            </object>
+                        </child>
+
+                    </object>
+                </child>
+            </object>
+        </child>
+    </object>
+</interface>
