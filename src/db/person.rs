@@ -1,4 +1,90 @@
-use rusqlite::Row;
+use rusqlite::{Row, ToSql};
+use rusqlite::types::{FromSql, FromSqlError, FromSqlResult, ToSqlOutput, ValueRef};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(i64)]
+pub enum Race {
+    White = 1,
+    Hispanic = 2,
+    Asian = 3,
+    Black = 4,
+    Desi = 5,
+    NativeAmerican = 6,
+}
+
+impl Race {
+
+    pub const fn value(self) -> i64 {
+        self as i64
+    }
+}
+
+impl FromSql for Race {
+    fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
+        match value.as_i64()? {
+            1 => Ok(Self::White),
+            2 => Ok(Self::Hispanic),
+            3 => Ok(Self::Asian),
+            4 => Ok(Self::Black),
+            5 => Ok(Self::Desi),
+            6 => Ok(Self::NativeAmerican),
+            n => Err(FromSqlError::OutOfRange(n)),
+        }
+    }
+}
+
+impl ToSql for Race {
+
+    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
+        Ok(ToSqlOutput::from(self.value()))
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(i64)]
+pub enum HairColor {
+    Brunette = 1,
+    Brown = 2,
+    Blonde = 3,
+    Ginger = 4,
+    Red = 5,
+    Gray = 6,
+    White = 7,
+    Bald = 8,
+    Other = 9,
+}
+
+impl HairColor {
+
+    pub const fn value(self) -> i64 {
+        self as i64
+    }
+}
+
+impl FromSql for HairColor {
+
+    fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
+        match value.as_i64()? {
+            1 => Ok(Self::Brunette),
+            2 => Ok(Self::Brown),
+            3 => Ok(Self::Blonde),
+            4 => Ok(Self::Ginger),
+            5 => Ok(Self::Red),
+            6 => Ok(Self::Gray),
+            7 => Ok(Self::White),
+            8 => Ok(Self::Bald),
+            9 => Ok(Self::Other),
+            n => Err(FromSqlError::OutOfRange(n)),
+        }
+    }
+}
+
+impl ToSql for HairColor {
+
+    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
+        Ok(ToSqlOutput::from(self.value()))
+    }
+}
 
 #[derive(Debug, Clone)]
 pub struct Person {
@@ -8,8 +94,8 @@ pub struct Person {
     pub age: Option<i64>,
     pub thumbnail: Option<String>,
     pub notes: Option<String>,
-    pub race_id: Option<i64>,
-    pub hair_color_id: Option<i64>,
+    pub race_id: Option<Race>,
+    pub hair_color_id: Option<HairColor>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -21,8 +107,8 @@ pub struct PersonInput {
     pub age: Option<i64>,
     pub thumbnail: Option<String>,
     pub notes: Option<String>,
-    pub race_id: Option<i64>,
-    pub hair_color_id: Option<i64>,
+    pub race_id: Option<Race>,
+    pub hair_color_id: Option<HairColor>,
 }
 
 impl Person {
