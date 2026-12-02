@@ -74,9 +74,11 @@ impl ContainerDatabase {
                 ('Brown'),
                 ('Blonde'),
                 ('Ginger'),
+                ('Red'),
                 ('Gray'),
                 ('White'),
-                ('Bald');
+                ('Bald'),
+                ('Other');
 
             CREATE TABLE IF NOT EXISTS People (
                 id INTEGER PRIMARY KEY,
