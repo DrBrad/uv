@@ -11,7 +11,7 @@
 
         <child>
             <object class="GtkBox">
-                <property name="name">side_navbar</property>
+                <property name="name">sidebar</property>
                 <property name="visible">True</property>
                 <property name="vexpand">True</property>
                 <property name="orientation">vertical</property>
@@ -135,6 +135,10 @@
                         <property name="vexpand">True</property>
                     </object>
                 </child>
+
+                <style>
+                    <class name="sidebar" />
+                </style>
             </object>
         </child>
 
@@ -145,5 +149,9 @@
                 <property name="vexpand">True</property>
             </object>
         </child>
+
+        <style>
+            <class name="main" />
+        </style>
     </object>
 </interface>

@@ -1,29 +1,11 @@
-entry selection {
-    background-color: @primary;
-    color: @text_primary;
-}
-
-#main_view #side_navbar {
+.main #sidebar {
     padding: 4px;
+    border: 0;
+    background: transparent;
 }
 
-#main_view #side_navbar button {
+.main .sidebar button {
     min-width: 0;
-    padding: 4px;
-    border-radius: 6px;
-    border: none;
-    background-color: transparent;
-    background-size: auto;
-    background-repeat: no-repeat;
-    background-position: center;
-}
-
-#main_view #side_navbar button.selected,
-        #main_view #side_navbar button:hover {
-    background-color: @ripple;
-}
-
-#main_view #side_navbar button {
     padding: 10px 5px;
     border: 0;
     border-radius: 10px;
@@ -32,10 +14,10 @@ entry selection {
     background: transparent;
 }
 
-#main_view #side_navbar button:hover {
+.main .sidebar button:hover {
     background-color: @background_shimmer;
 }
 
-#main_view stack {
+.main stack {
     margin-right: 10px;
 }
