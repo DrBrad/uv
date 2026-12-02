@@ -1,7 +1,7 @@
 .main #sidebar {
     padding: 4px;
     border: 0;
-    background: transparent;
+    background-color: @background;
 }
 
 .main .sidebar button {
