@@ -49,12 +49,6 @@ impl ContainerDatabase {
             "
             BEGIN;
 
-            CREATE TABLE IF NOT EXISTS settings (
-                id INTEGER PRIMARY KEY,
-                name TEXT NOT NULL,
-                value TEXT
-            );
-
             CREATE TABLE IF NOT EXISTS Races (
                 id INTEGER PRIMARY KEY,
                 name TEXT NOT NULL UNIQUE
@@ -86,9 +80,11 @@ impl ContainerDatabase {
 
             CREATE TABLE IF NOT EXISTS People (
                 id INTEGER PRIMARY KEY,
-                name TEXT NOT NULL,
+                first_name TEXT NOT NULL,
+                last_name TEXT,
                 age INTEGER,
                 thumbnail TEXT,
+                notes TEXT,
                 race_id INTEGER,
                 hair_color_id INTEGER,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
