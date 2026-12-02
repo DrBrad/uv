@@ -1,5 +1,7 @@
 mod utils;
 mod gtk4;
+mod db;
+
 use crate::gtk4::app::App;
 
 const CONTAINER_PATH: &str = "./containers";

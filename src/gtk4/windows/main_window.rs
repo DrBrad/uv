@@ -162,8 +162,8 @@ impl MainWindow {
             views
         };
 
-        //_self.add_view(Box::new(ContainersView::new(&_self)));
-        _self.add_view(Box::new(MainView::from_container(&_self, FileSystem::open("./containers/test.uv", "password").unwrap())));
+        _self.add_view(Box::new(ContainersView::new(&_self)));
+        //_self.add_view(Box::new(MainView::from_container(&_self, FileSystem::open("./containers/test.uv", "password").unwrap())));
         //_self.add_view(Box::new(VideoView::new(&_self)));
 
         register_window_actions(&_self);

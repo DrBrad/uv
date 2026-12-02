@@ -23,7 +23,7 @@ split-debuginfo = "off"
 rustflags = ["--cfg", "profile=\"nightly\""]
 
 [dependencies]
-gtk4 = "0.11.5"
+gtk4 = { version = "0.11.5", features = ["v4_6"] }
 gio = "0.22.11"
 gstreamer = "0.25.4"
 gstreamer-video = "0.25.4"
