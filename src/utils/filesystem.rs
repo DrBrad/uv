@@ -268,6 +268,74 @@ impl FileSystem {
         Ok(())
     }
 
+    pub fn write_file_from_disk<P: AsRef<Path>>(
+        &self,
+        source: P,
+        path: &str,
+    ) -> FsResult<()> {
+        let path = normalize_path(path)?;
+        let mut source = File::open(source)?;
+
+        let mut inner = self.lock()?;
+
+        rebuild_free_space(&mut inner)?;
+        ensure_parent_directories(&inner, &path)?;
+
+        if inner.directories.contains(&path) {
+            return Err(FsError::AlreadyExists);
+        }
+
+        let mut buffer = Zeroizing::new(vec![0u8; DATA_CHUNK_SIZE]);
+        let mut extents = Vec::new();
+        let mut file_offset = 0u64;
+
+        loop {
+            let mut amount = 0;
+
+            while amount < buffer.len() {
+                match source.read(&mut buffer[amount..]) {
+                    Ok(0) => break,
+                    Ok(n) => amount += n,
+                    Err(e) if e.kind() == io::ErrorKind::Interrupted => {
+                        continue;
+                    }
+                    Err(e) => return Err(e.into()),
+                }
+            }
+
+            if amount == 0 {
+                break;
+            }
+
+            let (record_offset, record_len) =
+                append_data_record(&mut inner, &buffer[..amount])?;
+
+            extents.push(Extent {
+                file_offset,
+                record_offset,
+                record_len,
+                data_len: amount as u64,
+            });
+
+            file_offset = file_offset
+                .checked_add(amount as u64)
+                .ok_or(FsError::IntegerOverflow)?;
+        }
+
+        let entry = FileEntry {
+            size: file_offset,
+            extents,
+        };
+
+        append_metadata_put(&mut inner, &path, &entry)?;
+
+        inner.files.insert(path, entry);
+
+        rebuild_free_space(&mut inner)?;
+
+        Ok(())
+    }
+
     /// Append bytes to an existing file (or create it if absent).
     pub fn append_file(&self, path: &str, data: &[u8]) -> FsResult<()> {
         let path = normalize_path(path)?;
@@ -299,10 +367,90 @@ impl FileSystem {
         Ok(output)
     }
 
+    pub fn extract_file<P: AsRef<Path>>(
+        &self,
+        path: &str,
+        destination: P,
+    ) -> FsResult<()> {
+        let path = normalize_path(path)?;
+        let destination = destination.as_ref();
+
+        let mut inner = self.lock()?;
+
+        let entry = inner.files
+            .get(&path)
+            .cloned()
+            .ok_or(FsError::NotFound)?;
+
+        // Create destination parent directories if necessary.
+        if let Some(parent) = destination.parent() {
+            if !parent.as_os_str().is_empty() {
+                std::fs::create_dir_all(parent)?;
+            }
+        }
+
+        // Do not accidentally overwrite an existing disk file.
+        let mut output = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(destination)?;
+
+        let result = (|| -> FsResult<()> {
+            for extent in &entry.extents {
+                let (record_type, plaintext, record_len) =
+                    read_record(&mut inner, extent.record_offset)?;
+
+                let plaintext = Zeroizing::new(plaintext);
+
+                if record_type != RECORD_DATA
+                    || record_len != extent.record_len
+                    || (plaintext.len() as u64) < extent.data_len
+                {
+                    return Err(FsError::InvalidFormat(
+                        "extent does not match data record",
+                    ));
+                }
+
+                let data_len = usize::try_from(extent.data_len)
+                    .map_err(|_| FsError::IntegerOverflow)?;
+
+                output.seek(SeekFrom::Start(extent.file_offset))?;
+                output.write_all(&plaintext[..data_len])?;
+            }
+
+            // Preserve the logical file size, including sparse regions.
+            output.set_len(entry.size)?;
+            output.sync_all()?;
+
+            Ok(())
+        })();
+
+        drop(output);
+
+        // Remove partially extracted files on failure.
+        if result.is_err() {
+            let _ = std::fs::remove_file(destination);
+        }
+
+        result
+    }
+
     pub fn file_exists(&self, path: &str) -> FsResult<bool> {
         let path = normalize_path(path)?;
         let mut inner = self.lock()?;
         Ok(inner.files.contains_key(&path))
+    }
+
+    pub fn directory_exists(&self, path: &str) -> FsResult<bool> {
+        let path = if path.is_empty() || path == "/" {
+            String::new()
+        } else {
+            normalize_path(path)?
+        };
+
+        let inner = self.lock()?;
+
+        Ok(inner.directories.contains(&path))
     }
 
     /// Read up to `buffer.len()` bytes starting at a logical file offset.
@@ -393,6 +541,38 @@ impl FileSystem {
     pub fn write_range_async(&self, path: String, offset: u64, data: Vec<u8>) -> impl Future<Output = FsResult<()>> + Send + 'static {
         let fs = self.clone();
         spawn_blocking(move || fs.write_range(&path, offset, &data))
+    }
+
+    pub fn write_file_from_disk_async<P>(
+        &self,
+        source: P,
+        path: String,
+    ) -> impl Future<Output = FsResult<()>> + Send + 'static
+    where
+        P: AsRef<Path>,
+    {
+        let fs = self.clone();
+        let source = source.as_ref().to_path_buf();
+
+        spawn_blocking(move || {
+            fs.write_file_from_disk(source, &path)
+        })
+    }
+
+    pub fn extract_file_async<P>(
+        &self,
+        path: String,
+        destination: P,
+    ) -> impl Future<Output = FsResult<()>> + Send + 'static
+    where
+        P: AsRef<Path>,
+    {
+        let fs = self.clone();
+        let destination = destination.as_ref().to_path_buf();
+
+        spawn_blocking(move || {
+            fs.extract_file(&path, destination)
+        })
     }
 
     pub fn delete_file_async(&self, path: String) -> impl Future<Output = FsResult<()>> + Send + 'static {

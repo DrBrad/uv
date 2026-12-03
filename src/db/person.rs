@@ -128,3 +128,18 @@ impl Person {
         })
     }
 }
+
+impl From<Person> for PersonInput {
+
+    fn from(person: Person) -> Self {
+        Self {
+            first_name: person.first_name,
+            last_name: person.last_name,
+            age: person.age,
+            thumbnail: person.thumbnail,
+            notes: person.notes,
+            race_id: person.race_id,
+            hair_color_id: person.hair_color_id,
+        }
+    }
+}
