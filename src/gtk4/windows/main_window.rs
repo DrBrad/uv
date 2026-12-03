@@ -9,6 +9,7 @@ use crate::gtk4::actions::window_actions::{register_stack_actions, register_wind
 //use crate::gtk4::actions::window_actions::{register_stack_actions, register_window_actions};
 use crate::gtk4::views::bottom_bar::BottomBar;
 use crate::gtk4::views::containers_view::ContainersView;
+use crate::gtk4::views::inter::stack::Stacks;
 use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::views::main_view::MainView;
 //use crate::gtk4::views::main_view::MainView;
@@ -105,6 +106,7 @@ impl MainWindow {
 
         let views: Rc<RefCell<HashMap<String, Box<dyn Stackable>>>> = Rc::new(RefCell::new(HashMap::new()));
 
+        /*
         stack.connect_visible_child_name_notify({
             let views = views.clone();
             let mut previous = RefCell::new(String::new());
@@ -125,6 +127,7 @@ impl MainWindow {
                 *previous.borrow_mut() = current;
             }
         });
+        */
 
         let notifications: gtk4::Box = builder
             .object("notifications")
@@ -151,8 +154,6 @@ impl MainWindow {
         });
         window.add_controller(gesture);
 
-        window.show();
-
         let _self = Self {
             window,
             title_bar,
@@ -162,16 +163,19 @@ impl MainWindow {
             views
         };
 
-        _self.push_to_stack(Box::new(ContainersView::new(&_self)));
-        //_self.push_to_stack(Box::new(MainView::from_container(&_self, FileSystem::open("./containers/test.uv", "password").unwrap())));
-        //_self.push_to_stack(Box::new(VideoView::new(&_self)));
+        _self.stack.push_to_stack(Box::new(ContainersView::new(&_self)));
+        //_self.stack.push_to_stack(Box::new(ContainersView::new(&_self)));
+        //_self.stack.push_to_stack(Box::new(MainView::from_container(&_self, FileSystem::open("./containers/test.uv", "password").unwrap())));
+        //_self.stack.push_to_stack(Box::new(VideoView::new(&_self)));
 
         register_window_actions(&_self);
         register_stack_actions(&_self);
 
+        _self.window.show();
+
         _self
     }
-
+/*
     pub fn push_to_stack(&self, view: Box<dyn Stackable>) {
         let name = view.get_name();
 
@@ -265,8 +269,11 @@ impl MainWindow {
         self.views.borrow_mut().remove(&name);
         self.stack.remove(&page.child());
     }
-
+*/
     pub fn notify(&self, _type: NotificationTypes, title: &str, description: &str) {
         self.notifications.append(&NotificationView::new(_type, title, description).root);
     }
 }
+
+
+

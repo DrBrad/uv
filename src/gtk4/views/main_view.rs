@@ -9,6 +9,7 @@ use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, ButtonExt, Cast, StyleContextExt, WidgetExt};
 use crate::gtk4::views::containers_view::ContainersView;
 use crate::gtk4::views::home_view::HomeView;
+use crate::gtk4::views::inter::stack::Stacks;
 use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::views::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
@@ -45,6 +46,8 @@ impl MainView {
         //activity_pane.set_child_shrink(content_pane.upcast_ref::<Container>(), false);
         //activity_pane.set_child_resize(content_pane.upcast_ref::<Container>(), true);
 
+        stack.push_to_stack(Box::new(HomeView::new(&window)));
+
         let _self = Self {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),
@@ -56,64 +59,7 @@ impl MainView {
             //event_listener
         };
 
-        _self.add_view(Box::new(HomeView::new(&window)));
-
         _self
-    }
-
-
-    pub fn add_view(&self, view: Box<dyn Stackable>) {
-        let name = view.get_name();
-
-        match self.stack.child_by_name(&name) {
-            Some(child) => {
-                //self.title_bar.back.set_sensitive(true);
-                //self.title_bar.next.set_sensitive(false);
-
-                let pages = self.stack.pages();
-                for i in (0..pages.n_items()).rev() {
-                    let page = pages.item(i).expect("Failed to get page")
-                        .downcast::<StackPage>()
-                        .expect("Item is not a StackPage");
-
-                    let eq = child.eq(&page.child());
-                    let name = page.name().unwrap().to_string();
-                    self.views.borrow().get(&name).unwrap().on_destroy();
-                    self.stack.remove(&page.child());
-                    self.views.borrow_mut().remove(&name);
-
-                    if eq {
-                        break;
-                    }
-                }
-            }
-            None => {
-                if let Some(current) = self.stack.visible_child() {
-                    let pages = self.stack.pages();
-                    for i in (0..pages.n_items()).rev() {
-                        let page = pages.item(i).expect("Failed to get page")
-                            .downcast::<StackPage>()
-                            .expect("Item is not a StackPage");
-
-                        if current.eq(&page.child()) {
-                            //self.title_bar.back.set_sensitive(true);
-                            //self.title_bar.next.set_sensitive(false);
-                            break;
-                        }
-
-                        let name = page.name().unwrap().to_string();
-                        self.views.borrow().get(&name).unwrap().on_destroy();
-                        self.stack.remove(&page.child());
-                        self.views.borrow_mut().remove(&name);
-                    }
-                }
-            }
-        }
-
-        self.stack.add_named(view.get_root(), Some(&name));
-        self.stack.set_visible_child_name(&name);
-        view.on_create();
-        self.views.borrow_mut().insert(name, view);
     }
 }
 
