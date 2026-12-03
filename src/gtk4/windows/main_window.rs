@@ -162,9 +162,9 @@ impl MainWindow {
             views
         };
 
-        _self.add_view(Box::new(ContainersView::new(&_self)));
-        //_self.add_view(Box::new(MainView::from_container(&_self, FileSystem::open("./containers/test.uv", "password").unwrap())));
-        //_self.add_view(Box::new(VideoView::new(&_self)));
+        _self.push_to_stack(Box::new(ContainersView::new(&_self)));
+        //_self.push_to_stack(Box::new(MainView::from_container(&_self, FileSystem::open("./containers/test.uv", "password").unwrap())));
+        //_self.push_to_stack(Box::new(VideoView::new(&_self)));
 
         register_window_actions(&_self);
         register_stack_actions(&_self);
@@ -172,58 +172,98 @@ impl MainWindow {
         _self
     }
 
-    pub fn add_view(&self, view: Box<dyn Stackable>) {
+    pub fn push_to_stack(&self, view: Box<dyn Stackable>) {
         let name = view.get_name();
 
-        match self.stack.child_by_name(&name) {
-            Some(child) => {
-                self.title_bar.back.set_sensitive(true);
-                self.title_bar.next.set_sensitive(false);
+        let existing = self.stack.child_by_name(&name);
+        let target = existing.clone()
+            .or_else(|| self.stack.visible_child());
 
-                let pages = self.stack.pages();
-                for i in (0..pages.n_items()).rev() {
-                    let page = pages.item(i).expect("Failed to get page")
-                        .downcast::<StackPage>()
-                        .expect("Item is not a StackPage");
+        if let Some(target) = target {
+            let pages = self.stack.pages();
 
-                    let eq = child.eq(&page.child());
-                    let name = page.name().unwrap().to_string();
-                    self.views.borrow().get(&name).unwrap().on_destroy();
-                    self.stack.remove(&page.child());
-                    self.views.borrow_mut().remove(&name);
+            while pages.n_items() > 0 {
+                let page = pages.item(pages.n_items() - 1)
+                    .expect("Failed to get page")
+                    .downcast::<StackPage>()
+                    .expect("Item is not a StackPage");
 
-                    if eq {
-                        break;
-                    }
+                let child = page.child();
+                let matched = target.eq(&child);
+
+                if matched && existing.is_none() {
+                    break;
                 }
-            }
-            None => {
-                if let Some(current) = self.stack.visible_child() {
-                    let pages = self.stack.pages();
-                    for i in (0..pages.n_items()).rev() {
-                        let page = pages.item(i).expect("Failed to get page")
-                            .downcast::<StackPage>()
-                            .expect("Item is not a StackPage");
 
-                        if current.eq(&page.child()) {
-                            self.title_bar.back.set_sensitive(true);
-                            self.title_bar.next.set_sensitive(false);
-                            break;
-                        }
+                let name = page.name().unwrap().to_string();
 
-                        let name = page.name().unwrap().to_string();
-                        self.views.borrow().get(&name).unwrap().on_destroy();
-                        self.stack.remove(&page.child());
-                        self.views.borrow_mut().remove(&name);
-                    }
+                self.stack.remove(&child);
+
+                let removed = self.views.borrow_mut().remove(&name);
+
+                if let Some(removed) = removed {
+                    removed.on_destroy();
+                }
+
+                if matched {
+                    break;
                 }
             }
         }
 
-        self.stack.add_named(view.get_root(), Some(&name));
-        self.stack.set_visible_child_name(&name);
+        let root = view.get_root().clone();
+
         view.on_create();
-        self.views.borrow_mut().insert(name, view);
+
+        self.views.borrow_mut().insert(name.clone(), view);
+
+        self.stack.add_named(&root, Some(&name));
+        self.stack.set_visible_child_name(&name);
+
+        self.title_bar.back.set_sensitive(
+            self.stack.pages().n_items() > 1
+        );
+
+        self.title_bar.next.set_sensitive(false);
+    }
+
+    pub fn pop_stack(&self) {
+        let pages = self.stack.pages();
+        let count = pages.n_items();
+
+        if count <= 1 {
+            return;
+        }
+
+        let page = pages.item(count - 1)
+            .expect("Failed to get page")
+            .downcast::<StackPage>()
+            .expect("Item is not a StackPage");
+
+        if let Some(current) = self.stack.visible_child() {
+            if current.eq(&page.child()) {
+                let previous = pages.item(count - 2)
+                    .expect("Failed to get previous page")
+                    .downcast::<StackPage>()
+                    .expect("Item is not a StackPage");
+
+                self.stack.set_visible_child(&previous.child());
+            }
+        }
+
+        if count <= 1 {
+            return;
+        }
+
+        let page = pages.item(count - 1)
+            .expect("Failed to get page")
+            .downcast::<StackPage>()
+            .expect("Item is not a StackPage");
+
+        let name = page.name().unwrap().to_string();
+        self.views.borrow().get(&name).unwrap().on_destroy();
+        self.views.borrow_mut().remove(&name);
+        self.stack.remove(&page.child());
     }
 
     pub fn notify(&self, _type: NotificationTypes, title: &str, description: &str) {

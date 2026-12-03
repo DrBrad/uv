@@ -7,7 +7,6 @@ use gtk4::{AboutDialog, FileChooserAction, FileChooserNative, ResponseType, Stac
 use gtk4::gdk::Texture;
 use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::views::lock_view::LockView;
-use crate::gtk4::views::main_view::MainView;
 use crate::gtk4::windows::main_window::MainWindow;
 
 pub fn register_window_actions(window: &MainWindow) {
@@ -126,7 +125,7 @@ pub fn register_stack_actions(window: &MainWindow) {
                             _ => unimplemented!()
                         };
 
-                        window.add_view(view);
+                        window.push_to_stack(view);
                     }
                 }
             }
@@ -141,18 +140,25 @@ pub fn register_stack_actions(window: &MainWindow) {
         move |_, _| {
             if let Some(current) = stack.visible_child() {
                 let pages = stack.pages();
-                for i in 0..pages.n_items() {
-                    let page = pages.item(i).expect("Failed to get page")
-                        .downcast::<StackPage>()
-                        .expect("Item is not a StackPage");
+                let count = pages.n_items();
 
-                    if current.eq(&page.child()) && i > 0 {
-                        stack.set_visible_child(&pages.item(i - 1).expect("Failed to get page")
+                let index = (0..count).find(|&i| {
+                    pages.item(i)
+                        .and_then(|item| item.downcast::<StackPage>().ok())
+                        .is_some_and(|page| current.eq(&page.child()))
+                });
+
+                if let Some(i) = index {
+                    if i > 0 {
+                        let previous = pages.item(i - 1)
+                            .expect("Failed to get previous page")
                             .downcast::<StackPage>()
-                            .expect("Item is not a StackPage").child());
-                        title_bar.back.set_sensitive(false);
+                            .expect("Item is not a StackPage");
+
+                        stack.set_visible_child(&previous.child());
+
+                        title_bar.back.set_sensitive(i > 1);
                         title_bar.next.set_sensitive(true);
-                        break;
                     }
                 }
             }
@@ -167,43 +173,31 @@ pub fn register_stack_actions(window: &MainWindow) {
         move |_, _| {
             if let Some(current) = stack.visible_child() {
                 let pages = stack.pages();
-                for i in 0..pages.n_items() {
-                    let page = pages.item(i).expect("Failed to get page")
-                        .downcast::<StackPage>()
-                        .expect("Item is not a StackPage");
+                let count = pages.n_items();
 
-                    if current.eq(&page.child()) && i < pages.n_items() - 1 {
-                        stack.set_visible_child(&pages.item(i + 1).expect("Failed to get page")
+                let index = (0..count).find(|&i| {
+                    pages.item(i)
+                        .and_then(|item| item.downcast::<StackPage>().ok())
+                        .is_some_and(|page| current.eq(&page.child()))
+                });
+
+                if let Some(i) = index {
+                    if i + 1 < count {
+                        let next = pages.item(i + 1)
+                            .expect("Failed to get next page")
                             .downcast::<StackPage>()
-                            .expect("Item is not a StackPage").child());
-                        title_bar.next.set_sensitive(false);
+                            .expect("Item is not a StackPage");
+
+                        stack.set_visible_child(&next.child());
+
                         title_bar.back.set_sensitive(true);
-                        break;
+                        title_bar.next.set_sensitive(i + 2 < count);
                     }
                 }
             }
         }
     });
     window.window.add_action(&action);
-}
-
-pub fn pop_stack(window: &MainWindow) {
-    let pages = window.stack.pages();
-
-    if pages.n_items() <= 1 {
-        return;
-    }
-
-    let page = pages.item(pages.n_items() - 1)
-        .expect("Failed to get page")
-        .downcast::<StackPage>()
-        .expect("Item is not a StackPage");
-
-    let eq = page.eq(&page.child());
-    let name = page.name().unwrap().to_string();
-    window.views.borrow().get(&name).unwrap().on_destroy();
-    window.stack.remove(&page.child());
-    window.views.borrow_mut().remove(&name);
 }
 
 pub fn open_about_dialog(window: &Window) {
