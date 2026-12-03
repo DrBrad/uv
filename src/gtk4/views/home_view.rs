@@ -14,17 +14,21 @@ use crate::db::person::Person;
 use crate::gtk4::views::container_list_item::ContainerListItem;
 use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
+use crate::utils::container_database::ContainerDatabase;
+use crate::utils::filesystem::FileSystem;
 
 pub struct HomeView {
     pub root: gtk4::Box,
     pub people_list: gtk4::Box,
     pub people_scroll: ScrolledWindow,
     pub media_grid: FlowBox,
+    pub fs: Rc<RefCell<FileSystem>>,
+    pub db: Rc<RefCell<ContainerDatabase>>,
 }
 
 impl HomeView {
 
-    pub fn new(window: &MainWindow) -> Self {
+    pub fn new(fs: Rc<RefCell<FileSystem>>, db: Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/home_view.ui");
 
         let provider = CssProvider::new();
@@ -94,21 +98,21 @@ impl HomeView {
             root,
             people_list,
             people_scroll,
-            media_grid
+            media_grid,
+            fs,
+            db,
             //sidebar,
             //event_listener
         };
 
-
-        /*
-        _self.set_people(&vec![
-            Person {
-                id: 0,
-                name: String::from("Ted"),
-                thumbnail: vec![]
+        match _self.db.borrow().get_random_people(5) {
+            Ok(people) => {
+                _self.set_people(&people);
             }
-        ]);
-        */
+            Err(e) => {
+                eprintln!("{}", e);
+            }
+        }
 
 
         _self
@@ -124,7 +128,7 @@ impl HomeView {
 
         for person in people {
             self.people_list.append(
-                &Self::create_person(person)
+                &self.create_person(person)
             );
         }
     }
@@ -143,7 +147,7 @@ impl HomeView {
     }
 
     //MAKE THIS AN XML
-    fn create_person(person: &Person) -> Button {
+    fn create_person(&self, person: &Person) -> Button {
         let button = Button::new();
 
         button.add_css_class("person-button");
@@ -156,9 +160,24 @@ impl HomeView {
 
         layout.set_halign(gtk4::Align::Center);
 
-        let picture = Self::create_picture(
-            &[]//person.thumbnail
-        );
+
+
+
+        let picture =match person.thumbnail {
+            Some(ref thumbnail) => {
+                println!("{}", format!("media/{}", thumbnail));
+                match self.fs.borrow().read_file(&format!("media/{}", thumbnail)) {
+                    Ok(buf) => {
+                        Self::create_picture(&buf)
+                    }
+                    Err(e) => {
+                        eprintln!("{}", e);
+                        Self::create_picture(&[])
+                    }
+                }
+            }
+            None => Self::create_picture(&[])
+        };
 
         picture.set_size_request(90, 90);
         picture.set_halign(gtk4::Align::Center);

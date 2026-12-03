@@ -13,9 +13,10 @@ fn main() {
     let app = App::new();
     app.run();
 
+
     /*
     let fs = FileSystem::open("./containers/test.uv", "password").unwrap();
-    
+
     if !fs.directory_exists("database").unwrap() {
         fs.create_directory("database").unwrap();
     }
@@ -37,7 +38,7 @@ fn main() {
 
     let person = db.get_person(1).unwrap().unwrap();
     let mut person_input = PersonInput::from(person);
-    person_input.thumbnail = Some(String::from("test.jpeg"));
+    person_input.thumbnail = Some(String::from("test.jpg"));
 
     db.update_person(1, &person_input).unwrap();
 

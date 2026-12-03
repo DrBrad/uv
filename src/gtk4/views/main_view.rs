@@ -13,6 +13,7 @@ use crate::gtk4::views::inter::stack::Stacks;
 use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::views::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
+use crate::utils::container_database::ContainerDatabase;
 use crate::utils::filesystem::FileSystem;
 
 pub struct MainView {
@@ -21,7 +22,7 @@ pub struct MainView {
     pub root: gtk4::Box,
     pub stack: Stack,
     pub fs: Rc<RefCell<FileSystem>>,
-    pub views: Rc<RefCell<HashMap<String, Box<dyn Stackable>>>>
+    pub db: Rc<RefCell<ContainerDatabase>>,
     //pub sidebar: Rc<RefCell<Option<SidebarView>>>,
     //pub event_listener: Option<RefCell<u32>>
 }
@@ -46,15 +47,27 @@ impl MainView {
         //activity_pane.set_child_shrink(content_pane.upcast_ref::<Container>(), false);
         //activity_pane.set_child_resize(content_pane.upcast_ref::<Container>(), true);
 
-        stack.push_to_stack(Box::new(HomeView::new(&window)));
+        if !fs.directory_exists("database").unwrap() {
+            fs.create_directory("database").unwrap();
+        }
+        
+        let db = ContainerDatabase::open(
+            fs.clone(),
+            "database/main.sqlite",
+        ).unwrap();
+
+        let fs = Rc::new(RefCell::new(fs));
+        let db = Rc::new(RefCell::new(db));
+
+        stack.push_to_stack(Box::new(HomeView::new(fs.clone(), db.clone())));
 
         let _self = Self {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),
             root,
             stack,
-            fs: Rc::new(RefCell::new(fs)),
-            views: Rc::new(RefCell::new(HashMap::new()))
+            fs,
+            db
             //sidebar,
             //event_listener
         };

@@ -24,8 +24,7 @@ pub struct MainWindow {
     pub title_bar: TitleBar,
     pub stack: Stack,
     pub notifications: gtk4::Box,
-    pub bottom_bar: BottomBar,
-    pub views: Rc<RefCell<HashMap<String, Box<dyn Stackable>>>>
+    pub bottom_bar: BottomBar
 }
 
 impl MainWindow {
@@ -159,8 +158,7 @@ impl MainWindow {
             title_bar,
             stack,
             notifications,
-            bottom_bar,
-            views
+            bottom_bar
         };
 
         _self.stack.push_to_stack(Box::new(ContainersView::new(&_self)));
