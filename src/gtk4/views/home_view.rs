@@ -14,7 +14,7 @@ use crate::db::person::Person;
 use crate::gtk4::views::container_list_item::ContainerListItem;
 use crate::gtk4::views::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
-use crate::utils::container_database::ContainerDatabase;
+use crate::utils::container_database::{ContainerDatabase, Page};
 use crate::utils::filesystem::FileSystem;
 
 pub struct HomeView {
@@ -114,6 +114,15 @@ impl HomeView {
             }
         }
 
+        match _self.db.borrow().get_media_page(0, 50) {
+            Ok(page) => {
+                _self.set_media(&page);
+            }
+            Err(e) => {
+                eprintln!("{}", e);
+            }
+        }
+
 
         _self
     }
@@ -133,14 +142,14 @@ impl HomeView {
         }
     }
 
-    pub fn set_media(&self, media: &[Media]) {
+    pub fn set_media(&self, page: &Page<Media>) {
         while let Some(child) = self.media_grid.first_child() {
             self.media_grid.remove(&child);
         }
 
-        for item in media {
+        for item in &page.items {
             self.media_grid.insert(
-                &Self::create_media(item),
+                &self.create_media(item),
                 -1
             );
         }
@@ -163,7 +172,7 @@ impl HomeView {
 
 
 
-        let picture =match person.thumbnail {
+        let picture = match person.thumbnail {
             Some(ref thumbnail) => {
                 println!("{}", format!("media/{}", thumbnail));
                 match self.fs.borrow().read_file(&format!("media/{}", thumbnail)) {
@@ -208,7 +217,7 @@ impl HomeView {
     }
 
     //MAKE THIS AN XML
-    fn create_media(media: &Media) -> Button {
+    fn create_media(&self, media: &Media) -> Button {
         let button = Button::new();
 
         button.add_css_class("media-button");
@@ -219,9 +228,16 @@ impl HomeView {
         overlay.set_size_request(180, 140);
         overlay.add_css_class("media-thumbnail");
 
-        let picture = Self::create_picture(
-            &[]//media.thumbnail
-        );
+
+        let picture = match self.fs.borrow().read_file(&format!(".thumbnails/{}", media.file)) {
+            Ok(buf) => {
+                Self::create_picture(&buf)
+            }
+            Err(e) => {
+                eprintln!("{}", e);
+                Self::create_picture(&[])
+            }
+        };
 
         overlay.set_child(Some(&picture));
 

@@ -76,6 +76,7 @@ impl MediaType {
 }
 
 impl FromSql for MediaType {
+
     fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
         match value.as_i64()? {
             1 => Ok(Self::Mp4),
@@ -93,6 +94,7 @@ impl FromSql for MediaType {
 }
 
 impl ToSql for MediaType {
+
     fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
         Ok(ToSqlOutput::from(self.value()))
     }

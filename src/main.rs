@@ -6,13 +6,13 @@ use crate::db::person::{HairColor, Person, PersonInput, Race};
 use crate::gtk4::app::App;
 use crate::utils::container_database::ContainerDatabase;
 use crate::utils::filesystem::FileSystem;
+use crate::utils::sha256::SHA256;
 
 const CONTAINER_PATH: &str = "./containers";
 
 fn main() {
     let app = App::new();
     app.run();
-
 
     /*
     let fs = FileSystem::open("./containers/test.uv", "password").unwrap();

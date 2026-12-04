@@ -20,6 +20,7 @@ impl Race {
 }
 
 impl FromSql for Race {
+
     fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
         match value.as_i64()? {
             1 => Ok(Self::White),
@@ -80,6 +81,7 @@ impl FromSql for HairColor {
 }
 
 impl ToSql for HairColor {
+
 
     fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
         Ok(ToSqlOutput::from(self.value()))

@@ -19,5 +19,12 @@
 }
 
 .main stack {
-    margin-right: 10px;
+    border: solid 1px transparent;
+    margin-right: 9px;
+    border-radius: 10px;
+}
+
+.main stack.drag-active {
+    background-color: #211b09;
+    border: solid 1px @primary;
 }
