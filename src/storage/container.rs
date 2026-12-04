@@ -1,10 +1,10 @@
-use std::path::Path;
-use gio::prelude::AppLaunchContextExt;
-use crate::db::media::{MediaInput, MediaType};
-use crate::utils::container_database::ContainerDatabase;
-use crate::utils::filesystem::FileSystem;
+use crate::media::thumbnail::{image_thumbnail, video_thumbnail};
+use crate::models::media::{MediaInput, MediaType};
+use crate::storage::database::container_database::ContainerDatabase;
+use crate::storage::filesystem::FileSystem;
 use crate::utils::sha256::SHA256;
-use crate::utils::thumbnail::{image_thumbnail, video_thumbnail};
+use gio::prelude::AppLaunchContextExt;
+use std::path::Path;
 
 pub fn write_media(path: &Path, fs: &FileSystem, db: &mut ContainerDatabase) {
     if path.is_file() {

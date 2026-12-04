@@ -1,8 +1,5 @@
-use std::path::PathBuf;
+use crate::storage::filesystem::FileSystem;
 use gtk4::{Builder, Image, Label, ListBoxRow};
-use gtk4::prelude::{StyleContextExt, WidgetExt};
-use crate::CONTAINER_PATH;
-use crate::utils::filesystem::FileSystem;
 
 #[derive(Clone)]
 pub struct ContainerListItem {

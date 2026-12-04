@@ -5,9 +5,9 @@ use gtk4::glib::{VariantDict, VariantTy};
 use gtk4::prelude::{ActionMapExt, Cast, FileChooserExt, FileChooserExtManual, FileExt, GtkWindowExt, ListModelExt, NativeDialogExt, StyleContextExt, WidgetExt};
 use gtk4::{AboutDialog, FileChooserAction, FileChooserNative, ResponseType, Stack, StackPage, Widget, Window};
 use gtk4::gdk::Texture;
-use crate::gtk4::views::inter::stack::Stacks;
-use crate::gtk4::views::inter::stackable::Stackable;
-use crate::gtk4::views::lock_view::LockView;
+use crate::gtk4::components::inter::stack::Stacks;
+use crate::gtk4::components::inter::stackable::Stackable;
+use crate::gtk4::components::lock_view::LockView;
 use crate::gtk4::windows::main_window::MainWindow;
 
 pub fn register_window_actions(window: &MainWindow) {

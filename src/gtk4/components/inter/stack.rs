@@ -1,7 +1,7 @@
 use gio::prelude::ListModelExt;
 use gtk4::{Stack, StackPage, Widget};
 use gtk4::prelude::{Cast, ObjectExt};
-use crate::gtk4::views::inter::stackable::Stackable;
+use crate::gtk4::components::inter::stackable::Stackable;
 
 const VIEW_KEY: &str = "uv-stackable-view";
 

@@ -10,8 +10,8 @@ use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, ButtonExt, Cast, EditableExt, EntryExt, ListBoxRowExt, ObjectExt, StyleContextExt, WidgetExt};
 use crate::CONTAINER_PATH;
 use crate::gtk4::actions::lock_actions::register_lock_actions;
-use crate::gtk4::views::container_list_item::ContainerListItem;
-use crate::gtk4::views::inter::stackable::Stackable;
+use crate::gtk4::components::container_list_item::ContainerListItem;
+use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
 
 pub struct LockView {

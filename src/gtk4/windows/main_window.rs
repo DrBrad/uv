@@ -1,22 +1,18 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::process::exit;
-use std::rc::Rc;
-use gtk4::{gdk, style_context_add_provider_for_display, Application, ApplicationWindow, Builder, CssProvider, GestureClick, HeaderBar, Stack, StackPage, StyleContext, Widget};
-use gtk4::prelude::{BoxExt, Cast, GestureSingleExt, GtkWindowExt, ListModelExt, ObjectExt, StyleContextExt, WidgetExt};
 use crate::gtk4::actions::window_actions::{register_stack_actions, register_window_actions};
 //use crate::gtk4::actions::window_actions::{register_stack_actions, register_window_actions};
-use crate::gtk4::views::bottom_bar::BottomBar;
-use crate::gtk4::views::containers_view::ContainersView;
-use crate::gtk4::views::inter::stack::Stacks;
-use crate::gtk4::views::inter::stackable::Stackable;
-use crate::gtk4::views::main_view::MainView;
+use crate::gtk4::components::bottom_bar::BottomBar;
+use crate::gtk4::components::containers_view::ContainersView;
+use crate::gtk4::components::inter::stack::Stacks;
+use crate::gtk4::components::inter::stackable::Stackable;
 //use crate::gtk4::views::main_view::MainView;
-use crate::gtk4::views::notification_view::{NotificationTypes, NotificationView};
-use crate::gtk4::views::title_bar::TitleBar;
-use crate::gtk4::views::video_view::VideoView;
-use crate::utils::filesystem::FileSystem;
+use crate::gtk4::components::notification_view::{NotificationTypes, NotificationView};
+use crate::gtk4::components::title_bar::TitleBar;
+use gtk4::prelude::{BoxExt, GestureSingleExt, GtkWindowExt, WidgetExt};
+use gtk4::{Application, ApplicationWindow, Builder, CssProvider, GestureClick, Stack, Widget, gdk, style_context_add_provider_for_display};
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::process::exit;
+use std::rc::Rc;
 
 #[derive(Clone)]
 pub struct MainWindow {
@@ -24,11 +20,10 @@ pub struct MainWindow {
     pub title_bar: TitleBar,
     pub stack: Stack,
     pub notifications: gtk4::Box,
-    pub bottom_bar: BottomBar
+    pub bottom_bar: BottomBar,
 }
 
 impl MainWindow {
-
     pub fn new(app: &Application) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/window.ui");
 

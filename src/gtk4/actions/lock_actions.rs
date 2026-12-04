@@ -1,14 +1,13 @@
-use gio::{SimpleAction, SimpleActionGroup};
-use gio::glib::{Variant, VariantDict};
-use gio::prelude::{ActionGroupExt, ActionMapExt};
-use gtk4::{glib, Application};
-use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
-use crate::gtk4::views::inter::stack::Stacks;
-use crate::gtk4::views::inter::stackable::Stackable;
-use crate::gtk4::views::lock_view::LockView;
-use crate::gtk4::views::main_view::MainView;
+use crate::gtk4::components::inter::stack::Stacks;
+use crate::gtk4::components::inter::stackable::Stackable;
+use crate::gtk4::components::lock_view::LockView;
+use crate::gtk4::components::main_view::MainView;
 use crate::gtk4::windows::main_window::MainWindow;
-use crate::utils::filesystem::FileSystem;
+use crate::storage::filesystem::FileSystem;
+use gio::prelude::ActionMapExt;
+use gio::{SimpleAction, SimpleActionGroup};
+use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
+use gtk4::glib;
 
 pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
     let actions = SimpleActionGroup::new();

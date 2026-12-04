@@ -1,25 +1,16 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::error::Error;
-use std::path::{Path, PathBuf};
-use std::rc::Rc;
-use gio::prelude::{FileExt, ListModelExt};
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, Stack, StackPage, DropTarget};
-use gtk4::gio::{SimpleAction, SimpleActionGroup};
-use gtk4::glib::property::PropertyGet;
-use gtk4::prelude::{ActionMapExt, ButtonExt, Cast, StaticType, StyleContextExt, WidgetExt};
-use crate::db::media::{MediaInput, MediaType};
-use crate::gtk4::views::containers_view::ContainersView;
-use crate::gtk4::views::home_view::HomeView;
-use crate::gtk4::views::inter::stack::Stacks;
-use crate::gtk4::views::inter::stackable::Stackable;
-use crate::gtk4::views::video_view::VideoView;
+use crate::gtk4::components::home_view::HomeView;
+use crate::gtk4::components::inter::stack::Stacks;
+use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
-use crate::utils::container::write_media;
-use crate::utils::container_database::ContainerDatabase;
-use crate::utils::filesystem::FileSystem;
-use crate::utils::sha256::SHA256;
-use crate::utils::thumbnail::{image_thumbnail, video_thumbnail};
+use crate::storage::container::write_media;
+use crate::storage::database::container_database::ContainerDatabase;
+use crate::storage::filesystem::FileSystem;
+use gio::prelude::FileExt;
+use gtk4::glib::property::PropertyGet;
+use gtk4::prelude::{Cast, StaticType, WidgetExt};
+use gtk4::{Builder, CssProvider, DropTarget, Stack, Widget, gdk, style_context_add_provider_for_display};
+use std::cell::RefCell;
+use std::rc::Rc;
 
 pub struct MainView {
     //pub show_capture_bar: Option<Rc<RefCell<dyn Fn(bool)>>>,
@@ -112,7 +103,12 @@ impl MainView {
 
         stack.push_to_stack(Box::new(HomeView::new(fs.clone(), db.clone())));
 
-        let _self = Self {
+
+        window.title_bar.name.set_label(&fs.borrow().title().expect("Failed to get container name."));
+        window.title_bar.name.set_visible(true);
+
+
+        Self {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),
             root,
@@ -121,12 +117,7 @@ impl MainView {
             db
             //sidebar,
             //event_listener
-        };
-
-
-
-
-        _self
+        }
     }
 }
 
@@ -142,6 +133,7 @@ impl Stackable for MainView {
 
     fn on_create(&self) {
         //(self.show_title_bar)(true);
+
     }
 
     fn on_resume(&self) {
