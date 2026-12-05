@@ -13,6 +13,7 @@ impl ContainerListItem {
 
     pub fn from_path(file_path: &str) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/container_list_item.ui");
+        
         let root: ListBoxRow = builder
             .object("root")
             .expect("Couldn't find 'root' in container_list_item.ui");

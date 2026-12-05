@@ -11,7 +11,9 @@ use gtk4::prelude::{Cast, StaticType, WidgetExt};
 use gtk4::{Builder, CssProvider, DropTarget, Stack, Widget, gdk, style_context_add_provider_for_display};
 use std::cell::RefCell;
 use std::rc::Rc;
+use crate::gtk4::actions::fs_actions::register_fs_stack_actions;
 
+#[derive(Clone)]
 pub struct MainView {
     //pub show_capture_bar: Option<Rc<RefCell<dyn Fn(bool)>>>,
     //pub show_title_bar: Box<dyn Fn(bool)>,
@@ -101,14 +103,14 @@ impl MainView {
 
 
 
-        stack.push_to_stack(Box::new(HomeView::new(fs.clone(), db.clone())));
+        stack.push_to_stack(Box::new(HomeView::new(&fs, &db)));
 
 
         window.title_bar.name.set_label(&fs.borrow().title().expect("Failed to get container name."));
         window.title_bar.name.set_visible(true);
 
 
-        Self {
+        let _self = Self {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),
             root,
@@ -117,7 +119,11 @@ impl MainView {
             db
             //sidebar,
             //event_listener
-        }
+        };
+
+        register_fs_stack_actions(&_self);
+
+        _self
     }
 }
 

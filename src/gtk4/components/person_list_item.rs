@@ -1,3 +1,5 @@
+use std::cell::RefCell;
+use std::rc::Rc;
 use gio::glib;
 use crate::storage::filesystem::FileSystem;
 use gtk4::{Builder, Button, Image, Label, ListBoxRow, Picture};
@@ -14,7 +16,7 @@ pub struct PersonListItem {
 
 impl PersonListItem {
 
-    pub fn from_person(person: &Person, fs: &FileSystem) -> Self {
+    pub fn from_person(person: &Person, fs: &Rc<RefCell<FileSystem>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/person_list_item.ui");
         let root: Button = builder
             .object("root")
@@ -32,7 +34,7 @@ impl PersonListItem {
 
         let thumbnail = match &person.thumbnail {
             Some(thumbnail) => {
-                match fs.read_file(&format!(".thumbnails/{}", thumbnail)) {
+                match fs.borrow().read_file(&format!(".thumbnails/{}", thumbnail)) {
                     Ok(buf) => Self::create_picture(&buf),
                     Err(e) => {
                         eprintln!("{}", e);

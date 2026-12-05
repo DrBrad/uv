@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+    <requires lib="gtk+" version="4.0"/>
+
+    <object class="GtkBox" id="root">
+        <property name="name">image_view</property>
+        <property name="visible">True</property>
+        <property name="hexpand">true</property>
+        <property name="vexpand">true</property>
+        <property name="orientation">vertical</property>
+
+        <child>
+            <object class="GtkPicture" id="image">
+                <property name="name">image</property>
+                <property name="visible">True</property>
+                <property name="hexpand">true</property>
+                <property name="vexpand">true</property>
+            </object>
+        </child>
+    </object>
+</interface>

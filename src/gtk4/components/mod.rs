@@ -9,4 +9,6 @@ pub mod lock_view;
 pub mod home_view;
 pub mod person_list_item;
 pub mod media_list_item;
+pub mod media_view;
 pub mod video_view;
+pub mod image_view;

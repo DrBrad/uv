@@ -1,5 +1,12 @@
 use rusqlite::Row;
 
+use gtk4::glib::Variant;
+use gtk4::glib::variant::{
+    ToVariant, FromVariant, StaticVariantType,
+};
+use gtk4::glib::VariantTy;
+use std::borrow::Cow;
+
 use rusqlite::types::{
     FromSql, FromSqlError, FromSqlResult,
     ToSql, ToSqlOutput, ValueRef,
@@ -20,6 +27,7 @@ pub enum MediaType {
 }
 
 impl MediaType {
+
     pub const fn value(self) -> i64 {
         self as i64
     }
@@ -100,6 +108,40 @@ impl ToSql for MediaType {
     }
 }
 
+
+
+impl StaticVariantType for MediaType {
+
+    fn static_variant_type() -> Cow<'static, VariantTy> {
+        i64::static_variant_type()
+    }
+}
+
+impl ToVariant for MediaType {
+
+    fn to_variant(&self) -> Variant {
+        (*self as i64).to_variant()
+    }
+}
+
+impl FromVariant for MediaType {
+
+    fn from_variant(variant: &Variant) -> Option<Self> {
+        match variant.get::<i64>()? {
+            1 => Some(Self::Mp4),
+            2 => Some(Self::Mov),
+            3 => Some(Self::Avi),
+            4 => Some(Self::Mkv),
+            5 => Some(Self::Jpg),
+            6 => Some(Self::Jpeg),
+            7 => Some(Self::Png),
+            8 => Some(Self::Gif),
+            9 => Some(Self::Webp),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Media {
     pub id: i64,
@@ -108,13 +150,6 @@ pub struct Media {
     pub media_type_id: Option<MediaType>,
     pub created_at: String,
     pub updated_at: String,
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct MediaInput {
-    pub title: String,
-    pub file: String,
-    pub media_type_id: Option<MediaType>,
 }
 
 impl Media {
@@ -129,6 +164,66 @@ impl Media {
             updated_at: row.get("updated_at")?,
         })
     }
+}
+
+type MediaVariant = (
+    i64,
+    String,
+    String,
+    Option<MediaType>,
+    String,
+    String,
+);
+
+impl StaticVariantType for Media {
+
+    fn static_variant_type() -> Cow<'static, VariantTy> {
+        MediaVariant::static_variant_type()
+    }
+}
+
+impl ToVariant for Media {
+
+    fn to_variant(&self) -> Variant {
+        (
+            self.id,
+            &self.title,
+            &self.file,
+            self.media_type_id,
+            &self.created_at,
+            &self.updated_at,
+        ).to_variant()
+    }
+}
+
+impl FromVariant for Media {
+
+    fn from_variant(variant: &Variant) -> Option<Self> {
+        let (
+            id,
+            title,
+            file,
+            media_type_id,
+            created_at,
+            updated_at,
+        ) = variant.get::<MediaVariant>()?;
+
+        Some(Self {
+            id,
+            title,
+            file,
+            media_type_id,
+            created_at,
+            updated_at,
+        })
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct MediaInput {
+    pub title: String,
+    pub file: String,
+    pub media_type_id: Option<MediaType>,
 }
 
 impl From<Media> for MediaInput {

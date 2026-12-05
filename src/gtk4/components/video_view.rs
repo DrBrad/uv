@@ -11,6 +11,7 @@ use gstreamer::prelude::ElementExt;
 use crate::gtk4::components::container_list_item::ContainerListItem;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
+use crate::models::media::Media;
 
 pub struct VideoView {
     pub root: gtk4::Box,
@@ -19,26 +20,16 @@ pub struct VideoView {
 
 impl VideoView {
 
-    pub fn new(window: &MainWindow) -> Self {
+    pub fn from_media(media: &Media) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/video_view.ui");
-
-        let provider = CssProvider::new();
-        provider.load_from_resource("/com/uv/rust/res/ui/video_view.css");
-        style_context_add_provider_for_display(&gdk::Display::default().unwrap(), &provider, gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION);
 
         let root: gtk4::Box = builder
             .object("root")
             .expect("Couldn't find 'root' in video_view.ui");
 
-
-
-
         let video_player: gtk4::Box = builder
             .object("video_player")
             .expect("Couldn't find 'video_player' in video_view.ui");
-
-
-
 
         gst::init().unwrap();
 
@@ -50,7 +41,7 @@ impl VideoView {
 
         pipeline.set_property("video-sink", &sink);
 
-        let paintable = sink.property::<gtk4::gdk::Paintable>("paintable");
+        let paintable = sink.property::<gdk::Paintable>("paintable");
 
         let picture = Picture::for_paintable(&paintable);
 
@@ -80,24 +71,6 @@ impl VideoView {
                 eprintln!("Failed to start playback: {}", err);
             }
         }
-
-
-
-
-
-
-
-        let title: Label = builder
-            .object("title")
-            .expect("Couldn't find 'title' in video_view.ui");
-        title.set_label("TEST VIDEO");
-
-
-
-
-
-
-
 
         Self {
             //show_title_bar,

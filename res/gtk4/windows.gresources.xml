@@ -29,11 +29,13 @@
         <file alias="res/ui/home_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/home_view.ui</file>
         <file alias="res/ui/home_view.css">res/ui/gtk4/home_view.css</file>
 
-        <file alias="res/ui/video_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/video_view.ui</file>
-        <file alias="res/ui/video_view.css">res/ui/gtk4/video_view.css</file>
-
         <file alias="res/ui/media_list_item.ui" preprocess="xml-stripblanks">res/ui/gtk4/media_list_item.ui</file>
         <file alias="res/ui/person_list_item.ui" preprocess="xml-stripblanks">res/ui/gtk4/person_list_item.ui</file>
+
+        <file alias="res/ui/media_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/media_view.ui</file>
+        <file alias="res/ui/media_view.css">res/ui/gtk4/media_view.css</file>
+        <file alias="res/ui/image_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/image_view.ui</file>
+        <file alias="res/ui/video_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/video_view.ui</file>
 
 
 

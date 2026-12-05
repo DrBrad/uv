@@ -10,73 +10,12 @@
         <property name="orientation">vertical</property>
 
         <child>
-            <object class="GtkScrolledWindow" id="list_scroll_layout">
-                <property name="name">list_scroll_layout</property>
+            <object class="GtkBox" id="video_player">
+                <property name="name">video_player</property>
                 <property name="visible">True</property>
-                <property name="hexpand">True</property>
-                <property name="vexpand">True</property>
-                <property name="overlay-scrolling">True</property>
-                <property name="vscrollbar-policy">automatic</property>
-
-                <child>
-                    <object class="GtkBox">
-                        <property name="visible">True</property>
-                        <property name="hexpand">true</property>
-                        <property name="vexpand">true</property>
-                        <property name="orientation">vertical</property>
-                        <property name="spacing">20</property>
-
-                        <child>
-                            <object class="GtkBox" id="video_player">
-                                <property name="name">video_player</property>
-                                <property name="visible">True</property>
-                                <property name="hexpand">true</property>
-                                <property name="vexpand">true</property>
-                            </object>
-                        </child>
-
-                        <child>
-                            <object class="GtkBox" id="content">
-                                <property name="name">content</property>
-                                <property name="visible">True</property>
-                                <property name="hexpand">true</property>
-                                <property name="vexpand">true</property>
-                                <property name="orientation">vertical</property>
-                                <property name="spacing">20</property>
-
-                                <child>
-                                    <object class="GtkBox">
-                                        <property name="visible">True</property>
-                                        <property name="hexpand">true</property>
-                                        <property name="orientation">horizontal</property>
-                                        <property name="width-request">40</property>
-                                        <property name="spacing">20</property>
-
-                                        <child>
-                                            <object class="GtkImage">
-                                                <property name="resource">/com/uv/rust/res/icons/ic_people.svg</property>
-                                                <property name="pixel-size">40</property>
-                                            </object>
-                                        </child>
-
-                                        <child>
-                                            <object class="GtkLabel" id="title">
-                                                <property name="name">title</property>
-                                                <property name="visible">True</property>
-                                                <property name="xalign">0.0</property>
-                                            </object>
-                                        </child>
-                                    </object>
-                                </child>
-                            </object>
-                        </child>
-                    </object>
-                </child>
+                <property name="hexpand">true</property>
+                <property name="vexpand">true</property>
             </object>
         </child>
-
-        <style>
-            <class name="media" />
-        </style>
     </object>
 </interface>

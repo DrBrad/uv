@@ -22,7 +22,7 @@ pub struct HomeView {
 
 impl HomeView {
     
-    pub fn new(fs: Rc<RefCell<FileSystem>>, db: Rc<RefCell<ContainerDatabase>>) -> Self {
+    pub fn new(fs: &Rc<RefCell<FileSystem>>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/home_view.ui");
 
         let provider = CssProvider::new();
@@ -93,8 +93,8 @@ impl HomeView {
             people_list,
             people_scroll,
             media_grid,
-            fs,
-            db,
+            fs: fs.clone(),
+            db: db.clone(),
             //sidebar,
             //event_listener
         };
@@ -126,7 +126,7 @@ impl HomeView {
         }
 
         for person in people {
-            self.people_list.append(&PersonListItem::from_person(person, &*self.fs.borrow()).root);
+            self.people_list.append(&PersonListItem::from_person(person, &self.fs).root);
         }
     }
 
@@ -137,7 +137,7 @@ impl HomeView {
 
         for item in &page.items {
             self.media_grid.insert(
-                &MediaListItem::from_person(item, &*self.fs.borrow()).root,
+                &MediaListItem::from_person(item, &self.fs).root,
                 -1
             );
         }
