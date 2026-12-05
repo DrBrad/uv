@@ -98,9 +98,9 @@ impl MainWindow {
             .object("stack")
             .expect("Failed to get the 'stack' from window.ui");
 
+        /*
         let views: Rc<RefCell<HashMap<String, Box<dyn Stackable>>>> = Rc::new(RefCell::new(HashMap::new()));
 
-        /*
         stack.connect_visible_child_name_notify({
             let views = views.clone();
             let mut previous = RefCell::new(String::new());
@@ -157,7 +157,6 @@ impl MainWindow {
         };
 
         _self.stack.push_to_stack(Box::new(ContainersView::new(&_self)));
-        //_self.stack.push_to_stack(Box::new(ContainersView::new(&_self)));
         //_self.stack.push_to_stack(Box::new(MainView::from_container(&_self, FileSystem::open("./containers/test.uv", "password").unwrap())));
         //_self.stack.push_to_stack(Box::new(VideoView::new(&_self)));
 

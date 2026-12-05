@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+    <requires lib="gtk" version="4.0"/>
+
+    <object class="GtkButton" id="root">
+        <property name="visible">True</property>
+        <property name="hexpand">True</property>
+
+        <child>
+            <object class="GtkOverlay">
+                <property name="visible">True</property>
+                <property name="width-request">180</property>
+                <property name="height-request">140</property>
+
+                <child>
+                    <object class="GtkPicture" id="image"/>
+                </child>
+
+                <child type="overlay">
+                    <object class="GtkBox" id="indicator">
+                        <property name="visible">False</property>
+                        <property name="orientation">horizontal</property>
+                        <property name="spacing">5</property>
+                        <property name="halign">end</property>
+                        <property name="valign">end</property>
+                        <property name="margin-end">6</property>
+                        <property name="margin-bottom">6</property>
+
+                        <child>
+                            <object class="GtkImage">
+                                <property name="visible">True</property>
+                                <property name="icon-name">media-playback-start-symbolic</property>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkLabel" id="duration"/>
+                        </child>
+
+                        <style>
+                            <class name="video-duration"/>
+                        </style>
+                    </object>
+                </child>
+
+                <style>
+                    <class name="media-thumbnail"/>
+                </style>
+            </object>
+        </child>
+
+        <style>
+            <class name="media-button"/>
+        </style>
+    </object>
+</interface>

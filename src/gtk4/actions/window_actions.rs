@@ -27,28 +27,10 @@ pub fn register_window_actions(window: &MainWindow) {
             dialog.set_current_folder(Some(&File::for_path(default_path))).unwrap();
             //dialog.set_current_folder(Some(&default_path));
 
-            /*
-            let filter = FileFilter::new();
+            let filter = gtk4::FileFilter::new();
 
-            filter.add_mime_type("application/vnd.tcpdump.pcap");
-            filter.add_mime_type("application/x-pcapng");
-            filter.add_mime_type("application/x-snoop");
-            filter.add_mime_type("application/x-iptrace");
-            filter.add_mime_type("application/x-lanalyzer");
-            filter.add_mime_type("application/x-nettl");
-            filter.add_mime_type("application/x-radcom");
-            filter.add_mime_type("application/x-etherpeek");
-            filter.add_mime_type("application/x-visualnetworks");
-            filter.add_mime_type("application/x-netinstobserver");
-            filter.add_mime_type("application/x-5view");
-            filter.add_mime_type("application/x-tektronix-rf5");
-            filter.add_mime_type("application/x-micropross-mplog");
-            filter.add_mime_type("application/x-apple-packetlogger");
-            filter.add_mime_type("application/x-endace-erf");
-            filter.add_mime_type("application/ipfix");
-            filter.add_mime_type("application/x-ixia-vwr");
-            filter.set_name(Some("Pcap and Dump files"));
-            dialog.add_filter(&filter);*/
+            filter.set_name(Some("UV Container"));
+            filter.add_pattern("*.uv");
 
             dialog.connect_response({
                 let window = window.clone();
@@ -56,8 +38,7 @@ pub fn register_window_actions(window: &MainWindow) {
                     if response == ResponseType::Accept {
                         if let Some(file) = dialog.file() {
                             if let Some(path) = file.path() {
-                                //let view = Box::new(MainView::from_pcap(&window, &path));
-                                //window.add_view(view);
+                                window.stack.push_to_stack(Box::new(LockView::from_container(&window, &path.display().to_string())));
                             }
                         }
                     }

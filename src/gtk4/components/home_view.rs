@@ -8,6 +8,8 @@ use gtk4::prelude::{BoxExt, ButtonExt, Cast, WidgetExt};
 use gtk4::{Builder, Button, CssProvider, FlowBox, Label, Overlay, Picture, ScrolledWindow, Widget, gdk, glib, style_context_add_provider_for_display};
 use std::cell::RefCell;
 use std::rc::Rc;
+use crate::gtk4::components::media_list_item::MediaListItem;
+use crate::gtk4::components::person_list_item::PersonListItem;
 
 pub struct HomeView {
     pub root: gtk4::Box,
@@ -128,9 +130,7 @@ impl HomeView {
         }
 
         for person in people {
-            self.people_list.append(
-                &self.create_person(person)
-            );
+            self.people_list.append(&PersonListItem::from_person(person, &*self.fs.borrow()).root);
         }
     }
 
@@ -141,157 +141,10 @@ impl HomeView {
 
         for item in &page.items {
             self.media_grid.insert(
-                &self.create_media(item),
+                &MediaListItem::from_person(item, &*self.fs.borrow()).root,
                 -1
             );
         }
-    }
-
-    //MAKE THIS AN XML
-    fn create_person(&self, person: &Person) -> Button {
-        let button = Button::new();
-
-        button.add_css_class("person-button");
-        button.set_size_request(100, -1);
-
-        let layout = gtk4::Box::new(
-            gtk4::Orientation::Vertical,
-            8
-        );
-
-        layout.set_halign(gtk4::Align::Center);
-
-
-
-
-        let picture = match person.thumbnail {
-            Some(ref thumbnail) => {
-                println!("{}", format!("media/{}", thumbnail));
-                match self.fs.borrow().read_file(&format!("media/{}", thumbnail)) {
-                    Ok(buf) => {
-                        Self::create_picture(&buf)
-                    }
-                    Err(e) => {
-                        eprintln!("{}", e);
-                        Self::create_picture(&[])
-                    }
-                }
-            }
-            None => Self::create_picture(&[])
-        };
-
-        picture.set_size_request(90, 90);
-        picture.set_halign(gtk4::Align::Center);
-        picture.set_valign(gtk4::Align::Center);
-        picture.add_css_class("person-thumbnail");
-
-        let label = Label::new(
-            Some(&person.first_name)
-        );
-
-        label.set_max_width_chars(12);
-        label.set_ellipsize(
-            gtk4::pango::EllipsizeMode::End
-        );
-
-        layout.append(&picture);
-        layout.append(&label);
-
-        button.set_child(Some(&layout));
-
-        let id = person.id;
-
-        button.connect_clicked(move |_| {
-            println!("Person selected: {}", id);
-        });
-
-        button
-    }
-
-    //MAKE THIS AN XML
-    fn create_media(&self, media: &Media) -> Button {
-        let button = Button::new();
-
-        button.add_css_class("media-button");
-        button.set_hexpand(true);
-
-        let overlay = Overlay::new();
-
-        overlay.set_size_request(180, 140);
-        overlay.add_css_class("media-thumbnail");
-
-
-        let picture = match self.fs.borrow().read_file(&format!(".thumbnails/{}", media.file)) {
-            Ok(buf) => {
-                Self::create_picture(&buf)
-            }
-            Err(e) => {
-                eprintln!("{}", e);
-                Self::create_picture(&[])
-            }
-        };
-
-        overlay.set_child(Some(&picture));
-
-        // Video duration overlay
-        /*
-        if let Some(duration) = media.duration {
-            let text = format!(
-                "{:02}:{:02}",
-                duration / 60,
-                duration % 60
-            );
-
-            let indicator = gtk4::Box::new(
-                gtk4::Orientation::Horizontal,
-                5
-            );
-
-            indicator.add_css_class("video-duration");
-            indicator.set_halign(gtk4::Align::End);
-            indicator.set_valign(gtk4::Align::End);
-            indicator.set_margin_end(6);
-            indicator.set_margin_bottom(6);
-
-            let icon = Image::from_icon_name(
-                "media-playback-start-symbolic"
-            );
-
-            let label = Label::new(Some(&text));
-
-            indicator.append(&icon);
-            indicator.append(&label);
-
-            overlay.add_overlay(&indicator);
-        }
-        */
-
-        button.set_child(Some(&overlay));
-
-        let id = media.id;
-
-        button.connect_clicked(move |_| {
-            println!("Media selected: {}", id);
-        });
-
-        button
-    }
-
-    fn create_picture(bytes: &[u8]) -> Picture {
-        let picture = Picture::new();
-
-        picture.set_can_shrink(true);
-        //picture.set_content_fit(gtk4::ContentFit::Cover);
-        picture.set_hexpand(true);
-        picture.set_vexpand(true);
-
-        let bytes = glib::Bytes::from(bytes);
-
-        if let Ok(texture) = Texture::from_bytes(&bytes) {
-            picture.set_paintable(Some(&texture));
-        }
-
-        picture
     }
 }
 
