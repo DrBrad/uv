@@ -23,7 +23,7 @@
                         <property name="icon-name">app-icon</property>
                         <property name="width-request">24</property>
                         <property name="height-request">24</property>
-                        <property name="resource">/net/ethernaught/rust/res/icons/ic_launcher_small.svg</property>
+                        <property name="icon-name">ic_launcher_small</property>
                     </object>
                 </child>
 
@@ -55,6 +55,7 @@
                                         <property name="name">back</property>
                                         <property name="tooltip-text">Back</property>
                                         <property name="visible">True</property>
+                                        <property name="icon-name">ic_back</property>
                                         <property name="action-name">win.back</property>
                                     </object>
                                 </child>
@@ -64,6 +65,7 @@
                                         <property name="name">next</property>
                                         <property name="tooltip-text">Forward</property>
                                         <property name="visible">True</property>
+                                        <property name="icon-name">ic_next</property>
                                         <property name="action-name">win.next</property>
                                     </object>
                                 </child>
@@ -74,7 +76,6 @@
                             <object class="GtkImage" id="icon">
                                 <property name="name">icon</property>
                                 <property name="visible">False</property>
-                                <property name="icon-name">network-type</property>
                             </object>
                         </child>
 

@@ -117,12 +117,8 @@ impl HomeView {
             }
         }
 
-
         _self
     }
-
-
-
 
     pub fn set_people(&self, people: &[Person]) {
         while let Some(child) = self.people_list.first_child() {

@@ -24,6 +24,7 @@ pub struct MainWindow {
 }
 
 impl MainWindow {
+    
     pub fn new(app: &Application) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/window.ui");
 

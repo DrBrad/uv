@@ -43,9 +43,7 @@
 
         <file alias="res/icons/ic_menu.svg" preprocess="xml-stripblanks">res/icons/linux/ic_menu.svg</file>
         <file preprocess="xml-stripblanks">res/icons/ic_back.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_back_active.svg</file>
         <file preprocess="xml-stripblanks">res/icons/ic_next.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_next_active.svg</file>
 
         <file preprocess="xml-stripblanks">res/icons/ic_dialog_close.svg</file>
 
@@ -68,5 +66,6 @@
         <file preprocess="xml-stripblanks">res/icons/ic_tags.svg</file>
         <file preprocess="xml-stripblanks">res/icons/ic_people.svg</file>
 
+        <file preprocess="xml-stripblanks">res/icons/ic_expand.svg</file>
     </gresource>
 </gresources>

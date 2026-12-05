@@ -3,6 +3,7 @@
     <requires lib="gtk" version="4.0"/>
 
     <object class="GtkButton" id="root">
+        <property name="name">person_list_item</property>
         <property name="visible">True</property>
         <property name="width-request">100</property>
 
@@ -20,10 +21,6 @@
                         <property name="height-request">90</property>
                         <property name="halign">center</property>
                         <property name="valign">center</property>
-
-                        <style>
-                            <class name="person-thumbnail"/>
-                        </style>
                     </object>
                 </child>
 
@@ -38,7 +35,7 @@
         </child>
 
         <style>
-            <class name="person-button" />
+            <class name="person" />
         </style>
     </object>
 </interface>

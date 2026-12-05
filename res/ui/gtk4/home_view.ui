@@ -26,7 +26,6 @@
                         <property name="margin-start">20</property>
                         <property name="margin-end">20</property>
 
-                        <!-- People header -->
                         <child>
                             <object class="GtkBox">
                                 <property name="spacing">10</property>
@@ -37,7 +36,7 @@
                                         <property name="hexpand">True</property>
                                         <property name="xalign">0</property>
                                         <style>
-                                            <class name="section-title"/>
+                                            <class name="section-title" />
                                         </style>
                                     </object>
                                 </child>
@@ -46,7 +45,7 @@
                                     <object class="GtkButton" id="people_previous">
                                         <property name="icon-name">go-previous-symbolic</property>
                                         <style>
-                                            <class name="carousel-arrow"/>
+                                            <class name="carousel-arrow" />
                                         </style>
                                     </object>
                                 </child>
@@ -55,7 +54,7 @@
                                     <object class="GtkButton" id="people_next">
                                         <property name="icon-name">go-next-symbolic</property>
                                         <style>
-                                            <class name="carousel-arrow"/>
+                                            <class name="carousel-arrow" />
                                         </style>
                                     </object>
                                 </child>
@@ -88,7 +87,7 @@
                                 <property name="label">Media</property>
                                 <property name="xalign">0</property>
                                 <style>
-                                    <class name="section-title"/>
+                                    <class name="section-title" />
                                 </style>
                             </object>
                         </child>
@@ -106,7 +105,6 @@
                                 <property name="row-spacing">5</property>
                             </object>
                         </child>
-
                     </object>
                 </child>
             </object>

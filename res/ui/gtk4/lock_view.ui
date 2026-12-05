@@ -19,13 +19,13 @@
                 <property name="spacing">40</property>
 
                 <child>
-                    <object class="GtkImage" id="icon">
+                    <object class="GtkImage">
                         <property name="name">icon</property>
                         <property name="visible">True</property>
                         <property name="width-request">100</property>
                         <property name="height-request">100</property>
                         <property name="pixel-size">100</property>
-                        <property name="resource">/com/uv/rust/res/icons/ic_lock.svg</property>
+                        <property name="icon-name">ic_lock</property>
                     </object>
                 </child>
 

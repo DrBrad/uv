@@ -28,7 +28,7 @@
     background-color: @background_secondary;
 }
 
-.containers list row #icon {
+.containers list row image {
     padding: 4px;
     border-radius: 6px;
 }

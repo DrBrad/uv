@@ -34,6 +34,10 @@ impl App {
             let resource = Resource::from_data(&Bytes::from(resource_data)).unwrap();
             resources_register(&resource);
 
+            let display = gtk4::gdk::Display::default().unwrap();
+            let theme = gtk4::IconTheme::for_display(&display);
+
+            theme.add_resource_path("/com/uv/rust/res/icons");
 
             let provider = CssProvider::new();
             provider.load_from_resource("/com/uv/rust/res/ui/theme.css");
