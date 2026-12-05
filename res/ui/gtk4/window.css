@@ -42,12 +42,6 @@ windowhandle {
 }
 
 
-.navigation #menu {
-    background-image: url('../icons/ic_menu.svg');
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
 
 
 
@@ -80,34 +74,11 @@ paned separator {
     min-height: 24px;
     padding: 4px;
     border-radius: 6px;
-    background-color: transparent;
-    background-size: auto;
-    background-repeat: no-repeat;
-    background-position: center;
+    background: transparent;
 }
 
 .navigation button:hover {
     background-color: @background_secondary;
-}
-
-.navigation #back {
-    background-image: url('../icons/ic_back_active.svg');
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-.navigation #back:disabled {
-    background-image: url('../icons/ic_back.svg');
-}
-
-.navigation #next {
-    background-image: url('../icons/ic_next_active.svg');
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-.navigation #next:disabled {
-    background-image: url('../icons/ic_next.svg');
 }
 
 

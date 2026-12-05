@@ -18,19 +18,6 @@
                 </child>
 
                 <child type="overlay">
-                    <object class="GtkButton" id="expand">
-                        <property name="name">expand</property>
-                        <property name="visible">True</property>
-                        <property name="halign">end</property>
-                        <property name="valign">start</property>
-                        <property name="margin-top">4</property>
-                        <property name="margin-end">4</property>
-                        <property name="icon-name">ic_expand</property>
-                        <property name="tooltip-text">Expand</property>
-                    </object>
-                </child>
-
-                <child type="overlay">
                     <object class="GtkBox" id="indicator">
                         <property name="visible">False</property>
                         <property name="orientation">horizontal</property>

@@ -40,6 +40,7 @@
                                 <property name="name">menu</property>
                                 <property name="tooltip-text">Main Menu</property>
                                 <property name="visible">True</property>
+                                <property name="icon-name">ic_menu</property>
                                 <property name="action-name">win.menu</property>
                             </object>
                         </child>

@@ -64,22 +64,6 @@
     font-size: 12px;
 }
 
-#media_list_item #expand {
-    background: rgba(0, 0, 0, 0.65);
-    color: white;
-    border: none;
-    border-radius: 5px;
-    box-shadow: none;
-
-    min-width: 24px;
-    min-height: 24px;
-    padding: 4px;
-}
-
-#media_list_item #expand:hover {
-    background: rgba(255, 255, 255, 0.2);
-}
-
 #video_view flowboxchild {
     padding: 0;
     margin: 0;
