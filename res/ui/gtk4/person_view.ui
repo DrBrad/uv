@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+    <requires lib="gtk+" version="4.0"/>
+
+    <object class="GtkBox" id="root">
+        <property name="name">person_view</property>
+        <property name="visible">True</property>
+        <property name="hexpand">true</property>
+        <property name="vexpand">true</property>
+        <property name="orientation">vertical</property>
+
+        <child>
+            <object class="GtkScrolledWindow" id="list_scroll_layout">
+                <property name="name">list_scroll_layout</property>
+                <property name="visible">True</property>
+                <property name="hexpand">True</property>
+                <property name="vexpand">True</property>
+                <property name="overlay-scrolling">True</property>
+                <property name="vscrollbar-policy">automatic</property>
+
+                <child>
+                    <object class="GtkBox" id="person">
+                        <property name="visible">True</property>
+                        <property name="hexpand">true</property>
+                        <property name="vexpand">true</property>
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">20</property>
+
+                        <child>
+                            <object class="GtkBox" id="content">
+                                <property name="name">content</property>
+                                <property name="visible">True</property>
+                                <property name="hexpand">true</property>
+                                <property name="vexpand">true</property>
+                                <property name="orientation">vertical</property>
+                                <property name="spacing">20</property>
+
+                            </object>
+                        </child>
+                    </object>
+                </child>
+            </object>
+        </child>
+
+        <style>
+            <class name="person" />
+        </style>
+    </object>
+</interface>

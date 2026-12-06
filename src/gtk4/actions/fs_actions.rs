@@ -10,7 +10,9 @@ use gio::glib::{VariantDict, VariantTy};
 use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
 use gtk4::StackPage;
 use crate::gtk4::components::media_view::MediaView;
+use crate::gtk4::components::person_view::PersonView;
 use crate::models::media::Media;
+use crate::models::person::Person;
 
 pub fn register_fs_actions(window: &MainWindow) {
     let actions = SimpleActionGroup::new();
@@ -52,6 +54,10 @@ pub fn register_fs_stack_actions(main_view: &MainView) {
                             "media_view" => {
                                 let media = dict.lookup::<Media>("media").ok().unwrap().unwrap();
                                 MediaView::from_media(&media, &*main_view.fs.borrow()).upcast()
+                            }
+                            "person_view" => {
+                                let person = dict.lookup::<Person>("person").ok().unwrap().unwrap();
+                                PersonView::from_person(&person, &*main_view.fs.borrow()).upcast()
                             }
                             _ => unimplemented!()
                         };

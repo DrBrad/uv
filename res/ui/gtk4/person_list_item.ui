@@ -6,6 +6,7 @@
         <property name="name">person_list_item</property>
         <property name="visible">True</property>
         <property name="width-request">100</property>
+        <property name="action-name">fs.view</property>
 
         <child>
             <object class="GtkBox">

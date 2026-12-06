@@ -1,10 +1,12 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 use gio::glib;
+use gio::glib::{Variant, VariantDict};
+use gio::prelude::ToVariant;
 use crate::storage::filesystem::FileSystem;
 use gtk4::{Builder, Button, Image, Label, ListBoxRow, Picture};
 use gtk4::gdk::Texture;
-use gtk4::prelude::{ButtonExt, WidgetExt};
+use gtk4::prelude::{ActionableExt, ButtonExt, WidgetExt};
 use crate::models::person::Person;
 
 #[derive(Clone)]
@@ -47,11 +49,12 @@ impl PersonListItem {
 
         image.set_paintable(thumbnail.paintable().as_ref());
 
-        let id = person.id;
+        let mut dict = VariantDict::new(None);
+        dict.insert_value("name", &Variant::from("person_view"));
+        dict.insert_value("person", &person.to_variant());
+        let params = dict.end();
 
-        root.connect_clicked(move |_| {
-            println!("Person selected: {}", id);
-        });
+        root.set_action_target_value(Some(&params));
 
         Self {
             root,

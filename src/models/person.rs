@@ -1,5 +1,17 @@
-use rusqlite::{Row, ToSql};
-use rusqlite::types::{FromSql, FromSqlError, FromSqlResult, ToSqlOutput, ValueRef};
+use rusqlite::Row;
+
+use gtk4::glib::Variant;
+use gtk4::glib::variant::{
+    ToVariant, FromVariant, StaticVariantType,
+};
+use gtk4::glib::VariantTy;
+use std::borrow::Cow;
+
+use rusqlite::types::{
+    FromSql, FromSqlError, FromSqlResult,
+    ToSql, ToSqlOutput, ValueRef,
+};
+use crate::models::media::MediaType;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(i64)]
@@ -38,6 +50,35 @@ impl ToSql for Race {
 
     fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
         Ok(ToSqlOutput::from(self.value()))
+    }
+}
+
+impl StaticVariantType for Race {
+
+    fn static_variant_type() -> Cow<'static, VariantTy> {
+        i64::static_variant_type()
+    }
+}
+
+impl ToVariant for Race {
+
+    fn to_variant(&self) -> Variant {
+        (*self as i64).to_variant()
+    }
+}
+
+impl FromVariant for Race {
+
+    fn from_variant(variant: &Variant) -> Option<Self> {
+        match variant.get::<i64>()? {
+            1 => Some(Self::White),
+            2 => Some(Self::Hispanic),
+            3 => Some(Self::Asian),
+            4 => Some(Self::Black),
+            5 => Some(Self::Desi),
+            6 => Some(Self::NativeAmerican),
+            _ => None,
+        }
     }
 }
 
@@ -88,6 +129,38 @@ impl ToSql for HairColor {
     }
 }
 
+impl StaticVariantType for HairColor {
+
+    fn static_variant_type() -> Cow<'static, VariantTy> {
+        i64::static_variant_type()
+    }
+}
+
+impl ToVariant for HairColor {
+
+    fn to_variant(&self) -> Variant {
+        (*self as i64).to_variant()
+    }
+}
+
+impl FromVariant for HairColor {
+
+    fn from_variant(variant: &Variant) -> Option<Self> {
+        match variant.get::<i64>()? {
+            1 => Some(Self::Brunette),
+            2 => Some(Self::Brown),
+            3 => Some(Self::Blonde),
+            4 => Some(Self::Ginger),
+            5 => Some(Self::Red),
+            6 => Some(Self::Gray),
+            7 => Some(Self::White),
+            8 => Some(Self::Bald),
+            9 => Some(Self::Other),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Person {
     pub id: i64,
@@ -100,17 +173,6 @@ pub struct Person {
     pub hair_color_id: Option<HairColor>,
     pub created_at: String,
     pub updated_at: String,
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct PersonInput {
-    pub first_name: String,
-    pub last_name: Option<String>,
-    pub age: Option<i64>,
-    pub thumbnail: Option<String>,
-    pub notes: Option<String>,
-    pub race_id: Option<Race>,
-    pub hair_color_id: Option<HairColor>,
 }
 
 impl Person {
@@ -129,6 +191,86 @@ impl Person {
             updated_at: row.get("updated_at")?,
         })
     }
+}
+
+type PersonVariant = (
+    i64,
+    String,
+    Option<String>,
+    Option<i64>,
+    Option<String>,
+    Option<String>,
+    Option<Race>,
+    Option<HairColor>,
+    String,
+    String
+);
+
+impl StaticVariantType for Person {
+
+    fn static_variant_type() -> Cow<'static, VariantTy> {
+        PersonVariant::static_variant_type()
+    }
+}
+
+impl ToVariant for Person {
+
+    fn to_variant(&self) -> Variant {
+        (
+            self.id,
+            &self.first_name,
+            &self.last_name,
+            self.age,
+            &self.thumbnail,
+            &self.notes,
+            self.race_id,
+            self.hair_color_id,
+            &self.created_at,
+            &self.updated_at,
+        ).to_variant()
+    }
+}
+
+impl FromVariant for Person {
+
+    fn from_variant(variant: &Variant) -> Option<Self> {
+        let (
+            id,
+            first_name,
+            last_name,
+            age,
+            thumbnail,
+            notes,
+            race_id,
+            hair_color_id,
+            created_at,
+            updated_at,
+        ) = variant.get::<PersonVariant>()?;
+
+        Some(Self {
+            id,
+            first_name,
+            last_name,
+            age,
+            thumbnail,
+            notes,
+            race_id,
+            hair_color_id,
+            created_at,
+            updated_at,
+        })
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct PersonInput {
+    pub first_name: String,
+    pub last_name: Option<String>,
+    pub age: Option<i64>,
+    pub thumbnail: Option<String>,
+    pub notes: Option<String>,
+    pub race_id: Option<Race>,
+    pub hair_color_id: Option<HairColor>,
 }
 
 impl From<Person> for PersonInput {
