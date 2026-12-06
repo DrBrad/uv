@@ -9,7 +9,7 @@
     color: @text_primary;
 }
 
-#video_player picture {
+.media picture {
     background-color: @black;
     border-radius: 10px;
 }
