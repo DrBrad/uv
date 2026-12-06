@@ -51,7 +51,7 @@ pub fn register_fs_stack_actions(main_view: &MainView) {
                         let view = match name.as_str() {
                             "media_view" => {
                                 let media = dict.lookup::<Media>("media").ok().unwrap().unwrap();
-                                MediaView::from_media(&media).upcast()
+                                MediaView::from_media(&media, &*main_view.fs.borrow()).upcast()
                             }
                             _ => unimplemented!()
                         };

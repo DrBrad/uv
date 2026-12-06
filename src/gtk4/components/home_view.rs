@@ -126,7 +126,7 @@ impl HomeView {
         }
 
         for person in people {
-            self.people_list.append(&PersonListItem::from_person(person, &self.fs).root);
+            self.people_list.append(&PersonListItem::from_person(person, &*self.fs.borrow()).root);
         }
     }
 
@@ -137,7 +137,7 @@ impl HomeView {
 
         for item in &page.items {
             self.media_grid.insert(
-                &MediaListItem::from_person(item, &self.fs).root,
+                &MediaListItem::from_person(item, &*self.fs.borrow()).root,
                 -1
             );
         }

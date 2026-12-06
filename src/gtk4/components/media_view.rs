@@ -14,6 +14,7 @@ use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::models::media::{Media, MediaType};
+use crate::storage::filesystem::FileSystem;
 
 pub struct MediaView {
     pub root: gtk4::Box,
@@ -22,7 +23,7 @@ pub struct MediaView {
 
 impl MediaView {
 
-    pub fn from_media(media: &Media) -> Self {
+    pub fn from_media(media: &Media, fs: &FileSystem) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/media_view.ui");
 
         let provider = CssProvider::new();
@@ -45,7 +46,7 @@ impl MediaView {
                 if media_type.is_video() {
                     media_view.prepend(&VideoView::from_media(&media).root);
                 } else {
-                    media_view.prepend(&ImageView::from_media(&media).root);
+                    media_view.prepend(&ImageView::from_media(&media, fs).root);
                 }
             }
             None => {}
@@ -54,7 +55,7 @@ impl MediaView {
         let title: Label = builder
             .object("title")
             .expect("Couldn't find 'title' in media_view.ui");
-        title.set_label("TEST VIDEO");
+        title.set_label("Test");
 
         Self {
             //show_title_bar,

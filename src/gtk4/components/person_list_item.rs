@@ -16,7 +16,7 @@ pub struct PersonListItem {
 
 impl PersonListItem {
 
-    pub fn from_person(person: &Person, fs: &Rc<RefCell<FileSystem>>) -> Self {
+    pub fn from_person(person: &Person, fs: &FileSystem) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/person_list_item.ui");
         let root: Button = builder
             .object("root")
@@ -34,7 +34,7 @@ impl PersonListItem {
 
         let thumbnail = match &person.thumbnail {
             Some(thumbnail) => {
-                match fs.borrow().read_file(&format!(".thumbnails/{}", thumbnail)) {
+                match fs.read_file(&format!(".thumbnails/{}", thumbnail)) {
                     Ok(buf) => Self::create_picture(&buf),
                     Err(e) => {
                         eprintln!("{}", e);
@@ -65,8 +65,6 @@ impl PersonListItem {
 
         picture.set_can_shrink(true);
         //picture.set_content_fit(gtk4::ContentFit::Cover);
-        picture.set_hexpand(true);
-        picture.set_vexpand(true);
 
         let bytes = glib::Bytes::from(bytes);
 

@@ -6,6 +6,7 @@
         <property name="name">media_list_item</property>
         <property name="visible">True</property>
         <property name="hexpand">True</property>
+        <property name="action-name">fs.view</property>
 
         <child>
             <object class="GtkOverlay">
@@ -14,7 +15,11 @@
                 <property name="height-request">140</property>
 
                 <child>
-                    <object class="GtkPicture" id="image"/>
+                    <object class="GtkPicture" id="image">
+                        <property name="visible">True</property>
+                        <property name="hexpand">true</property>
+                        <property name="vexpand">true</property>
+                    </object>
                 </child>
 
                 <child type="overlay">
