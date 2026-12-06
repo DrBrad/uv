@@ -55,7 +55,7 @@ impl MediaView {
         let title: Label = builder
             .object("title")
             .expect("Couldn't find 'title' in media_view.ui");
-        title.set_label("Test");
+        title.set_label(&media.title);
 
         Self {
             //show_title_bar,
