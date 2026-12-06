@@ -49,7 +49,7 @@ impl PersonListItem {
 
         image.set_paintable(thumbnail.paintable().as_ref());
 
-        let mut dict = VariantDict::new(None);
+        let dict = VariantDict::new(None);
         dict.insert_value("name", &Variant::from("person_view"));
         dict.insert_value("person", &person.to_variant());
         let params = dict.end();

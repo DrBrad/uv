@@ -65,7 +65,7 @@ impl ContainersView {
         containers_list.connect_row_activated({
             let window = window.window.clone();
             move |_, row| {
-                let mut dict = VariantDict::new(None);
+                let dict = VariantDict::new(None);
                 dict.insert_value("name", &Variant::from("lock_view"));
                 dict.insert_value("container", &Variant::from(&containers[row.index() as usize]));
                 let params = dict.end();

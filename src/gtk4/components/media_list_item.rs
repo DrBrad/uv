@@ -59,7 +59,7 @@ impl MediaListItem {
         }
         */
 
-        let mut dict = VariantDict::new(None);
+        let dict = VariantDict::new(None);
         dict.insert_value("name", &Variant::from("media_view"));
         dict.insert_value("media", &media.to_variant());
         let params = dict.end();
