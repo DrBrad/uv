@@ -1,12 +1,16 @@
+use std::fs;
+use gio::glib::{Variant, VariantDict};
 use crate::storage::filesystem::FileSystem;
-use gtk4::{Builder, Image, Label, ListBoxRow};
+use gtk4::{Builder, Button, Image, Label, ListBoxRow};
+use gtk4::prelude::ActionableExt;
+use crate::utils::storage_calc::format_size;
 
 #[derive(Clone)]
 pub struct ContainerListItem {
-    pub root: ListBoxRow,
+    pub root: Button,
     pub icon: Image,
     pub title: Label,
-    pub description: Label
+    //pub description: Label
 }
 
 impl ContainerListItem {
@@ -14,7 +18,7 @@ impl ContainerListItem {
     pub fn from_path(file_path: &str) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/container_list_item.ui");
         
-        let root: ListBoxRow = builder
+        let root: Button = builder
             .object("root")
             .expect("Couldn't find 'root' in container_list_item.ui");
 
@@ -30,16 +34,24 @@ impl ContainerListItem {
             .expect("Couldn't find 'title' in container_list_item.ui");
         title.set_label(&FileSystem::read_title(file_path).expect("Couldn't read title"));
 
-        let description: Label = builder
-            .object("description")
-            .expect("Couldn't find 'description' in container_list_item.ui");
-        description.set_label(file_path);
+        let size: Label = builder
+            .object("size")
+            .expect("Couldn't find 'size' in container_list_item.ui");
+        let metadata = fs::metadata(file_path).expect("Couldn't read metadata");
+        size.set_label(&format_size(metadata.len()));
+
+        let dict = VariantDict::new(None);
+        dict.insert_value("name", &Variant::from("lock_view"));
+        dict.insert_value("path",  &Variant::from(file_path));
+        let params = dict.end();
+
+        root.set_action_target_value(Some(&params));
 
         Self {
             root,
             icon,
             title,
-            description
+            //description
         }
     }
 }

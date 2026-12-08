@@ -11,36 +11,25 @@
         <property name="spacing">20</property>
 
         <child>
-            <object class="GtkBox">
-                <property name="visible">True</property>
-
-                <child>
-                    <object class="GtkLabel">
-                        <property name="name">title</property>
-                        <property name="visible">True</property>
-                        <property name="label">UV</property>
-                    </object>
-                </child>
-
-                <style>
-                    <class name="header" />
-                </style>
-            </object>
-        </child>
-
-        <child>
             <object class="GtkScrolledWindow">
-                <property name="visible">True</property>
                 <property name="hexpand">True</property>
                 <property name="vexpand">True</property>
                 <property name="overlay-scrolling">True</property>
                 <property name="vscrollbar-policy">automatic</property>
+                <property name="hscrollbar-policy">never</property>
 
                 <child>
-                    <object class="GtkListBox" id="containers_list">
-                        <property name="visible">True</property>
+                    <object class="GtkFlowBox" id="containers_list">
                         <property name="hexpand">True</property>
-                        <property name="vexpand">True</property>
+                        <property name="valign">start</property>
+                        <property name="orientation">horizontal</property>
+                        <property name="selection-mode">none</property>
+                        <property name="homogeneous">True</property>
+                        <property name="column-spacing">16</property>
+                        <property name="row-spacing">16</property>
+                        <property name="min-children-per-line">1</property>
+                        <property name="max-children-per-line">6</property>
+
                     </object>
                 </child>
             </object>

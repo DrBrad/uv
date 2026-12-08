@@ -1,51 +1,98 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
-    <requires lib="gtk+" version="4.0"/>
+    <requires lib="gtk" version="4.0"/>
 
-    <object class="GtkListBoxRow" id="root">
-        <property name="visible">True</property>
+    <object class="GtkButton" id="root">
+        <property name="name">container_item</property>
+        <property name="width-request">240</property>
+        <property name="height-request">180</property>
+        <property name="hexpand">True</property>
+        <property name="action-name">win.view</property>
 
         <child>
             <object class="GtkBox">
-                <property name="visible">True</property>
-                <property name="hexpand">True</property>
-                <property name="orientation">horizontal</property>
-                <property name="spacing">5</property>
+                <property name="orientation">vertical</property>
+                <property name="spacing">12</property>
 
                 <child>
-                    <object class="GtkImage" id="icon">
-                        <property name="visible">True</property>
-                        <property name="vexpand">True</property>
+                    <object class="GtkBox">
+                        <property name="orientation">horizontal</property>
+
+                        <child>
+                            <object class="GtkImage" id="icon">
+                                <property name="name">icon</property>
+                                <property name="icon-name">ic_photos</property>
+                                <property name="pixel-size">24</property>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkBox">
+                                <property name="hexpand">True</property>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkImage">
+                                <property name="name">lock</property>
+                                <property name="icon-name">ic_lock</property>
+                                <property name="pixel-size">16</property>
+                            </object>
+                        </child>
                     </object>
                 </child>
 
                 <child>
                     <object class="GtkBox">
-                        <property name="visible">True</property>
-                        <property name="vexpand">True</property>
                         <property name="orientation">vertical</property>
-                        <property name="spacing">5</property>
+                        <property name="spacing">4</property>
+                        <property name="vexpand">True</property>
 
                         <child>
-                            <object class="GTKLabel" id="title">
+                            <object class="GtkLabel" id="title">
                                 <property name="name">title</property>
-                                <property name="visible">True</property>
-                                <property name="halign">start</property>
-                                <property name="xalign">0.0</property>
+                                <property name="label">Personal</property>
+                                <property name="xalign">0</property>
+                                <property name="ellipsize">end</property>
                             </object>
                         </child>
 
                         <child>
-                            <object class="GTKLabel" id="description">
-                                <property name="name">description</property>
-                                <property name="visible">True</property>
-                                <property name="halign">start</property>
-                                <property name="xalign">0.0</property>
+                            <object class="GtkLabel" id="path">
+                                <property name="name">path</property>
+                                <property name="label">personal.uv</property>
+                                <property name="xalign">0</property>
+                                <property name="ellipsize">middle</property>
+                            </object>
+                        </child>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkSeparator">
+                        <property name="orientation">horizontal</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkBox">
+                        <property name="orientation">horizontal</property>
+
+                        <child>
+                            <object class="GtkLabel" id="size">
+                                <property name="name">size</property>
+                                <property name="label">24.8 GB</property>
+                                <property name="hexpand">True</property>
+                                <property name="xalign">0</property>
                             </object>
                         </child>
                     </object>
                 </child>
             </object>
         </child>
+
+        <style>
+            <class name="container_item"/>
+        </style>
     </object>
 </interface>

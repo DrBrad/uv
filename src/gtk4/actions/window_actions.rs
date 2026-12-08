@@ -96,7 +96,7 @@ pub fn register_stack_actions(window: &MainWindow) {
                     if let Some(name) = dict.lookup::<String>("name").ok().unwrap() {
                         let view = match name.as_str() {
                             "lock_view" => {
-                                let container_path = dict.lookup::<String>("container").ok().unwrap().unwrap();
+                                let container_path = dict.lookup::<String>("path").ok().unwrap().unwrap();
                                 LockView::from_container(&window, &container_path).upcast()
                             }
                             "main_view" => {

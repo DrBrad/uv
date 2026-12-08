@@ -71,6 +71,7 @@
         <file preprocess="xml-stripblanks">res/icons/ic_notification_error.svg</file>
 
 
+        <file preprocess="xml-stripblanks">res/icons/ic_photos.svg</file>
         <file preprocess="xml-stripblanks">res/icons/ic_lock.svg</file>
 
         <file preprocess="xml-stripblanks">res/icons/ic_visible.svg</file>

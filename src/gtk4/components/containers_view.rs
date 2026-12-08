@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use gio::glib::{Variant, VariantDict};
 use gio::prelude::{ActionGroupExt, FileExt};
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox};
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, FlowBox};
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, ButtonExt, Cast, ListBoxRowExt, StyleContextExt, WidgetExt};
@@ -30,11 +30,15 @@ impl ContainersView {
             .object("root")
             .expect("Couldn't find 'root' in containers_view.ui");
 
-        let containers_list: ListBox = builder
+
+        let containers_list: FlowBox = builder
             .object("containers_list")
             .expect("Couldn't find 'containers_list' in containers_view.ui");
-        containers_list.set_selection_mode(gtk4::SelectionMode::Single);
 
+        containers_list.insert(&ContainerListItem::from_path("./containers/test.uv").root, -1);
+
+        //containers_list.set_selection_mode(gtk4::SelectionMode::Single);
+/*
         let mut containers = Vec::new();
         match fs::read_dir(CONTAINER_PATH) {
             Ok(entries) => {
@@ -72,7 +76,7 @@ impl ContainersView {
                 ActionGroupExt::activate_action(&window, "view", Some(&params));
             }
         });
-
+*/
         Self {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),

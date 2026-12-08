@@ -2,43 +2,73 @@
     padding: 20px 160px;
 }
 
-.containers .header #title {
-    padding: 10px 15px;
-    border-radius: 40px;
-    font-weight: bold;
-    color: @text_primary;
-    background-color: @background_secondary;
+
+
+#containers_list > flowboxchild {
+    background-color: transparent;
+    padding: 0;
+    border-radius: 12px;
 }
 
-.containers list {
-    background-color: @background;
+/* Container cards */
+
+#container_item {
+    background-image: none;
+    background-color: #18181b;
+    border: 1px solid #29292e;
+    border-radius: 12px;
+    box-shadow: none;
+    padding: 18px;
+    color: #f4f4f5;
+    transition: 150ms ease;
 }
 
-.containers list row {
-    background-color: @background;
-    outline: none;
-    border: none;
-    border-radius: 5px;
-    margin: 2px 0;
-    padding: 10px;
+#container_item:hover {
+    background-color: #202024;
+    border-color: #7c3aed;
+}
+
+#container_item:active {
+    background-color: #292431;
+}
+
+#container_item:focus-visible {
+    outline: 2px solid #a78bfa;
+    outline-offset: -2px;
+}
+
+.container_item separator {
+    background-color: #303036;
+    min-height: 1px;
+}
+
+/* Card icons */
+
+.container_item #icon {
+    background-color: #30233e;
+    color: #a78bfa;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.container_item #lock {
+    color: #71717a;
+}
+
+/* Card information */
+
+.container_item #title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #f4f4f5;
+}
+
+.container_item #path {
     font-size: 12px;
+    color: #a1a1aa;
 }
 
-.containers list row:hover {
-    background-color: @background_secondary;
-}
-
-.containers list row image {
-    padding: 4px;
-    border-radius: 6px;
-}
-
-.containers list row #title {
-    font-size: 16px;
-    font-weight: bold;
-    color: @text_primary;
-}
-
-.containers list row label {
-    color: @text_secondary;
+.container_item #size {
+    font-size: 12px;
+    color: #a1a1aa;
 }
