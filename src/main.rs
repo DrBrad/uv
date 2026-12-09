@@ -8,6 +8,39 @@ use crate::gtk4::app::App;
 
 const CONTAINER_PATH: &str = "./containers";
 
+/*
+Main background
+#09090A
+
+
+Secondary surface
+#141416
+
+
+Cards and thumbnails
+#202022
+
+
+Primary accent
+#7C3AED
+
+
+Selected navigation
+#A78BFA
+
+
+Primary text
+#F4F4F5
+
+
+Secondary text
+#A1A1AA
+
+
+Security indicator
+#22C55E
+*/
+
 fn main() {
     let app = App::new();
     app.run();

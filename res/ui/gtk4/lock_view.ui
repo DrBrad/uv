@@ -25,7 +25,7 @@
                         <property name="width-request">100</property>
                         <property name="height-request">100</property>
                         <property name="pixel-size">100</property>
-                        <property name="icon-name">ic_lock</property>
+                        <property name="icon-name">ic_lock_purple</property>
                     </object>
                 </child>
 

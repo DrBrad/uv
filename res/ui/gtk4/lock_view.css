@@ -1,3 +1,9 @@
+.lock #icon {
+    background-color: #30233e;
+    border-radius: 10px;
+    padding: 12px;
+}
+
 .lock #title {
     font-size: 16px;
     font-weight: bold;

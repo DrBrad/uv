@@ -14,6 +14,13 @@
             </section>
             <section>
                 <item>
+                    <attribute name="action">win.new</attribute>
+                    <attribute name="label" translatable="yes">_New</attribute>
+                    <attribute name="accel">&lt;control&gt;O</attribute>
+                </item>
+            </section>
+            <section>
+                <item>
                     <attribute name="action">app.settings</attribute>
                     <attribute name="label" translatable="yes">Se_ttings</attribute>
                     <attribute name="accel">&lt;control&gt;&lt;alt&gt;X</attribute>

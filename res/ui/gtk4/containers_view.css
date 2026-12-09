@@ -10,30 +10,28 @@
     border-radius: 12px;
 }
 
-/* Container cards */
-
-#container_item {
+#container_item, #container_new {
     background-image: none;
     background-color: #18181b;
     border: 1px solid #29292e;
     border-radius: 12px;
     box-shadow: none;
     padding: 18px;
-    color: #f4f4f5;
+    color: @text_primary;
     transition: 150ms ease;
 }
 
-#container_item:hover {
+#container_item:hover, #container_new:hover {
     background-color: #202024;
-    border-color: #7c3aed;
+    border-color: @primary;
 }
 
-#container_item:active {
+#container_item:active, #container_new:active {
     background-color: #292431;
 }
 
-#container_item:focus-visible {
-    outline: 2px solid #a78bfa;
+#container_item:focus-visible, #container_new:focus-visible {
+    outline: 2px solid @secondary;
     outline-offset: -2px;
 }
 
@@ -46,29 +44,27 @@
 
 .container_item #icon {
     background-color: #30233e;
-    color: #a78bfa;
     border-radius: 10px;
     padding: 12px;
 }
 
-.container_item #lock {
-    color: #71717a;
-}
-
-/* Card information */
-
 .container_item #title {
     font-size: 18px;
     font-weight: 700;
-    color: #f4f4f5;
+    color: @text_primary;
 }
 
 .container_item #path {
     font-size: 12px;
-    color: #a1a1aa;
+    color: @text_secondary;
 }
 
 .container_item #size {
     font-size: 12px;
-    color: #a1a1aa;
+    color: @text_secondary;
+}
+
+.container_new #title {
+    font-size: 12px;
+    color: #71717a;
 }

@@ -21,7 +21,7 @@
                         <child>
                             <object class="GtkImage" id="icon">
                                 <property name="name">icon</property>
-                                <property name="icon-name">ic_photos</property>
+                                <property name="icon-name">ic_photos_purple</property>
                                 <property name="pixel-size">24</property>
                             </object>
                         </child>
@@ -34,7 +34,6 @@
 
                         <child>
                             <object class="GtkImage">
-                                <property name="name">lock</property>
                                 <property name="icon-name">ic_lock</property>
                                 <property name="pixel-size">16</property>
                             </object>
@@ -92,7 +91,7 @@
         </child>
 
         <style>
-            <class name="container_item"/>
+            <class name="container_item" />
         </style>
     </object>
 </interface>
