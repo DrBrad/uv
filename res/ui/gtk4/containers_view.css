@@ -66,5 +66,5 @@
 
 .container_new #title {
     font-size: 12px;
-    color: #71717a;
+    color: @text_secondary;
 }
