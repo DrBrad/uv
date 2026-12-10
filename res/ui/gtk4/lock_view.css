@@ -30,16 +30,15 @@
     padding: 15px 0;
     border-radius: 40px;
     font-weight: bold;
-    color: @background;
-    background-color: @text_primary;
+    color: @text_primary;
+    background-color: @primary;
     font-size: 14px;
 }
 
 .lock #submit:active {
-    background-color: @text_secondary;
+    background-color: @secondary;
 }
 
 .lock #submit:disabled {
-    color: @text_primary;
     background-color: @background_secondary;
 }

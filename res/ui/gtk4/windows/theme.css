@@ -2,11 +2,23 @@
 @define-color secondary #a78bfa;
 
 @define-color background #09090a;
-@define-color background_secondary #212122;
-@define-color background_shimmer #373738;
 
-@define-color text_primary #f2f2f5;
-@define-color text_secondary #acacb2;
+
+
+
+@define-color background_secondary #18181b;
+@define-color card_hover #202024;
+@define-color card_active #292431;
+
+
+
+@define-color text_primary #f4f4f5;
+@define-color text_secondary #a1a1aa;
+
+@define-color separator #303036;
+@define-color border #29292e;
+
+@define-color icon_background_dark #30233e;
 
 @define-color white #ffffff;
 @define-color black #000000;
@@ -19,7 +31,7 @@
 @define-color red #db5c5c;
 
 #main_window {
-    border: solid 1px @background_shimmer;
+    border: solid 1px @border;
     border-radius: 0;
 }
 

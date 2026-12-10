@@ -12,8 +12,8 @@
 
 #container_item, #container_new {
     background-image: none;
-    background-color: #18181b;
-    border: 1px solid #29292e;
+    background-color: @background_secondary;
+    border: 1px solid @border;
     border-radius: 12px;
     box-shadow: none;
     padding: 18px;
@@ -22,12 +22,12 @@
 }
 
 #container_item:hover, #container_new:hover {
-    background-color: #202024;
+    background-color: @card_hover;
     border-color: @primary;
 }
 
 #container_item:active, #container_new:active {
-    background-color: #292431;
+    background-color: @card_active;
 }
 
 #container_item:focus-visible, #container_new:focus-visible {
@@ -36,14 +36,14 @@
 }
 
 .container_item separator {
-    background-color: #303036;
+    background-color: @separator;
     min-height: 1px;
 }
 
 /* Card icons */
 
 .container_item #icon {
-    background-color: #30233e;
+    background-color: @icon_background_dark;
     border-radius: 10px;
     padding: 12px;
 }
