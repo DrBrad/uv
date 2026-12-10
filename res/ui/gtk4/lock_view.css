@@ -1,22 +1,22 @@
-.lock #icon {
+.lock_icon {
     color: @secondary;
     background-color: @icon_background_dark;
     border-radius: 10px;
     padding: 12px;
 }
 
-.lock #title {
+.lock_title {
     font-size: 16px;
     font-weight: bold;
     color: @text_primary;
 }
 
-.lock #description {
+.lock_description {
     font-size: 12px;
     color: @text_secondary;
 }
 
-.lock entry {
+.lock_password {
     all: unset;
     padding: 10px;
     font-size: 16px;
@@ -28,7 +28,7 @@
     border-bottom-left-radius: 12px;
 }
 
-.lock box.password button {
+.lock_password_toggle {
     all: unset;
     padding: 10px;
     color: @text-primary;
@@ -40,7 +40,7 @@
     border-bottom-right-radius: 12px;
 }
 
-.lock #submit {
+.lock_submit {
     all: unset;
     padding: 15px 0;
     border-radius: 12px;
@@ -50,14 +50,14 @@
     font-size: 14px;
 }
 
-.lock #submit:hover {
+.lock_submit:hover {
     background-color: @secondary;
 }
 
-.lock #submit:active {
+.lock_submit:active {
     background-color: @secondary;
 }
 
-.lock #submit:disabled {
+.lock_submit:disabled {
     background-color: @background_secondary;
 }

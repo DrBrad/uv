@@ -38,8 +38,6 @@
     min-height: 1px;
 }
 
-/* Card icons */
-
 .card_container .card_container_icon {
     color: @secondary;
     background-color: @icon_background_dark;

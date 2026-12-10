@@ -3,7 +3,6 @@
     <requires lib="gtk+" version="4.0"/>
 
     <object class="GtkBox" id="root">
-        <property name="name">lock_view</property>
         <property name="visible">True</property>
         <property name="hexpand">True</property>
         <property name="vexpand">True</property>
@@ -20,13 +19,15 @@
 
                 <child>
                     <object class="GtkImage">
-                        <property name="name">icon</property>
                         <property name="visible">True</property>
                         <property name="halign">center</property>
                         <property name="width-request">100</property>
                         <property name="height-request">100</property>
                         <property name="pixel-size">100</property>
                         <property name="icon-name">lock-symbolic</property>
+                        <style>
+                            <class name="lock_icon" />
+                        </style>
                     </object>
                 </child>
 
@@ -38,17 +39,21 @@
 
                         <child>
                             <object class="GtkLabel" id="title">
-                                <property name="name">title</property>
                                 <property name="visible">True</property>
                                 <property name="label">Library Name</property>
+                                <style>
+                                    <class name="lock_title" />
+                                </style>
                             </object>
                         </child>
 
                         <child>
                             <object class="GtkLabel">
-                                <property name="name">description</property>
                                 <property name="visible">True</property>
                                 <property name="label">Enter your password to unlock this library.</property>
+                                <style>
+                                    <class name="lock_description" />
+                                </style>
                             </object>
                         </child>
                     </object>
@@ -61,13 +66,15 @@
 
                         <child>
                             <object class="GtkEntry" id="password">
-                                <property name="name">password</property>
                                 <property name="visible">True</property>
                                 <property name="hexpand">True</property>
                                 <property name="placeholder_text">Password</property>
                                 <property name="visibility">False</property>
                                 <property name="input-purpose">password</property>
                                 <property name="height-request">32</property>
+                                <style>
+                                    <class name="lock_password" />
+                                </style>
                             </object>
                         </child>
 
@@ -86,6 +93,10 @@
                                         <property name="icon-name">reveal-symbolic</property>
                                     </object>
                                 </child>
+
+                                <style>
+                                    <class name="lock_password_toggle" />
+                                </style>
                             </object>
                         </child>
 
@@ -97,11 +108,13 @@
 
                 <child>
                     <object class="GtkButton" id="submit">
-                        <property name="name">submit</property>
                         <property name="visible">True</property>
                         <property name="hexpand">True</property>
                         <property name="label">Unlock Library</property>
                         <property name="action-name">lock.submit</property>
+                        <style>
+                            <class name="lock_submit" />
+                        </style>
                     </object>
                 </child>
             </object>
