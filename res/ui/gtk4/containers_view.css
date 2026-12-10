@@ -1,14 +1,14 @@
-#containers_view {
+.containers {
     padding: 20px 160px;
 }
 
-#containers_list > flowboxchild {
+.containers_list > flowboxchild {
     background-color: transparent;
     padding: 0;
     border-radius: 12px;
 }
 
-#container_item, #container_new {
+.card_container, .card_container_new {
     background-image: none;
     background-color: @background_secondary;
     border: 1px solid @border;
@@ -19,55 +19,55 @@
     transition: 150ms ease;
 }
 
-#container_item:hover, #container_new:hover {
+.card_container:hover, .card_container_new:hover  {
     background-color: @card_hover;
     border-color: @primary;
 }
 
-#container_item:active, #container_new:active {
+.card_container:active, .card_container_new:active {
     background-color: @card_active;
 }
 
-#container_item:focus-visible, #container_new:focus-visible {
+.card_container:focus-visible, .card_container_new:focus-visible {
     outline: 2px solid @secondary;
     outline-offset: -2px;
 }
 
-.container_item separator {
+.container separator {
     background-color: @separator;
     min-height: 1px;
 }
 
 /* Card icons */
 
-.container_item #icon {
+.card_container .card_container_icon {
     color: @secondary;
     background-color: @icon_background_dark;
     border-radius: 10px;
     padding: 12px;
 }
 
-.container_item #title {
+.card_container .card_container_title {
     font-size: 18px;
     font-weight: 700;
     color: @text_primary;
 }
 
-.container_item #path {
+.card_container_path {
     font-size: 12px;
     color: @text_secondary;
 }
 
-.container_item #size {
+.card_container_size {
     font-size: 12px;
     color: @text_secondary;
 }
 
-.container_new #icon {
+.card_container_new .card_container_icon {
     color: @text_secondary;
 }
 
-.container_new #title {
+.card_container_new .card_container_title {
     font-size: 12px;
     color: @text_secondary;
 }

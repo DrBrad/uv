@@ -8,7 +8,6 @@ use crate::utils::storage_calc::format_size;
 #[derive(Clone)]
 pub struct ContainerListItem {
     pub root: Button,
-    pub icon: Image,
     pub title: Label,
     //pub description: Label
 }
@@ -21,10 +20,6 @@ impl ContainerListItem {
         let root: Button = builder
             .object("root")
             .expect("Couldn't find 'root' in container_list_item.ui");
-
-        let icon: Image = builder
-            .object("icon")
-            .expect("Couldn't find 'icon' in container_list_item.ui");
 
         //root.style_context().add_class("any");
         //icon.set_resource(Some("/com/uv/rust/res/icons/ic_any.svg"));
@@ -49,7 +44,6 @@ impl ContainerListItem {
 
         Self {
             root,
-            icon,
             title,
             //description
         }

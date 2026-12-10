@@ -3,7 +3,6 @@
     <requires lib="gtk+" version="4.0"/>
 
     <object class="GtkBox" id="root">
-        <property name="name">containers_view</property>
         <property name="visible">True</property>
         <property name="hexpand">true</property>
         <property name="vexpand">true</property>
@@ -30,6 +29,9 @@
                         <property name="min-children-per-line">1</property>
                         <property name="max-children-per-line">6</property>
 
+                        <style>
+                            <class name="containers_list" />
+                        </style>
                     </object>
                 </child>
             </object>
