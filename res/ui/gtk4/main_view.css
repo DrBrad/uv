@@ -23,8 +23,12 @@
     background-color: @icon_background_dark;
 }
 
+.main .sidebar #home image {
+    color: @text_secondary;
+}
+
 .main .sidebar #home:disabled image {
-/*    -gtk-icon-source: -gtk-icontheme("ic_home_purple");*/
+    color: @secondary;
 }
 
 .main stack {

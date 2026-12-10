@@ -30,7 +30,7 @@
 
                                 <child>
                                     <object class="GtkImage">
-                                        <property name="icon-name">ic_home</property>
+                                        <property name="icon-name">home-symbolic</property>
                                         <property name="pixel-size">24</property>
                                     </object>
                                 </child>
@@ -58,7 +58,7 @@
 
                                 <child>
                                     <object class="GtkImage">
-                                        <property name="icon-name">ic_categories</property>
+                                        <property name="icon-name">categories-symbolic</property>
                                         <property name="pixel-size">24</property>
                                     </object>
                                 </child>
@@ -86,7 +86,7 @@
 
                                 <child>
                                     <object class="GtkImage">
-                                        <property name="icon-name">ic_tags</property>
+                                        <property name="icon-name">tags-symbolic</property>
                                         <property name="pixel-size">24</property>
                                     </object>
                                 </child>
@@ -114,7 +114,7 @@
 
                                 <child>
                                     <object class="GtkImage">
-                                        <property name="icon-name">ic_people</property>
+                                        <property name="icon-name">people-symbolic</property>
                                         <property name="pixel-size">24</property>
                                     </object>
                                 </child>
