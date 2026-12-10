@@ -43,45 +43,35 @@
 
 
 
+        <file preprocess="xml-stripblanks">res/icons/launcher.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/launcher-small.svg</file>
+
+        <file preprocess="xml-stripblanks">res/icons/back-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/next-symbolic.svg</file>
+
+        <file preprocess="xml-stripblanks">res/icons/dialog-close-symbolic.svg</file>
+
+        <file preprocess="xml-stripblanks">res/icons/status-good-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/status-warning-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/status-severe-symbolic.svg</file>
+
+        <file preprocess="xml-stripblanks">res/icons/notification-info-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/notification-warning-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/notification-error-symbolic.svg</file>
 
 
+        <file preprocess="xml-stripblanks">res/icons/photos-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/lock-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/add-symbolic.svg</file>
 
+        <file preprocess="xml-stripblanks">res/icons/reveal-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/conceal-symbolic.svg</file>
 
+        <file preprocess="xml-stripblanks">res/icons/home-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/categories-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/tags-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/people-symbolic.svg</file>
 
-
-        <file preprocess="xml-stripblanks">res/icons/ic_launcher.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_launcher_small.svg</file>
-
-        <file alias="res/icons/ic_menu.svg" preprocess="xml-stripblanks">res/icons/linux/ic_menu.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_back.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_next.svg</file>
-
-        <file preprocess="xml-stripblanks">res/icons/ic_dialog_close.svg</file>
-
-        <file preprocess="xml-stripblanks">res/icons/ic_status_good.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_status_warning.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_status_severe.svg</file>
-
-        <file preprocess="xml-stripblanks">res/icons/ic_notification_info.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_notification_warning.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_notification_error.svg</file>
-
-
-        <file preprocess="xml-stripblanks">res/icons/ic_photos_purple.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_lock.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_add.svg</file>
-
-        <file preprocess="xml-stripblanks">res/icons/ic_lock_purple.svg</file>
-
-        <file preprocess="xml-stripblanks">res/icons/ic_visible.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_visible_off.svg</file>
-
-
-        <file preprocess="xml-stripblanks">res/icons/ic_home.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_categories.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_tags.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/ic_people.svg</file>
-
-        <file preprocess="xml-stripblanks">res/icons/ic_expand.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/expand-symbolic.svg</file>
     </gresource>
 </gresources>

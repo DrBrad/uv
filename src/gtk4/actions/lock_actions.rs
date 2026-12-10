@@ -22,11 +22,11 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
             match password.property::<bool>("visibility") {
                 true => {
                     password.set_visibility(false);
-                    password_toggle.set_resource(Some("/com/uv/rust/res/icons/ic_visible.svg"));
+                    password_toggle.set_icon_name(Some("reveal-symbolic"));
                 }
                 false => {
                     password.set_visibility(true);
-                    password_toggle.set_resource(Some("/com/uv/rust/res/icons/ic_visible_off.svg"));
+                    password_toggle.set_icon_name(Some("conceal-symbolic"));
                 }
             }
         }

@@ -17,8 +17,8 @@
             <property name="spacing">12</property>
 
             <child>
-                <object class="GtkImage">
-                    <property name="icon-name">ic_add</property>
+                <object class="GtkImage" id="icon">
+                    <property name="icon-name">add-symbolic</property>
                     <property name="pixel-size">24</property>
                 </object>
             </child>

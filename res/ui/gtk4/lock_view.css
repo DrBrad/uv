@@ -1,5 +1,6 @@
 .lock #icon {
-    background-color: #30233e;
+    color: @secondary;
+    background-color: @icon_background_dark;
     border-radius: 10px;
     padding: 12px;
 }
@@ -30,6 +31,7 @@
 .lock box.password button {
     all: unset;
     padding: 10px;
+    color: @text-primary;
     background-color: @background_secondary;
     border-top: 1px solid @border;
     border-right: 1px solid @border;

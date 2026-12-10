@@ -26,7 +26,7 @@
                         <property name="width-request">100</property>
                         <property name="height-request">100</property>
                         <property name="pixel-size">100</property>
-                        <property name="icon-name">ic_lock_purple</property>
+                        <property name="icon-name">lock-symbolic</property>
                     </object>
                 </child>
 
@@ -82,7 +82,8 @@
                                         <property name="visible">True</property>
                                         <property name="width-request">24</property>
                                         <property name="height-request">24</property>
-                                        <property name="resource">/com/uv/rust/res/icons/ic_visible.svg</property>
+                                        <property name="pixel-size">24</property>
+                                        <property name="icon-name">reveal-symbolic</property>
                                     </object>
                                 </child>
                             </object>
