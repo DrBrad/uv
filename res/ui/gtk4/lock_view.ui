@@ -31,10 +31,26 @@
                 </child>
 
                 <child>
-                    <object class="GtkLabel" id="title">
-                        <property name="name">title</property>
+                    <object class="GtkBox">
                         <property name="visible">True</property>
-                        <property name="label">Test</property>
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">20</property>
+
+                        <child>
+                            <object class="GtkLabel" id="title">
+                                <property name="name">title</property>
+                                <property name="visible">True</property>
+                                <property name="label">Library Name</property>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkLabel">
+                                <property name="name">description</property>
+                                <property name="visible">True</property>
+                                <property name="label">Enter your password to unlock this library.</property>
+                            </object>
+                        </child>
                     </object>
                 </child>
 
@@ -83,7 +99,7 @@
                         <property name="name">submit</property>
                         <property name="visible">True</property>
                         <property name="hexpand">True</property>
-                        <property name="label">Submit</property>
+                        <property name="label">Unlock Library</property>
                         <property name="action-name">lock.submit</property>
                     </object>
                 </child>

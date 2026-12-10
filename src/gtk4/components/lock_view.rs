@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use gio::glib::{Variant, VariantDict};
 use gio::prelude::{ActionGroupExt, FileExt};
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Image, Entry};
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Image, Entry, Label};
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, ButtonExt, Cast, EditableExt, EntryExt, ListBoxRowExt, ObjectExt, StyleContextExt, WidgetExt};
@@ -13,11 +13,13 @@ use crate::gtk4::actions::lock_actions::register_lock_actions;
 use crate::gtk4::components::container_list_item::ContainerListItem;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
+use crate::storage::filesystem::FileSystem;
 
 pub struct LockView {
     pub root: gtk4::Box,
     pub password: Entry,
     pub password_toggle: Image,
+    pub title: Label,
     pub submit: Button,
     pub container_path: String
 }
@@ -43,6 +45,11 @@ impl LockView {
             .object("password_toggle")
             .expect("Couldn't find 'password_toggle' in lock_view.ui");
 
+        let title: Label = builder
+            .object("title")
+            .expect("Couldn't find 'title' in lock_view.ui");
+        title.set_label(&FileSystem::read_title(container_path).expect("Couldn't read title"));
+
         let submit: Button = builder
             .object("submit")
             .expect("Couldn't find 'submit' in lock_view.ui");
@@ -60,6 +67,7 @@ impl LockView {
             root,
             password,
             password_toggle,
+            title,
             submit,
             container_path: container_path.to_string()
             //sidebar,

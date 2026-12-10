@@ -8,7 +8,7 @@ use crate::storage::filesystem::FileSystem;
 use gio::prelude::FileExt;
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{Cast, StaticType, WidgetExt};
-use gtk4::{Builder, CssProvider, DropTarget, Stack, Widget, gdk, style_context_add_provider_for_display};
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget};
 use std::cell::RefCell;
 use std::rc::Rc;
 use crate::gtk4::actions::fs_actions::register_fs_stack_actions;
@@ -41,6 +41,14 @@ impl MainView {
         let stack: Stack = builder
             .object("stack")
             .expect("Couldn't find 'stack' in main_view.ui");
+
+
+
+
+        let home: Button = builder
+            .object("home")
+            .expect("Couldn't find 'home' in main_view.ui");
+        home.set_sensitive(false);
 
         //activity_pane.set_child_shrink(content_pane.upcast_ref::<Container>(), false);
         //activity_pane.set_child_resize(content_pane.upcast_ref::<Container>(), true);

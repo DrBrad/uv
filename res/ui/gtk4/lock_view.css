@@ -10,29 +10,46 @@
     color: @text_primary;
 }
 
+.lock #description {
+    font-size: 12px;
+    color: @text_secondary;
+}
+
 .lock entry {
     all: unset;
-    padding: 10px 5px;
+    padding: 10px;
     font-size: 16px;
-    border-bottom: solid 2px #ced0d6;
+    background-color: @background_secondary;
+    border-top: 1px solid @border;
+    border-left: 1px solid @border;
+    border-bottom: 1px solid @border;
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
 }
 
 .lock box.password button {
-    min-width: 0;
-    min-height: 0;
-    background: none;
-    border-radius: 0;
-    border-bottom: solid 2px #ced0d6;
+    all: unset;
+    padding: 10px;
+    background-color: @background_secondary;
+    border-top: 1px solid @border;
+    border-right: 1px solid @border;
+    border-bottom: 1px solid @border;
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
 }
 
 .lock #submit {
     all: unset;
     padding: 15px 0;
-    border-radius: 40px;
+    border-radius: 12px;
     font-weight: bold;
     color: @text_primary;
     background-color: @primary;
     font-size: 14px;
+}
+
+.lock #submit:hover {
+    background-color: @secondary;
 }
 
 .lock #submit:active {
