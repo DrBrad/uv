@@ -6,32 +6,32 @@ use gtk4::prelude::ActionableExt;
 use crate::utils::storage_calc::format_size;
 
 #[derive(Clone)]
-pub struct ContainerListItem {
+pub struct CardContainer {
     pub root: Button,
     pub title: Label,
     //pub description: Label
 }
 
-impl ContainerListItem {
+impl CardContainer {
 
     pub fn from_path(file_path: &str) -> Self {
-        let builder = Builder::from_resource("/com/uv/rust/res/ui/container_list_item.ui");
+        let builder = Builder::from_resource("/com/uv/rust/res/ui/card_container.ui");
         
         let root: Button = builder
             .object("root")
-            .expect("Couldn't find 'root' in container_list_item.ui");
+            .expect("Couldn't find 'root' in card_container.ui");
 
         //root.style_context().add_class("any");
         //icon.set_resource(Some("/com/uv/rust/res/icons/ic_any.svg"));
 
         let title: Label = builder
             .object("title")
-            .expect("Couldn't find 'title' in container_list_item.ui");
+            .expect("Couldn't find 'title' in card_container.ui");
         title.set_label(&FileSystem::read_title(file_path).expect("Couldn't read title"));
 
         let size: Label = builder
             .object("size")
-            .expect("Couldn't find 'size' in container_list_item.ui");
+            .expect("Couldn't find 'size' in card_container.ui");
         let metadata = fs::metadata(file_path).expect("Couldn't read metadata");
         size.set_label(&format_size(metadata.len()));
 

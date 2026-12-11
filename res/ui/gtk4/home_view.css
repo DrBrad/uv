@@ -1,14 +1,10 @@
-#video_view {
-    background-color: #09090a;
-}
-
-.section-title {
+.home_section_title {
     font-size: 22px;
     font-weight: bold;
     color: white;
 }
 
-.carousel-arrow {
+.home_carousel_arrow {
     background: transparent;
     border: none;
     border-radius: 50%;
@@ -18,11 +14,11 @@
     box-shadow: none;
 }
 
-.carousel-arrow:hover {
+.home_carousel_arrow:hover {
     background-color: @ripple;
 }
 
-#person_list_item {
+.card_person {
     background: transparent;
     border: none;
     padding: 5px;
@@ -30,16 +26,12 @@
     border-radius: 10px;
 }
 
-#person_list_item:hover {
-    background-color: @ripple;
-}
-
-.person picture {
+.card_person picture {
     border-radius: 50%;
     background-color: @background_secondary;
 }
 
-#media_list_item {
+.card_media {
     background: transparent;
     border: none;
     padding: 0;
@@ -47,24 +39,19 @@
     box-shadow: none;
 }
 
-.media picture {
+.card_media picture {
     border-radius: 5px;
     background-color: @background_secondary;
 }
 
-#media_list_item:hover {
+.card_media:hover {
     opacity: 0.85;
 }
 
-#media_list_item .video-duration {
+.card_media .video_duration {
     background-color: rgba(0, 0, 0, 0.75);
     color: white;
     border-radius: 4px;
     padding: 4px 6px;
     font-size: 12px;
-}
-
-#video_view flowboxchild {
-    padding: 0;
-    margin: 0;
 }

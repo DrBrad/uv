@@ -3,7 +3,6 @@
     <requires lib="gtk+" version="4.0"/>
 
     <object class="GtkBox" id="root">
-        <property name="name">header_bar</property>
         <property name="visible">True</property>
         <property name="hexpand">True</property>
         <property name="orientation">horizontal</property>
@@ -11,7 +10,6 @@
 
         <child>
             <object class="GtkBox" id="title_bar">
-                <property name="name">title_bar</property>
                 <property name="visible">True</property>
                 <property name="hexpand">True</property>
                 <property name="orientation">horizontal</property>
@@ -23,13 +21,12 @@
                         <property name="icon-name">app-icon</property>
                         <property name="width-request">24</property>
                         <property name="height-request">24</property>
-                        <property name="icon-name">ic_launcher_small</property>
+                        <property name="icon-name">launcher-small-symbolic</property>
                     </object>
                 </child>
 
                 <child>
-                    <object class="GtkBox" id="navigation_buttons">
-                        <property name="name">navigation_buttons</property>
+                    <object class="GtkBox" id="navigation">
                         <property name="visible">True</property>
                         <property name="hexpand">True</property>
                         <property name="orientation">horizontal</property>
@@ -37,10 +34,9 @@
 
                         <child>
                             <object class="GtkButton" id="menu">
-                                <property name="name">menu</property>
                                 <property name="tooltip-text">Main Menu</property>
                                 <property name="visible">True</property>
-                                <property name="icon-name">ic_menu</property>
+                                <property name="icon-name">menu-symbolic</property>
                                 <property name="action-name">win.menu</property>
                             </object>
                         </child>
@@ -53,20 +49,18 @@
 
                                 <child>
                                     <object class="GtkButton" id="back">
-                                        <property name="name">back</property>
                                         <property name="tooltip-text">Back</property>
                                         <property name="visible">True</property>
-                                        <property name="icon-name">ic_back</property>
+                                        <property name="icon-name">back-symbolic</property>
                                         <property name="action-name">win.back</property>
                                     </object>
                                 </child>
 
                                 <child>
                                     <object class="GtkButton" id="next">
-                                        <property name="name">next</property>
                                         <property name="tooltip-text">Forward</property>
                                         <property name="visible">True</property>
-                                        <property name="icon-name">ic_next</property>
+                                        <property name="icon-name">next-symbolic</property>
                                         <property name="action-name">win.next</property>
                                     </object>
                                 </child>
@@ -75,15 +69,21 @@
 
                         <child>
                             <object class="GtkImage" id="icon">
-                                <property name="name">icon</property>
                                 <property name="visible">False</property>
+
+                                <style>
+                                    <class name="container_icon" />
+                                </style>
                             </object>
                         </child>
 
                         <child>
                             <object class="GtkLabel" id="name">
-                                <property name="name">name</property>
                                 <property name="visible">False</property>
+
+                                <style>
+                                    <class name="container_name" />
+                                </style>
                             </object>
                         </child>
 
@@ -95,7 +95,6 @@
 
                 <child>
                     <object class="GtkPopoverMenuBar" id="menubar">
-                        <property name="name">menubar</property>
                         <property name="visible">True</property>
                         <property name="hexpand">True</property>
                         <property name="height-request">40</property>
@@ -112,7 +111,6 @@
 
                 <child>
                     <object class="GtkButton" id="minimize">
-                        <property name="name">minimize</property>
                         <property name="tooltip-text">Minimize</property>
                         <property name="visible">True</property>
                         <property name="action-name">win.minimize</property>
@@ -121,7 +119,6 @@
 
                 <child>
                     <object class="GtkButton" id="maximize">
-                        <property name="name">maximize</property>
                         <property name="tooltip-text">Restore</property>
                         <property name="visible">True</property>
                         <property name="action-name">win.maximize</property>
@@ -130,13 +127,20 @@
 
                 <child>
                     <object class="GtkButton" id="close">
-                        <property name="name">close</property>
                         <property name="tooltip-text">Close</property>
                         <property name="visible">True</property>
                         <property name="action-name">app.quit</property>
                     </object>
                 </child>
+
+                <style>
+                    <class name="title_bar" />
+                </style>
             </object>
         </child>
+
+        <style>
+            <class name="header" />
+        </style>
     </object>
 </interface>

@@ -9,8 +9,8 @@ use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, ButtonExt, Cast, ListBoxRowExt, StyleContextExt, WidgetExt};
 use crate::CONTAINER_PATH;
-use crate::gtk4::components::container_list_item::ContainerListItem;
-use crate::gtk4::components::container_list_new::ContainerListNew;
+use crate::gtk4::components::card_container::CardContainer;
+use crate::gtk4::components::card_container_new::CardContainerNew;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
 
@@ -36,9 +36,9 @@ impl ContainersView {
             .object("containers_list")
             .expect("Couldn't find 'containers_list' in containers_view.ui");
 
-        containers_list.insert(&ContainerListItem::from_path("./containers/test.uv").root, -1);
+        containers_list.insert(&CardContainer::from_path("./containers/test.uv").root, -1);
 
-        containers_list.append(&ContainerListNew::new().root);
+        containers_list.append(&CardContainerNew::new().root);
 
         //containers_list.set_selection_mode(gtk4::SelectionMode::Single);
 /*

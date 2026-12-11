@@ -10,27 +10,27 @@ use gtk4::prelude::{ActionableExt, ButtonExt, WidgetExt};
 use crate::models::person::Person;
 
 #[derive(Clone)]
-pub struct PersonListItem {
+pub struct CardPerson {
     pub root: Button,
     pub image: Picture,
     pub name: Label
 }
 
-impl PersonListItem {
+impl CardPerson {
 
     pub fn from_person(person: &Person, fs: &FileSystem) -> Self {
-        let builder = Builder::from_resource("/com/uv/rust/res/ui/person_list_item.ui");
+        let builder = Builder::from_resource("/com/uv/rust/res/ui/card_person.ui");
         let root: Button = builder
             .object("root")
-            .expect("Couldn't find 'root' in container_list_item.ui");
+            .expect("Couldn't find 'root' in card_person.ui");
 
         let image: Picture = builder
             .object("image")
-            .expect("Couldn't find 'image' in container_list_item.ui");
+            .expect("Couldn't find 'image' in card_person.ui");
 
         let name: Label = builder
             .object("name")
-            .expect("Couldn't find 'name' in container_list_item.ui");
+            .expect("Couldn't find 'name' in card_person.ui");
 
         name.set_label(&person.first_name);
 

@@ -1,4 +1,4 @@
-.main #sidebar {
+.main .sidebar {
     padding: 4px;
     border: 0;
     background-color: @background;
@@ -23,11 +23,11 @@
     background-color: @icon_background_dark;
 }
 
-.main .sidebar #home image {
+.main .sidebar button image {
     color: @text_secondary;
 }
 
-.main .sidebar #home:disabled image {
+.main .sidebar button:disabled image {
     color: @secondary;
 }
 

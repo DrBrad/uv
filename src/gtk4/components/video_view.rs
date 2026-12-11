@@ -8,7 +8,6 @@ use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, BoxExt, ButtonExt, Cast, MediaStreamExt, StyleContextExt, WidgetExt};
 use gstreamer::prelude::ElementExt;
-use crate::gtk4::components::container_list_item::ContainerListItem;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::models::media::Media;

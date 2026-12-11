@@ -3,7 +3,6 @@
     <requires lib="gtk+" version="4.0"/>
 
     <object class="GtkApplicationWindow" id="main_window">
-        <property name="name">main_window</property>
         <property name="title">UV</property>
         <property name="default_width">1200</property>
         <property name="default_height">700</property>
@@ -32,7 +31,6 @@
 
                         <child type="overlay">
                             <object class="GtkBox" id="notifications">
-                                <property name="name">notifications</property>
                                 <property name="visible">True</property>
                                 <property name="width-request">380</property>
                                 <property name="vexpand">True</property>
@@ -40,11 +38,19 @@
                                 <property name="orientation">vertical</property>
                                 <property name="valign">end</property>
                                 <property name="spacing">10</property>
+
+                                <style>
+                                    <class name="notifications" />
+                                </style>
                             </object>
                         </child>
                     </object>
                 </child>
             </object>
         </child>
+
+        <style>
+            <class name="main_window" />
+        </style>
     </object>
 </interface>

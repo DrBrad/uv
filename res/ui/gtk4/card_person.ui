@@ -3,7 +3,6 @@
     <requires lib="gtk" version="4.0"/>
 
     <object class="GtkButton" id="root">
-        <property name="name">person_list_item</property>
         <property name="visible">True</property>
         <property name="width-request">100</property>
         <property name="action-name">fs.view</property>
@@ -38,7 +37,7 @@
         </child>
 
         <style>
-            <class name="person" />
+            <class name="card_person" />
         </style>
     </object>
 </interface>

@@ -8,8 +8,8 @@ use gtk4::prelude::{BoxExt, ButtonExt, Cast, WidgetExt};
 use gtk4::{Builder, Button, CssProvider, FlowBox, Label, Overlay, Picture, ScrolledWindow, Widget, gdk, glib, style_context_add_provider_for_display};
 use std::cell::RefCell;
 use std::rc::Rc;
-use crate::gtk4::components::media_list_item::MediaListItem;
-use crate::gtk4::components::person_list_item::PersonListItem;
+use crate::gtk4::components::media_container::CardMedia;
+use crate::gtk4::components::card_person::CardPerson;
 
 pub struct HomeView {
     pub root: gtk4::Box,
@@ -126,7 +126,7 @@ impl HomeView {
         }
 
         for person in people {
-            self.people_list.append(&PersonListItem::from_person(person, &*self.fs.borrow()).root);
+            self.people_list.append(&CardPerson::from_person(person, &*self.fs.borrow()).root);
         }
     }
 
@@ -137,7 +137,7 @@ impl HomeView {
 
         for item in &page.items {
             self.media_grid.insert(
-                &MediaListItem::from_person(item, &*self.fs.borrow()).root,
+                &CardMedia::from_person(item, &*self.fs.borrow()).root,
                 -1
             );
         }

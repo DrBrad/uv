@@ -4,23 +4,23 @@ use gtk4::{Builder, Button, Image, Label, ListBoxRow};
 use gtk4::prelude::ActionableExt;
 
 #[derive(Clone)]
-pub struct ContainerListNew {
+pub struct CardContainerNew {
     pub root: Button,
     pub title: Label,
 }
 
-impl ContainerListNew {
+impl CardContainerNew {
 
     pub fn new() -> Self {
-        let builder = Builder::from_resource("/com/uv/rust/res/ui/container_list_new.ui");
+        let builder = Builder::from_resource("/com/uv/rust/res/ui/card_container_new.ui");
         
         let root: Button = builder
             .object("root")
-            .expect("Couldn't find 'root' in container_list_new.ui");
+            .expect("Couldn't find 'root' in card_container_new.ui");
 
         let title: Label = builder
             .object("title")
-            .expect("Couldn't find 'title' in container_list_item.ui");
+            .expect("Couldn't find 'title' in card_container_new.ui");
 
         let dict = VariantDict::new(None);
         dict.insert_value("name", &Variant::from("lock_view"));

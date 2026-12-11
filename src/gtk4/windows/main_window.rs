@@ -149,6 +149,8 @@ impl MainWindow {
         });
         window.add_controller(gesture);
 
+        window.show();
+
         let _self = Self {
             window,
             title_bar,
@@ -163,8 +165,6 @@ impl MainWindow {
 
         register_window_actions(&_self);
         register_stack_actions(&_self);
-
-        _self.window.show();
 
         _self
     }

@@ -23,19 +23,19 @@ windowhandle {
 }
 
 
-#title_bar {
+.title_bar {
     min-height: 40px;
     padding: 0 8px;
     /*background: linear-gradient(90deg, @background 0%, @primary 20%, @background 40%);*/
 }
 
-#main_window.maximized {
+.main_window.maximized {
     border-left: none;
     border-right: none;
     border-bottom: none;
 }
 
-#main_window.maximized #title_bar {
+.main_window.maximized .title_bar {
     border-top: none;
     border-left: none;
     border-right: none;
@@ -65,7 +65,7 @@ paned separator {
 
 
 
-#navigation_buttons {
+.navigation {
     padding: 4px 0;
 }
 
@@ -82,7 +82,7 @@ paned separator {
 }
 
 
-.navigation #container_icon {
+.navigation .container_icon {
     min-height: 0;
     padding: 4px;
     margin: 4px;
@@ -90,7 +90,7 @@ paned separator {
     background-color: @ripple;
 }
 
-.navigation #container_name {
+.navigation .container_name {
     color: @text_primary;
     font-size: 14px;
 }
@@ -204,11 +204,11 @@ window.release .bottom_bar #license {
 
 
 
-#notifications {
+.notifications {
     margin: 0 20px 10px 0;
 }
 
-#notification {
+.notification {
     padding: 15px;
     border-radius: 10px;
     background-color: @background_shimmer;
@@ -219,11 +219,11 @@ window.release .bottom_bar #license {
     font-size: 14px;
 }
 
-.notification #title {
+.notification .notification_title {
     font-weight: bold;
 }
 
-.notification #close {
+.notification .notification_dismiss {
     border: 4px;
     border-radius: 100%;
     background-image: url('../icons/ic_dialog_close.svg');

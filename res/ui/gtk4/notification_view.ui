@@ -3,7 +3,6 @@
     <requires lib="gtk+" version="4.0"/>
 
     <object class="GtkBox" id="root">
-        <property name="name">notification</property>
         <property name="visible">True</property>
         <property name="hexpand">True</property>
         <property name="orientation">horizontal</property>
@@ -16,6 +15,10 @@
                 <property name="width-request">24</property>
                 <property name="height-request">24</property>
                 <property name="valign">start</property>
+
+                <style>
+                    <class name="notification_icon" />
+                </style>
             </object>
         </child>
 
@@ -32,28 +35,38 @@
                         <property name="visible">True</property>
                         <property name="hexpand">True</property>
                         <property name="xalign">0.0</property>
+
+                        <style>
+                            <class name="notification_title" />
+                        </style>
                     </object>
                 </child>
 
                 <child>
                     <object class="GtkLabel" id="description">
-                        <property name="name">description</property>
                         <property name="visible">True</property>
                         <property name="hexpand">True</property>
                         <property name="xalign">0.0</property>
+
+                        <style>
+                            <class name="notification_description" />
+                        </style>
                     </object>
                 </child>
             </object>
         </child>
 
         <child>
-            <object class="GtkButton" id="close">
-                <property name="name">close</property>
+            <object class="GtkButton" id="dismiss">
                 <property name="tooltip-text">Close</property>
                 <property name="visible">True</property>
                 <property name="width-request">20</property>
                 <property name="height-request">20</property>
                 <property name="valign">start</property>
+
+                <style>
+                    <class name="notification_dismiss" />
+                </style>
             </object>
         </child>
 

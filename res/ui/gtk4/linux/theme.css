@@ -30,7 +30,7 @@
 @define-color green #57965C;
 @define-color red #db5c5c;
 
-#main_window {
+.main_window {
     border: solid 1px @border;
 }
 
@@ -38,6 +38,6 @@ windowhandle {
     min-height: 40px;
 }
 
-#header_bar {
+.header {
     padding: 0 8px 0 0;
 }

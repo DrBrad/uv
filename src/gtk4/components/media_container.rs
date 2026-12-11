@@ -10,30 +10,30 @@ use gtk4::prelude::{ActionableExt, ButtonExt, ToVariant, WidgetExt};
 use crate::models::media::Media;
 
 #[derive(Clone)]
-pub struct MediaListItem {
+pub struct CardMedia {
     pub root: Button,
     pub image: Picture
 }
 
-impl MediaListItem {
+impl CardMedia {
 
     pub fn from_person(media: &Media, fs: &FileSystem) -> Self {
-        let builder = Builder::from_resource("/com/uv/rust/res/ui/media_list_item.ui");
+        let builder = Builder::from_resource("/com/uv/rust/res/ui/card_media.ui");
         let root: Button = builder
             .object("root")
-            .expect("Couldn't find 'root' in container_list_item.ui");
+            .expect("Couldn't find 'root' in card_media.ui");
 
         let image: Picture = builder
             .object("image")
-            .expect("Couldn't find 'image' in container_list_item.ui");
+            .expect("Couldn't find 'image' in card_media.ui");
 
         let indicator: gtk4::Box = builder
             .object("indicator")
-            .expect("Couldn't find 'indicator' in container_list_item.ui");
+            .expect("Couldn't find 'indicator' in card_media.ui");
 
         let duration: Label = builder
             .object("duration")
-            .expect("Couldn't find 'duration' in container_list_item.ui");
+            .expect("Couldn't find 'duration' in card_media.ui");
 
 
         let thumbnail = match fs.read_file(&format!(".thumbnails/{}", media.file)) {

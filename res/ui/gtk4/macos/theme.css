@@ -30,15 +30,15 @@
 @define-color green #57965C;
 @define-color red #db5c5c;
 
-#main_window {
+.main_window {
     border: solid 1px @border;
 }
 
-#header_bar {
+.header {
     padding: 0 8px 0 0;
 }
 
-#main_window.maximized #title_bar {
+.main_window.maximized .title_bar {
     border-top: none;
     border-left: none;
     border-right: none;

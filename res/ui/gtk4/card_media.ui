@@ -3,7 +3,6 @@
     <requires lib="gtk" version="4.0"/>
 
     <object class="GtkButton" id="root">
-        <property name="name">media_list_item</property>
         <property name="visible">True</property>
         <property name="hexpand">True</property>
         <property name="action-name">fs.view</property>
@@ -44,7 +43,7 @@
                         </child>
 
                         <style>
-                            <class name="video-duration"/>
+                            <class name="video_duration" />
                         </style>
                     </object>
                 </child>
@@ -52,7 +51,7 @@
         </child>
 
         <style>
-            <class name="media"/>
+            <class name="card_media" />
         </style>
     </object>
 </interface>
