@@ -6,13 +6,5 @@ pub trait Stackable {
 
     fn get_root(&self) -> &Widget;
 
-    fn on_create(&self);
-
-    fn on_resume(&self);
-
-    fn on_pause(&self);
-
-    fn on_destroy(&self);
-
     fn upcast(self) -> Box<dyn Stackable>;
 }

@@ -123,10 +123,18 @@ pub fn register_stack_actions(window: &MainWindow) {
         move |_, _| {
             match stack.visible_child_name().as_deref() {
                 Some("fs_view") => {
-                    println!("FS VIEW");
+                    if let Some(child) = stack.visible_child() {
+                        child.activate_action("fs.back", None).expect("Failed to activate action.");
+                    }
                 }
                 Some(_) => {
-                    back_pressed(&stack, &title_bar);
+                    match stack.back_page() {
+                        Some((back, next)) => {
+                            title_bar.back.set_sensitive(back);
+                            title_bar.next.set_sensitive(next);
+                        }
+                        None => {}
+                    }
                 }
                 None => {}
             }
@@ -141,70 +149,24 @@ pub fn register_stack_actions(window: &MainWindow) {
         move |_, _| {
             match stack.visible_child_name().as_deref() {
                 Some("fs_view") => {
-                    println!("FS VIEW");
+                    if let Some(child) = stack.visible_child() {
+                        child.activate_action("fs.next", None).expect("Failed to activate action.");
+                    }
                 }
                 Some(_) => {
-                    next_pressed(&stack, &title_bar);
+                    match stack.next_page() {
+                        Some((back, next)) => {
+                            title_bar.back.set_sensitive(back);
+                            title_bar.next.set_sensitive(next);
+                        }
+                        None => {}
+                    }
                 }
                 None => {}
             }
         }
     });
     window.window.add_action(&action);
-}
-
-fn back_pressed(stack: &Stack, title_bar: &TitleBar) {
-    if let Some(current) = stack.visible_child() {
-        let pages = stack.pages();
-        let count = pages.n_items();
-
-        let index = (0..count).find(|&i| {
-            pages.item(i)
-                .and_then(|item| item.downcast::<StackPage>().ok())
-                .is_some_and(|page| current.eq(&page.child()))
-        });
-
-        if let Some(i) = index {
-            if i > 0 {
-                let previous = pages.item(i - 1)
-                    .expect("Failed to get previous page")
-                    .downcast::<StackPage>()
-                    .expect("Item is not a StackPage");
-
-                stack.set_visible_child(&previous.child());
-
-                title_bar.back.set_sensitive(i > 1);
-                title_bar.next.set_sensitive(true);
-            }
-        }
-    }
-}
-
-fn next_pressed(stack: &Stack, title_bar: &TitleBar) {
-    if let Some(current) = stack.visible_child() {
-        let pages = stack.pages();
-        let count = pages.n_items();
-
-        let index = (0..count).find(|&i| {
-            pages.item(i)
-                .and_then(|item| item.downcast::<StackPage>().ok())
-                .is_some_and(|page| current.eq(&page.child()))
-        });
-
-        if let Some(i) = index {
-            if i + 1 < count {
-                let next = pages.item(i + 1)
-                    .expect("Failed to get next page")
-                    .downcast::<StackPage>()
-                    .expect("Item is not a StackPage");
-
-                stack.set_visible_child(&next.child());
-
-                title_bar.back.set_sensitive(true);
-                title_bar.next.set_sensitive(i + 2 < count);
-            }
-        }
-    }
 }
 
 pub fn open_about_dialog(window: &Window) {

@@ -129,7 +129,7 @@ impl FileSystemView {
             //event_listener
         };
 
-        register_fs_stack_actions(&_self);
+        register_fs_stack_actions(window, &_self);
 
         _self
     }
@@ -143,22 +143,6 @@ impl Stackable for FileSystemView {
 
     fn get_root(&self) -> &Widget {
         self.root.upcast_ref()
-    }
-
-    fn on_create(&self) {
-        //(self.show_title_bar)(true);
-
-    }
-
-    fn on_resume(&self) {
-        //(self.show_title_bar)(true);
-    }
-
-    fn on_pause(&self) {
-        //(self.show_title_bar)(false);
-    }
-
-    fn on_destroy(&self) {
     }
 
     fn upcast(self) -> Box<dyn Stackable> {

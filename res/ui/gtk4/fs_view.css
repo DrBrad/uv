@@ -32,12 +32,11 @@
 }
 
 .main stack {
-    border: solid 1px transparent;
-    margin-right: 9px;
+    margin: 0 10px 2px 0;
     border-radius: 10px;
 }
 
 .main stack.drag-active {
-    background-color: #211b09;
-    border: solid 1px @primary;
+    background-color: @card_hover;
+    outline: 2px solid @secondary;
 }

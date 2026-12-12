@@ -89,21 +89,6 @@ impl Stackable for LockView {
         self.root.upcast_ref()
     }
 
-    fn on_create(&self) {
-        //(self.show_title_bar)(true);
-    }
-
-    fn on_resume(&self) {
-        //(self.show_title_bar)(true);
-    }
-
-    fn on_pause(&self) {
-        //(self.show_title_bar)(false);
-    }
-
-    fn on_destroy(&self) {
-    }
-
     fn upcast(self) -> Box<dyn Stackable> {
         Box::new(self)
     }
