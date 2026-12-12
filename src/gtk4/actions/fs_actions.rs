@@ -1,7 +1,7 @@
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
-use crate::gtk4::components::main_view::MainView;
+use crate::gtk4::components::fs_view::FileSystemView;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::storage::filesystem::FileSystem;
 use gio::prelude::{ActionMapExt, Cast, ListModelExt};
@@ -36,7 +36,7 @@ pub fn register_fs_actions(window: &MainWindow) {
     actions.add_action(&action);
 }
 
-pub fn register_fs_stack_actions(main_view: &MainView) {
+pub fn register_fs_stack_actions(main_view: &FileSystemView) {
     let actions = SimpleActionGroup::new();
 
     main_view.root.insert_action_group("fs", Some(&actions));
@@ -69,4 +69,6 @@ pub fn register_fs_stack_actions(main_view: &MainView) {
         }
     });
     actions.add_action(&action);
+
+
 }

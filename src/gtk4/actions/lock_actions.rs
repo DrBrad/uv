@@ -1,7 +1,7 @@
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
-use crate::gtk4::components::main_view::MainView;
+use crate::gtk4::components::fs_view::FileSystemView;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::storage::filesystem::FileSystem;
 use gio::prelude::ActionMapExt;
@@ -57,7 +57,7 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
                     match result {
                         Ok(Ok(container)) => {
                             window.stack.pop_stack();
-                            window.stack.push_to_stack(MainView::from_container(&window, container).upcast());
+                            window.stack.push_to_stack(FileSystemView::from_container(&window, container).upcast());
                         }
                         Ok(Err(e)) => {
                             eprintln!("Failed to open container: {}", e);

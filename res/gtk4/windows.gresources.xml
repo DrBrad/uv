@@ -15,8 +15,8 @@
 
 
 
-        <file alias="res/ui/main_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/main_view.ui</file>
-        <file alias="res/ui/main_view.css">res/ui/gtk4/main_view.css</file>
+        <file alias="res/ui/fs_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/fs_view.ui</file>
+        <file alias="res/ui/fs_view.css">res/ui/gtk4/fs_view.css</file>
 
         <file alias="res/ui/containers_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/containers_view.ui</file>
         <file alias="res/ui/containers_view.css">res/ui/gtk4/containers_view.css</file>

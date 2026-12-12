@@ -14,7 +14,7 @@ use std::rc::Rc;
 use crate::gtk4::actions::fs_actions::register_fs_stack_actions;
 
 #[derive(Clone)]
-pub struct MainView {
+pub struct FileSystemView {
     //pub show_capture_bar: Option<Rc<RefCell<dyn Fn(bool)>>>,
     //pub show_title_bar: Box<dyn Fn(bool)>,
     pub root: gtk4::Box,
@@ -25,29 +25,29 @@ pub struct MainView {
     //pub event_listener: Option<RefCell<u32>>
 }
 
-impl MainView {
+impl FileSystemView {
 
     pub fn from_container(window: &MainWindow, fs: FileSystem) -> Self {
-        let builder = Builder::from_resource("/com/uv/rust/res/ui/main_view.ui");
+        let builder = Builder::from_resource("/com/uv/rust/res/ui/fs_view.ui");
 
         let provider = CssProvider::new();
-        provider.load_from_resource("/com/uv/rust/res/ui/main_view.css");
+        provider.load_from_resource("/com/uv/rust/res/ui/fs_view.css");
         style_context_add_provider_for_display(&gdk::Display::default().unwrap(), &provider, gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION);
 
         let root: gtk4::Box = builder
             .object("root")
-            .expect("Couldn't find 'root' in main_view.ui");
+            .expect("Couldn't find 'root' in fs_view.ui");
 
         let stack: Stack = builder
             .object("stack")
-            .expect("Couldn't find 'stack' in main_view.ui");
+            .expect("Couldn't find 'stack' in fs_view.ui");
 
 
 
 
         let home: Button = builder
             .object("home")
-            .expect("Couldn't find 'home' in main_view.ui");
+            .expect("Couldn't find 'home' in fs_view.ui");
         home.set_sensitive(false);
 
         //activity_pane.set_child_shrink(content_pane.upcast_ref::<Container>(), false);
@@ -135,10 +135,10 @@ impl MainView {
     }
 }
 
-impl Stackable for MainView {
+impl Stackable for FileSystemView {
 
     fn get_name(&self) -> String {
-        String::from("main_view")
+        String::from("fs_view")
     }
 
     fn get_root(&self) -> &Widget {

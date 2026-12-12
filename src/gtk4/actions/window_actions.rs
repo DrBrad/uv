@@ -8,6 +8,7 @@ use gtk4::gdk::Texture;
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
+use crate::gtk4::components::title_bar::TitleBar;
 use crate::gtk4::windows::main_window::MainWindow;
 
 pub fn register_window_actions(window: &MainWindow) {
@@ -99,7 +100,7 @@ pub fn register_stack_actions(window: &MainWindow) {
                                 let container_path = dict.lookup::<String>("path").ok().unwrap().unwrap();
                                 LockView::from_container(&window, &container_path).upcast()
                             }
-                            "main_view" => {
+                            "fs_view" => {
                                 //let container_path = dict.lookup::<String>("container").ok().unwrap().unwrap();
                                 //MainView::from_container(&window, &container_path).upcast()
                                 unimplemented!()
@@ -120,29 +121,14 @@ pub fn register_stack_actions(window: &MainWindow) {
         let stack = window.stack.clone();
         let title_bar = window.title_bar.clone();
         move |_, _| {
-            if let Some(current) = stack.visible_child() {
-                let pages = stack.pages();
-                let count = pages.n_items();
-
-                let index = (0..count).find(|&i| {
-                    pages.item(i)
-                        .and_then(|item| item.downcast::<StackPage>().ok())
-                        .is_some_and(|page| current.eq(&page.child()))
-                });
-
-                if let Some(i) = index {
-                    if i > 0 {
-                        let previous = pages.item(i - 1)
-                            .expect("Failed to get previous page")
-                            .downcast::<StackPage>()
-                            .expect("Item is not a StackPage");
-
-                        stack.set_visible_child(&previous.child());
-
-                        title_bar.back.set_sensitive(i > 1);
-                        title_bar.next.set_sensitive(true);
-                    }
+            match stack.visible_child_name().as_deref() {
+                Some("fs_view") => {
+                    println!("FS VIEW");
                 }
+                Some(_) => {
+                    back_pressed(&stack, &title_bar);
+                }
+                None => {}
             }
         }
     });
@@ -153,33 +139,72 @@ pub fn register_stack_actions(window: &MainWindow) {
         let stack = window.stack.clone();
         let title_bar = window.title_bar.clone();
         move |_, _| {
-            if let Some(current) = stack.visible_child() {
-                let pages = stack.pages();
-                let count = pages.n_items();
-
-                let index = (0..count).find(|&i| {
-                    pages.item(i)
-                        .and_then(|item| item.downcast::<StackPage>().ok())
-                        .is_some_and(|page| current.eq(&page.child()))
-                });
-
-                if let Some(i) = index {
-                    if i + 1 < count {
-                        let next = pages.item(i + 1)
-                            .expect("Failed to get next page")
-                            .downcast::<StackPage>()
-                            .expect("Item is not a StackPage");
-
-                        stack.set_visible_child(&next.child());
-
-                        title_bar.back.set_sensitive(true);
-                        title_bar.next.set_sensitive(i + 2 < count);
-                    }
+            match stack.visible_child_name().as_deref() {
+                Some("fs_view") => {
+                    println!("FS VIEW");
                 }
+                Some(_) => {
+                    next_pressed(&stack, &title_bar);
+                }
+                None => {}
             }
         }
     });
     window.window.add_action(&action);
+}
+
+fn back_pressed(stack: &Stack, title_bar: &TitleBar) {
+    if let Some(current) = stack.visible_child() {
+        let pages = stack.pages();
+        let count = pages.n_items();
+
+        let index = (0..count).find(|&i| {
+            pages.item(i)
+                .and_then(|item| item.downcast::<StackPage>().ok())
+                .is_some_and(|page| current.eq(&page.child()))
+        });
+
+        if let Some(i) = index {
+            if i > 0 {
+                let previous = pages.item(i - 1)
+                    .expect("Failed to get previous page")
+                    .downcast::<StackPage>()
+                    .expect("Item is not a StackPage");
+
+                stack.set_visible_child(&previous.child());
+
+                title_bar.back.set_sensitive(i > 1);
+                title_bar.next.set_sensitive(true);
+            }
+        }
+    }
+}
+
+fn next_pressed(stack: &Stack, title_bar: &TitleBar) {
+    if let Some(current) = stack.visible_child() {
+        let pages = stack.pages();
+        let count = pages.n_items();
+
+        let index = (0..count).find(|&i| {
+            pages.item(i)
+                .and_then(|item| item.downcast::<StackPage>().ok())
+                .is_some_and(|page| current.eq(&page.child()))
+        });
+
+        if let Some(i) = index {
+            if i + 1 < count {
+                let next = pages.item(i + 1)
+                    .expect("Failed to get next page")
+                    .downcast::<StackPage>()
+                    .expect("Item is not a StackPage");
+
+                stack.set_visible_child(&next.child());
+
+                title_bar.back.set_sensitive(true);
+                title_bar.next.set_sensitive(i + 2 < count);
+            }
+        }
+    }
 }
 
 pub fn open_about_dialog(window: &Window) {
