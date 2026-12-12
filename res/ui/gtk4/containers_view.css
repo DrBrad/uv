@@ -5,14 +5,14 @@
 .containers_list > flowboxchild {
     background-color: transparent;
     padding: 0;
-    border-radius: 12px;
+    border-radius: 10px;
 }
 
 .card_container, .card_container_new {
     background-image: none;
     background-color: @background_secondary;
     border: 1px solid @border;
-    border-radius: 12px;
+    border-radius: 10px;
     box-shadow: none;
     padding: 18px;
     color: @text_primary;

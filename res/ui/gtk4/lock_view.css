@@ -24,8 +24,15 @@
     border-top: 1px solid @border;
     border-left: 1px solid @border;
     border-bottom: 1px solid @border;
-    border-top-left-radius: 12px;
-    border-bottom-left-radius: 12px;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+}
+
+
+.lock_password:focus-within {
+    border-top: 1px solid @secondary;
+    border-left: 1px solid @secondary;
+    border-bottom: 1px solid @secondary;
 }
 
 .lock_password_toggle {
@@ -36,14 +43,20 @@
     border-top: 1px solid @border;
     border-right: 1px solid @border;
     border-bottom: 1px solid @border;
-    border-top-right-radius: 12px;
-    border-bottom-right-radius: 12px;
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+.lock_password:focus-within ~ .lock_password_toggle {
+    border-top: 1px solid @secondary;
+    border-right: 1px solid @secondary;
+    border-bottom: 1px solid @secondary;
 }
 
 .lock_submit {
     all: unset;
     padding: 15px 0;
-    border-radius: 12px;
+    border-radius: 10px;
     font-weight: bold;
     color: @text_primary;
     background-color: @primary;
