@@ -39,6 +39,7 @@ pub fn write_media(path: &Path, fs: &FileSystem, db: &mut ContainerDatabase) {
                         if !fs.directory_exists("media").expect("Failed to find media.") {
                             fs.create_directory("media").expect("Failed to create directory.");
                         }
+                        
                         fs.write_file_from_disk(&path.display().to_string(), &format!("media/{}", sha)).expect("Unable to write file to container.");
 
                         if !fs.directory_exists(".thumbnails").expect("Failed to find thumbnail.") {
