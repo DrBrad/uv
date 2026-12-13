@@ -9,7 +9,7 @@ pub mod card_container_new;
 pub mod lock_view;
 pub mod home_view;
 pub mod card_person;
-pub mod media_container;
+pub mod card_media;
 pub mod media_view;
 pub mod video_view;
 pub mod image_view;

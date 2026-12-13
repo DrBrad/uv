@@ -8,7 +8,7 @@ use gtk4::prelude::{BoxExt, ButtonExt, Cast, WidgetExt};
 use gtk4::{Builder, Button, CssProvider, FlowBox, Label, Overlay, Picture, ScrolledWindow, Widget, gdk, glib, style_context_add_provider_for_display};
 use std::cell::RefCell;
 use std::rc::Rc;
-use crate::gtk4::components::media_container::CardMedia;
+use crate::gtk4::components::card_media::CardMedia;
 use crate::gtk4::components::card_person::CardPerson;
 
 pub struct HomeView {

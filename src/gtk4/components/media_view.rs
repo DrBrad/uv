@@ -61,19 +61,35 @@ impl MediaView {
             .object("tags")
             .expect("Failed to find tags");
 
+        let categories: FlowBox = builder
+            .object("categories")
+            .expect("Failed to find categories");
+
 
         match db.get_all_media_data(media.id) {
             Ok(Some(media)) => {
-                for tag in ["Animation", "Nature", "Animals"] {
-                    let button = Button::with_label(&format!("#{}", tag));
+                for tag in media.tags {
+                    let button = Button::with_label(&format!("#{}", tag.name));
 
                     button.add_css_class("media_tag");
 
                     button.connect_clicked(move |_| {
-                        println!("Selected tag: {}", tag);
+                        println!("Selected tag: {:?}", tag);
                     });
 
                     tags.append(&button);
+                }
+
+                for category in media.categories {
+                    let button = Button::with_label(&category.name);
+
+                    button.add_css_class("media_category");
+
+                    button.connect_clicked(move |_| {
+                        println!("Selected category: {:?}", category);
+                    });
+
+                    categories.append(&button);
                 }
             }
             Ok(None) => {

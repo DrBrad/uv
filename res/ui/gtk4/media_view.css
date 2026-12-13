@@ -40,7 +40,10 @@
 
 
 
-
+.media_category_title {
+    font-size: 14px;
+    color: @text_secodary;
+}
 
 .media_category {
     background: #202024;
@@ -51,6 +54,11 @@
 
 .media_category:hover {
     background: alpha(@secondary, 0.20);
+}
+
+.media separator {
+    background-color: @separator;
+    min-height: 1px;
 }
 
 .media_person {
