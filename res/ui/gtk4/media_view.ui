@@ -27,8 +27,7 @@
                         <property name="spacing">20</property>
 
                         <child>
-                            <object class="GtkBox" id="content">
-                                <property name="name">content</property>
+                            <object class="GtkBox">
                                 <property name="visible">True</property>
                                 <property name="hexpand">true</property>
                                 <property name="vexpand">true</property>
@@ -36,22 +35,29 @@
                                 <property name="spacing">20</property>
 
                                 <child>
-                                    <object class="GtkBox">
+                                    <object class="GtkLabel" id="title">
                                         <property name="visible">True</property>
-                                        <property name="hexpand">true</property>
-                                        <property name="orientation">horizontal</property>
-                                        <property name="width-request">40</property>
-                                        <property name="spacing">20</property>
+                                        <property name="xalign">0.0</property>
 
-                                        <child>
-                                            <object class="GtkLabel" id="title">
-                                                <property name="name">title</property>
-                                                <property name="visible">True</property>
-                                                <property name="xalign">0.0</property>
-                                            </object>
-                                        </child>
+                                        <style>
+                                            <class name="media_title" />
+                                        </style>
                                     </object>
                                 </child>
+
+                                <child>
+                                    <object class="GtkFlow" id="tags">
+                                        <property name="visible">True</property>
+                                        <property name="hexpand">true</property>
+                                        <property name="vexpand">true</property>
+                                        <property name="orientation">vertical</property>
+                                        <property name="spacing">20</property>
+                                    </object>
+                                </child>
+
+                                <style>
+                                    <class name="media_header" />
+                                </style>
                             </object>
                         </child>
                     </object>

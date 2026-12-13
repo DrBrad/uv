@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use gstreamer::prelude::ObjectExt;
 use gstreamer_video::gst;
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label};
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label, FlowBox};
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, BoxExt, ButtonExt, Cast, MediaStreamExt, StyleContextExt, WidgetExt};
@@ -57,7 +57,30 @@ impl MediaView {
             .expect("Couldn't find 'title' in media_view.ui");
         title.set_label(&media.title);
 
-        let media = db.get_all_media_data(media.id);
+        let tags: FlowBox = builder
+            .object("tags")
+            .expect("Failed to find tags");
+
+
+        match db.get_all_media_data(media.id) {
+            Ok(Some(media)) => {
+                for tag in ["Animation", "Nature", "Animals"] {
+                    let button = Button::with_label(&format!("#{}", tag));
+
+                    button.add_css_class("media_tag");
+
+                    button.connect_clicked(move |_| {
+                        println!("Selected tag: {}", tag);
+                    });
+
+                    tags.append(&button);
+                }
+            }
+            Ok(None) => {
+            }
+            Err(e) => {
+            }
+        }
 
         Self {
             //show_title_bar,
