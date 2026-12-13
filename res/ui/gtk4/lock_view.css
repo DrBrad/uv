@@ -30,9 +30,9 @@
 
 
 .lock_password:focus-within {
-    border-top: 1px solid @secondary;
-    border-left: 1px solid @secondary;
-    border-bottom: 1px solid @secondary;
+    border-top: 1px solid @primary;
+    border-left: 1px solid @primary;
+    border-bottom: 1px solid @primary;
 }
 
 .lock_password_toggle {
@@ -48,9 +48,9 @@
 }
 
 .lock_password:focus-within ~ .lock_password_toggle {
-    border-top: 1px solid @secondary;
-    border-right: 1px solid @secondary;
-    border-bottom: 1px solid @secondary;
+    border-top: 1px solid @primary;
+    border-right: 1px solid @primary;
+    border-bottom: 1px solid @primary;
 }
 
 .lock_submit {

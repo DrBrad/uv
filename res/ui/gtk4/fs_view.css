@@ -24,7 +24,7 @@
 }
 
 .main .sidebar button image {
-    color: @text_secondary;
+    color: @text_primary;
 }
 
 .main .sidebar button:disabled image {
@@ -38,6 +38,6 @@
 
 .main stack.drag-active {
     background-color: @card_hover;
-    outline: 2px solid @secondary;
-    outline-offset: -2px;
+    outline: 1px solid @primary;
+    outline-offset: -1px;
 }

@@ -28,11 +28,6 @@
     background-color: @card_active;
 }
 
-.card_container:focus-visible, .card_container_new:focus-visible {
-    outline: 2px solid @secondary;
-    outline-offset: -2px;
-}
-
 .container separator {
     background-color: @separator;
     min-height: 1px;
