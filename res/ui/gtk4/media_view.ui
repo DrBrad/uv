@@ -46,12 +46,14 @@
                                 </child>
 
                                 <child>
-                                    <object class="GtkFlow" id="tags">
+                                    <object class="GtkFlowBox" id="tags">
                                         <property name="visible">True</property>
-                                        <property name="hexpand">true</property>
-                                        <property name="vexpand">true</property>
-                                        <property name="orientation">vertical</property>
-                                        <property name="spacing">20</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="halign">start</property>
+                                        <property name="homogeneous">False</property>
+                                        <property name="selection-mode">none</property>
+                                        <property name="column-spacing">6</property>
+                                        <property name="row-spacing">6</property>
                                     </object>
                                 </child>
 

@@ -20,7 +20,7 @@
 
 .main .sidebar button:disabled {
     color: @secondary;
-    background-color: @icon_background_dark;
+    background-color: alpha(@secondary, 0.12);
 }
 
 .main .sidebar button image {
