@@ -12,6 +12,18 @@ use rusqlite::types::{
     ToSql, ToSqlOutput, ValueRef,
 };
 
+use crate::models::person::Person;
+use crate::models::tag::Tag;
+use crate::models::category::Category;
+
+#[derive(Debug, Clone)]
+pub struct MediaData {
+    pub media: Media,
+    pub people: Vec<Person>,
+    pub tags: Vec<Tag>,
+    pub categories: Vec<Category>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(i64)]
 pub enum MediaType {

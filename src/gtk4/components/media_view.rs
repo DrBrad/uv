@@ -57,6 +57,7 @@ impl MediaView {
             .expect("Couldn't find 'title' in media_view.ui");
         title.set_label(&media.title);
 
+        let media = db.get_all_media_data(media.id);
 
         Self {
             //show_title_bar,

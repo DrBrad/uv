@@ -1,8 +1,12 @@
-use crate::models::media::{Media, MediaInput};
+use crate::models::media::{Media, MediaData, MediaInput};
 use crate::models::person::{Person, PersonInput};
 use crate::storage::filesystem::{FileSystem, FsError};
-use rusqlite::{Connection, MAIN_DB, params};
+use rusqlite::{params, params_from_iter, Connection, MAIN_DB};
 use std::io::Cursor;
+use rusqlite::types::Value;
+use crate::models::category::Category;
+use crate::models::tag::Tag;
+use crate::storage::database::media_search::MediaSearch;
 
 #[derive(Debug, Clone)]
 pub struct Page<T> {
@@ -277,22 +281,6 @@ impl ContainerDatabase {
         ).optional()
     }
 
-    pub fn get_all_people(
-        &self,
-    ) -> rusqlite::Result<Vec<Person>> {
-        let mut stmt = self.conn.prepare_cached(
-            "SELECT *
-             FROM People
-             ORDER BY first_name COLLATE NOCASE,
-                      last_name COLLATE NOCASE,
-                      id"
-        )?;
-
-        let rows = stmt.query_map([], Person::from_row)?;
-
-        rows.collect()
-    }
-
     pub fn search_people(
         &self,
         search: &str,
@@ -449,6 +437,143 @@ impl ContainerDatabase {
         ).optional()
     }
 
+    pub fn get_all_media_data(
+        &self,
+        media_id: i64,
+    ) -> rusqlite::Result<Option<MediaData>> {
+        let Some(media) = self.get_media(media_id)? else {
+            return Ok(None);
+        };
+
+        Ok(Some(MediaData {
+            media,
+            people: self.get_media_people(media_id)?,
+            tags: self.get_media_tags(media_id)?,
+            categories: self.get_media_categories(media_id)?,
+        }))
+    }
+
+    pub fn search_media(
+        &self,
+        search: &str,
+        page: u32,
+        page_size: u32,
+    ) -> rusqlite::Result<Page<Media>> {
+        let search = MediaSearch::parse(search);
+
+        self.search_media_filtered(&search, page, page_size)
+    }
+
+    pub fn search_media_filtered(
+        &self,
+        search: &MediaSearch,
+        page: u32,
+        page_size: u32,
+    ) -> rusqlite::Result<Page<Media>> {
+        let page_size = page_size.clamp(1, 500);
+        let offset = i64::from(page) * i64::from(page_size);
+
+        let mut conditions = Vec::<String>::new();
+        let mut values = Vec::<Value>::new();
+
+        // Search title.
+        if !search.title.is_empty() {
+            conditions.push(
+                "m.title LIKE ? ESCAPE '\\'".to_string()
+            );
+
+            let title = search.title
+                .replace('\\', "\\\\")
+                .replace('%', "\\%")
+                .replace('_', "\\_");
+
+            values.push(Value::Text(format!("%{}%", title)));
+        }
+
+        // Require every specified tag.
+        for tag in &search.tags {
+            conditions.push(
+                "EXISTS (
+                SELECT 1
+                FROM Media_Tags mt
+                INNER JOIN Tags t
+                    ON t.id = mt.tag_id
+                WHERE mt.media_id = m.id
+                  AND t.name = ? COLLATE NOCASE
+            )".to_string()
+            );
+
+            values.push(Value::Text(tag.clone()));
+        }
+
+        // Require every specified category.
+        for category in &search.categories {
+            conditions.push(
+                "EXISTS (
+                SELECT 1
+                FROM Media_Categories mc
+                INNER JOIN Categories c
+                    ON c.id = mc.category_id
+                WHERE mc.media_id = m.id
+                  AND c.name = ? COLLATE NOCASE
+            )".to_string()
+            );
+
+            values.push(Value::Text(category.clone()));
+        }
+
+        let where_clause = if conditions.is_empty() {
+            String::new()
+        } else {
+            format!(" WHERE {}", conditions.join(" AND "))
+        };
+
+        // Count matching media.
+        let count_sql = format!(
+            "SELECT COUNT(*) FROM Media m{}",
+            where_clause
+        );
+
+        let total_items = self.conn.query_row(
+            &count_sql,
+            params_from_iter(values.iter()),
+            |row| row.get::<_, i64>(0),
+        )? as u64;
+
+        let total_pages = total_items.div_ceil(
+            u64::from(page_size)
+        );
+
+        // Retrieve the requested page.
+        let sql = format!(
+            "SELECT m.*
+         FROM Media m{}
+         ORDER BY m.updated_at DESC, m.id DESC
+         LIMIT ? OFFSET ?",
+            where_clause
+        );
+
+        values.push(Value::Integer(i64::from(page_size)));
+        values.push(Value::Integer(offset));
+
+        let mut stmt = self.conn.prepare_cached(&sql)?;
+
+        let items = stmt.query_map(
+            params_from_iter(values.iter()),
+            Media::from_row,
+        )?.collect::<rusqlite::Result<Vec<_>>>()?;
+
+        Ok(Page {
+            items,
+            page,
+            page_size,
+            total_items,
+            total_pages,
+            has_next: u64::from(page) + 1 < total_pages,
+            has_previous: page > 0,
+        })
+    }
+
     pub fn add_media(
         &self,
         media: &MediaInput,
@@ -589,5 +714,109 @@ impl ContainerDatabase {
         )?;
 
         rows.collect()
+    }
+
+    pub fn get_media_tags(
+        &self,
+        media_id: i64,
+    ) -> rusqlite::Result<Vec<Tag>> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT t.*
+         FROM Tags t
+         INNER JOIN Media_Tags mt
+             ON t.id = mt.tag_id
+         WHERE mt.media_id = ?1
+         ORDER BY t.name COLLATE NOCASE"
+        )?;
+
+        let rows = stmt.query_map(
+            params![media_id],
+            Tag::from_row,
+        )?;
+
+        rows.collect()
+    }
+
+    pub fn add_tag(
+        &self,
+        name: &str,
+    ) -> rusqlite::Result<i64> {
+        let name = name.trim();
+
+        if name.is_empty() {
+            return Err(rusqlite::Error::InvalidParameterName(
+                "Empty tag name".to_string()
+            ));
+        }
+
+        self.conn.execute(
+            "INSERT INTO Tags (name)
+         SELECT ?1
+         WHERE NOT EXISTS (
+             SELECT 1 FROM Tags
+             WHERE name = ?1 COLLATE NOCASE
+         )",
+            params![name],
+        )?;
+
+        self.conn.query_row(
+            "SELECT id FROM Tags
+         WHERE name = ?1 COLLATE NOCASE
+         ORDER BY id LIMIT 1",
+            params![name],
+            |row| row.get(0),
+        )
+    }
+
+    pub fn get_media_categories(
+        &self,
+        media_id: i64,
+    ) -> rusqlite::Result<Vec<Category>> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT c.*
+         FROM Categories c
+         INNER JOIN Media_Categories mc
+             ON c.id = mc.category_id
+         WHERE mc.media_id = ?1
+         ORDER BY c.name COLLATE NOCASE"
+        )?;
+
+        let rows = stmt.query_map(
+            params![media_id],
+            Category::from_row,
+        )?;
+
+        rows.collect()
+    }
+
+    pub fn add_category(
+        &self,
+        name: &str,
+    ) -> rusqlite::Result<i64> {
+        let name = name.trim();
+
+        if name.is_empty() {
+            return Err(rusqlite::Error::InvalidParameterName(
+                "Empty category name".to_string()
+            ));
+        }
+
+        self.conn.execute(
+            "INSERT INTO Categories (name)
+         SELECT ?1
+         WHERE NOT EXISTS (
+             SELECT 1 FROM Categories
+             WHERE name = ?1 COLLATE NOCASE
+         )",
+            params![name],
+        )?;
+
+        self.conn.query_row(
+            "SELECT id FROM Categories
+         WHERE name = ?1 COLLATE NOCASE
+         ORDER BY id LIMIT 1",
+            params![name],
+            |row| row.get(0),
+        )
     }
 }
