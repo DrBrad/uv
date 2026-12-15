@@ -4,7 +4,7 @@
     color: white;
 }
 
-.home_carousel_arrow {
+.person_carousel_arrow {
     background: transparent;
     border: none;
     border-radius: 50%;
@@ -14,7 +14,7 @@
     box-shadow: none;
 }
 
-.home_carousel_arrow:hover {
+.person_carousel_arrow:hover {
     background-color: @ripple;
 }
 

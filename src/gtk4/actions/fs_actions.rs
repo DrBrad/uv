@@ -53,7 +53,7 @@ pub fn register_fs_stack_actions(window: &MainWindow, fs_view: &FileSystemView) 
                         let view = match name.as_str() {
                             "media_view" => {
                                 let media = dict.lookup::<Media>("media").ok().unwrap().unwrap();
-                                MediaView::from_media(&media, &*fs_view.fs.borrow(), &*fs_view.db.borrow()).upcast()
+                                MediaView::from_media(&media, &*fs_view.fs.borrow(), &mut *fs_view.db.borrow_mut()).upcast()
                             }
                             "person_view" => {
                                 let person = dict.lookup::<Person>("person").ok().unwrap().unwrap();

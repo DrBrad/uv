@@ -61,24 +61,35 @@
     min-height: 1px;
 }
 
-.media_person {
+.media_section_title {
+    font-size: 22px;
+    font-weight: bold;
+    color: white;
+}
+
+.person_carousel_arrow {
     background: transparent;
-    border-radius: 10px;
-    padding: 10px;
-}
-
-.media_person:hover {
-    background: alpha(@secondary, 0.12);
-}
-
-.media_person picture {
+    border: none;
     border-radius: 50%;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    box-shadow: none;
 }
 
-.media_similar {
+.person_carousel_arrow:hover {
+    background-color: @ripple;
+}
+
+.card_person {
     background: transparent;
-    border-radius: 10px;
+    border: none;
     padding: 5px;
+    box-shadow: none;
+    border-radius: 10px;
 }
 
-
+.card_person picture {
+    border-radius: 50%;
+    background-color: @background_secondary;
+}

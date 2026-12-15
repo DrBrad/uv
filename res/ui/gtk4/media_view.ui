@@ -10,8 +10,7 @@
         <property name="orientation">vertical</property>
 
         <child>
-            <object class="GtkScrolledWindow" id="list_scroll_layout">
-                <property name="name">list_scroll_layout</property>
+            <object class="GtkScrolledWindow" id="media_scroll_layout">
                 <property name="visible">True</property>
                 <property name="hexpand">True</property>
                 <property name="vexpand">True</property>
@@ -101,6 +100,63 @@
                                 <property name="orientation">horizontal</property>
                             </object>
                         </child>
+
+
+                        <child>
+                            <object class="GtkBox">
+                                <property name="spacing">10</property>
+
+                                <child>
+                                    <object class="GtkLabel">
+                                        <property name="label">People</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="xalign">0</property>
+                                        <style>
+                                            <class name="home_section_title" />
+                                        </style>
+                                    </object>
+                                </child>
+
+                                <child>
+                                    <object class="GtkButton" id="people_previous">
+                                        <property name="icon-name">go-previous-symbolic</property>
+                                        <style>
+                                            <class name="person_carousel_arrow" />
+                                        </style>
+                                    </object>
+                                </child>
+
+                                <child>
+                                    <object class="GtkButton" id="people_next">
+                                        <property name="icon-name">go-next-symbolic</property>
+                                        <style>
+                                            <class name="person_carousel_arrow" />
+                                        </style>
+                                    </object>
+                                </child>
+                            </object>
+                        </child>
+
+                        <!-- Horizontally scrolling people -->
+                        <child>
+                            <object class="GtkScrolledWindow" id="people_scroll">
+                                <property name="hexpand">True</property>
+                                <property name="vexpand">False</property>
+                                <property name="hscrollbar-policy">external</property>
+                                <property name="vscrollbar-policy">never</property>
+                                <property name="kinetic-scrolling">True</property>
+                                <property name="min-content-height">130</property>
+
+                                <child>
+                                    <object class="GtkBox" id="people_list">
+                                        <property name="orientation">horizontal</property>
+                                        <property name="spacing">16</property>
+                                        <property name="valign">start</property>
+                                    </object>
+                                </child>
+                            </object>
+                        </child>
+
                     </object>
                 </child>
             </object>

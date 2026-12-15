@@ -35,7 +35,7 @@
                                         <property name="hexpand">True</property>
                                         <property name="xalign">0</property>
                                         <style>
-                                            <class name="home_section_title" />
+                                            <class name="media_section_title" />
                                         </style>
                                     </object>
                                 </child>
@@ -44,7 +44,7 @@
                                     <object class="GtkButton" id="people_previous">
                                         <property name="icon-name">go-previous-symbolic</property>
                                         <style>
-                                            <class name="home_carousel_arrow" />
+                                            <class name="person_carousel_arrow" />
                                         </style>
                                     </object>
                                 </child>
@@ -53,7 +53,7 @@
                                     <object class="GtkButton" id="people_next">
                                         <property name="icon-name">go-next-symbolic</property>
                                         <style>
-                                            <class name="home_carousel_arrow" />
+                                            <class name="person_carousel_arrow" />
                                         </style>
                                     </object>
                                 </child>

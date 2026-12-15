@@ -4,7 +4,7 @@ use crate::models::person::Person;
 use crate::storage::database::container_database::{ContainerDatabase, Page};
 use crate::storage::filesystem::FileSystem;
 use gtk4::gdk::Texture;
-use gtk4::prelude::{BoxExt, ButtonExt, Cast, WidgetExt};
+use gtk4::prelude::{AdjustmentExt, BoxExt, ButtonExt, Cast, WidgetExt};
 use gtk4::{Builder, Button, CssProvider, FlowBox, Label, Overlay, Picture, ScrolledWindow, Widget, gdk, glib, style_context_add_provider_for_display};
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -55,7 +55,6 @@ impl HomeView {
             builder.object("people_next")
                 .expect("Couldn't find 'people_next' in home_view.ui");
 
-        /*
         previous.connect_clicked({
             let scroll = people_scroll.clone();
 
@@ -84,9 +83,41 @@ impl HomeView {
                 );
             }
         });
-        */
 
-        let _self = Self {
+        match db.borrow().get_random_people(5) {
+            Ok(people) => {
+                while let Some(child) = people_list.first_child() {
+                    people_list.remove(&child);
+                }
+
+                for person in &people {
+                    people_list.append(&CardPerson::from_person(person, &*fs.borrow()).root);
+                }
+            }
+            Err(e) => {
+                eprintln!("{}", e);
+            }
+        }
+
+        match db.borrow().get_media_page(0, 50) {
+            Ok(page) => {
+                while let Some(child) = media_grid.first_child() {
+                    media_grid.remove(&child);
+                }
+
+                for item in &page.items {
+                    media_grid.insert(
+                        &CardMedia::from_person(item, &*fs.borrow()).root,
+                        -1
+                    );
+                }
+            }
+            Err(e) => {
+                eprintln!("{}", e);
+            }
+        }
+
+        Self {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),
             root,
@@ -97,49 +128,6 @@ impl HomeView {
             db: db.clone(),
             //sidebar,
             //event_listener
-        };
-
-        match _self.db.borrow().get_random_people(5) {
-            Ok(people) => {
-                _self.set_people(&people);
-            }
-            Err(e) => {
-                eprintln!("{}", e);
-            }
-        }
-
-        match _self.db.borrow().get_media_page(0, 50) {
-            Ok(page) => {
-                _self.set_media(&page);
-            }
-            Err(e) => {
-                eprintln!("{}", e);
-            }
-        }
-
-        _self
-    }
-
-    pub fn set_people(&self, people: &[Person]) {
-        while let Some(child) = self.people_list.first_child() {
-            self.people_list.remove(&child);
-        }
-
-        for person in people {
-            self.people_list.append(&CardPerson::from_person(person, &*self.fs.borrow()).root);
-        }
-    }
-
-    pub fn set_media(&self, page: &Page<Media>) {
-        while let Some(child) = self.media_grid.first_child() {
-            self.media_grid.remove(&child);
-        }
-
-        for item in &page.items {
-            self.media_grid.insert(
-                &CardMedia::from_person(item, &*self.fs.borrow()).root,
-                -1
-            );
         }
     }
 }

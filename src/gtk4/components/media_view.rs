@@ -3,11 +3,12 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use gstreamer::prelude::ObjectExt;
 use gstreamer_video::gst;
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label, FlowBox};
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label, FlowBox, ScrolledWindow, glib};
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
-use gtk4::prelude::{ActionMapExt, BoxExt, ButtonExt, Cast, MediaStreamExt, StyleContextExt, WidgetExt};
+use gtk4::prelude::{ActionMapExt, AdjustmentExt, BoxExt, ButtonExt, Cast, MediaStreamExt, StyleContextExt, WidgetExt};
 use gstreamer::prelude::ElementExt;
+use crate::gtk4::components::card_person::CardPerson;
 use crate::gtk4::components::image_view::ImageView;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::video_view::VideoView;
@@ -18,12 +19,14 @@ use crate::storage::filesystem::FileSystem;
 
 pub struct MediaView {
     pub root: gtk4::Box,
-    pub title: Label
+    pub title: Label,
+    pub people_list: gtk4::Box,
+    pub people_scroll: ScrolledWindow,
 }
 
 impl MediaView {
 
-    pub fn from_media(media: &Media, fs: &FileSystem, db: &ContainerDatabase) -> Self {
+    pub fn from_media(media: &Media, fs: &FileSystem, db: &mut ContainerDatabase) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/media_view.ui");
 
         let provider = CssProvider::new();
@@ -36,6 +39,9 @@ impl MediaView {
 
 
 
+        let media_scroll_layout: ScrolledWindow = builder
+            .object("media_scroll_layout")
+            .expect("Couldn't find 'media_scroll_layout' in media_view.ui");
 
         let media_view: gtk4::Box = builder
             .object("media")
@@ -45,8 +51,33 @@ impl MediaView {
             Some(media_type) => {
                 if media_type.is_video() {
                     media_view.prepend(&VideoView::from_media(&media).root);
+
                 } else {
-                    media_view.prepend(&ImageView::from_media(&media, fs).root);
+                    let image_view = ImageView::from_media(&media, fs).root;
+                    media_view.prepend(&image_view);
+                    let adjustment = media_scroll_layout.vadjustment();
+
+                    adjustment.connect_page_size_notify({
+                        move |adjustment| {
+                            let height = (adjustment.page_size() * 0.85).round() as i32;
+
+                            if height <= 0 || image_view.height_request() == height {
+                                return;
+                            }
+
+
+                            glib::idle_add_local_once({
+                                let image_view = image_view.clone();
+                                let media_scroll_layout = media_scroll_layout.clone();
+                                move || {
+                                    image_view.set_height_request(height);
+
+                                    image_view.queue_resize();
+                                    media_scroll_layout.queue_resize();
+                                }
+                            });
+                        }
+                    });
                 }
             }
             None => {}
@@ -65,6 +96,63 @@ impl MediaView {
             .object("categories")
             .expect("Failed to find categories");
 
+
+        let people_list: gtk4::Box = builder
+            .object("people_list")
+            .expect("Couldn't find 'people_list' in home_view.ui");
+
+        let people_scroll: ScrolledWindow = builder
+            .object("people_scroll")
+            .expect("Couldn't find 'people_scroll' in home_view.ui");
+
+        let previous: Button =
+            builder.object("people_previous")
+                .expect("Couldn't find 'people_previous' in home_view.ui");
+
+        let next: Button =
+            builder.object("people_next")
+                .expect("Couldn't find 'people_next' in home_view.ui");
+
+        previous.connect_clicked({
+            let scroll = people_scroll.clone();
+
+            move |_| {
+                let adj = scroll.hadjustment();
+
+                adj.set_value(
+                    (adj.value() - adj.page_size())
+                        .max(adj.lower())
+                );
+            }
+        });
+
+        next.connect_clicked({
+            let scroll = people_scroll.clone();
+
+            move |_| {
+                let adj = scroll.hadjustment();
+
+                adj.set_value(
+                    (adj.value() + adj.page_size())
+                        .min(
+                            (adj.upper() - adj.page_size())
+                                .max(adj.lower())
+                        )
+                );
+            }
+        });
+        /*
+        let tag = db.add_tag("purple").unwrap();
+        db.add_media_tag(media.id, tag);
+
+        let category = db.add_category("vector").unwrap();
+        db.add_media_category(media.id, category);
+
+        let people = db.get_random_people(1).unwrap();
+        db.add_media_person(media.id, people.get(0).unwrap().id);
+
+        db.save();
+        */
 
         match db.get_all_media_data(media.id) {
             Ok(Some(media)) => {
@@ -91,6 +179,14 @@ impl MediaView {
 
                     categories.append(&button);
                 }
+
+                while let Some(child) = people_list.first_child() {
+                    people_list.remove(&child);
+                }
+
+                for person in &media.people {
+                    people_list.append(&CardPerson::from_person(person, fs).root);
+                }
             }
             Ok(None) => {
             }
@@ -103,6 +199,8 @@ impl MediaView {
             //show_capture_bar: Some(show_capture_bar),
             root,
             title,
+            people_list,
+            people_scroll,
             //sidebar,
             //event_listener
         }
