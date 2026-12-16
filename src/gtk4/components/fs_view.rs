@@ -114,6 +114,7 @@ impl FileSystemView {
         stack.push_to_stack(Box::new(HomeView::new(&fs, &db)));
 
 
+        window.title_bar.icon.set_visible(true);
         window.title_bar.name.set_label(&fs.borrow().title().expect("Failed to get container name."));
         window.title_bar.name.set_visible(true);
 

@@ -55,6 +55,7 @@
                         <child>
                             <object class="GtkImage" id="icon">
                                 <property name="visible">False</property>
+                                <property name="icon-name">lock-symbolic</property>
 
                                 <style>
                                     <class name="container_icon" />

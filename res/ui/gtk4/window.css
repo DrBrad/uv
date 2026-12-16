@@ -83,19 +83,17 @@ paned separator {
 
 
 .navigation .container_icon {
-    min-height: 0;
+    color: @secondary;
+    background-color: alpha(@secondary, 0.12);
     padding: 4px;
     margin: 4px;
     border-radius: 6px;
-    background-color: @ripple;
 }
 
 .navigation .container_name {
     color: @text_primary;
     font-size: 14px;
 }
-
-
 
 
 
