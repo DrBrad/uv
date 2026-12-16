@@ -1,10 +1,10 @@
-.main .sidebar {
+.container .sidebar {
     padding: 4px;
     border: 0;
     background-color: @background;
 }
 
-.main .sidebar button {
+.container .sidebar button {
     min-width: 0;
     padding: 10px 5px;
     border: 0;
@@ -14,29 +14,29 @@
     background: transparent;
 }
 
-.main .sidebar button:hover {
+.container .sidebar button:hover {
     background-color: @background_shimmer;
 }
 
-.main .sidebar button:disabled {
+.container .sidebar button:disabled {
     color: @secondary;
     background-color: alpha(@secondary, 0.12);
 }
 
-.main .sidebar button image {
+.container .sidebar button image {
     color: @text_primary;
 }
 
-.main .sidebar button:disabled image {
+.container .sidebar button:disabled image {
     color: @secondary;
 }
 
-.main stack {
+.container stack {
     margin-right: 10px;
     border-radius: 10px;
 }
 
-.main stack.drag-active {
+.container stack.drag-active {
     background-color: @card_hover;
     outline: 1px solid @primary;
     outline-offset: -1px;

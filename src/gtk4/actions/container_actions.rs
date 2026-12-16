@@ -1,6 +1,6 @@
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
-use crate::gtk4::components::fs_view::FileSystemView;
+use crate::gtk4::components::container_view::ContainerView;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::storage::filesystem::FileSystem;
 use gio::prelude::{ActionMapExt, Cast, ListModelExt};
@@ -14,10 +14,10 @@ use crate::gtk4::components::person_view::PersonView;
 use crate::models::media::Media;
 use crate::models::person::Person;
 
-pub fn register_fs_actions(window: &MainWindow) {
+pub fn register_container_actions(window: &MainWindow) {
     let actions = SimpleActionGroup::new();
 
-    //main_view.root.insert_action_group("fs", Some(&actions));
+    //main_view.root.insert_action_group("container", Some(&actions));
 
 
 
@@ -36,14 +36,14 @@ pub fn register_fs_actions(window: &MainWindow) {
     actions.add_action(&action);
 }
 
-pub fn register_fs_stack_actions(fs_view: &FileSystemView) {
+pub fn register_container_stack_actions(container_view: &ContainerView) {
     let actions = SimpleActionGroup::new();
 
-    fs_view.root.insert_action_group("fs", Some(&actions));
+    container_view.root.insert_action_group("container", Some(&actions));
 
     let action = SimpleAction::new("view", Some(&VariantTy::new("a{sv}").unwrap()));
     action.connect_activate({
-        let fs_view = fs_view.clone();
+        let container_view = container_view.clone();
 
         move |_, param| {
             let Some(param) = param else {
@@ -64,7 +64,7 @@ pub fn register_fs_stack_actions(fs_view: &FileSystemView) {
                         return;
                     };
 
-                    MediaView::from_media(&media, &*fs_view.fs.borrow(), &mut *fs_view.db.borrow_mut()).upcast()
+                    MediaView::from_media(&media, &*container_view.fs.borrow(), &mut *container_view.db.borrow_mut()).upcast()
                 }
 
                 "person_view" => {
@@ -72,15 +72,15 @@ pub fn register_fs_stack_actions(fs_view: &FileSystemView) {
                         return;
                     };
 
-                    PersonView::from_person(&person, &*fs_view.fs.borrow()).upcast()
+                    PersonView::from_person(&person, &*container_view.fs.borrow()).upcast()
                 }
 
                 _ => return,
             };
 
-            fs_view.stack.push_to_stack(view);
+            container_view.stack.push_to_stack(view);
 
-            let _ = fs_view.stack.activate_action("fs.update_navigation", None);
+            let _ = container_view.stack.activate_action("container.update_navigation", None);
         }
     });
 
@@ -88,7 +88,7 @@ pub fn register_fs_stack_actions(fs_view: &FileSystemView) {
 
     let action = SimpleAction::new("update_navigation", None);
     action.connect_activate({
-        let stack = fs_view.stack.clone();
+        let stack = container_view.stack.clone();
 
         move |_, _| {
             let (back, next) = stack.navigation_state();
@@ -109,7 +109,7 @@ pub fn register_fs_stack_actions(fs_view: &FileSystemView) {
         let action = SimpleAction::new(name, None);
 
         action.connect_activate({
-            let stack = fs_view.stack.clone();
+            let stack = container_view.stack.clone();
 
             move |_, _| {
                 let handled = match name {
@@ -132,23 +132,23 @@ pub fn register_fs_stack_actions(fs_view: &FileSystemView) {
                     }
                 }
 
-                let _ = stack.activate_action("fs.update_navigation", None);
+                let _ = stack.activate_action("container.update_navigation", None);
             }
         });
 
         actions.add_action(&action);
     }
 
-    fs_view.stack.connect_visible_child_notify(|stack| {
-        let _ = stack.activate_action("fs.update_navigation", None);
+    container_view.stack.connect_visible_child_notify(|stack| {
+        let _ = stack.activate_action("container.update_navigation", None);
     });
 
-    fs_view.stack.pages().connect_items_changed({
-        let stack = fs_view.stack.downgrade();
+    container_view.stack.pages().connect_items_changed({
+        let stack = container_view.stack.downgrade();
 
         move |_, _, _, _| {
             if let Some(stack) = stack.upgrade() {
-                let _ = stack.activate_action("fs.update_navigation", None);
+                let _ = stack.activate_action("container.update_navigation", None);
             }
         }
     });

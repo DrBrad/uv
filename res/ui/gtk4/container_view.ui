@@ -149,7 +149,7 @@
         </child>
 
         <style>
-            <class name="main" />
+            <class name="container" />
         </style>
     </object>
 </interface>

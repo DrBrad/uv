@@ -100,7 +100,7 @@ pub fn register_stack_actions(window: &MainWindow) {
                                 let container_path = dict.lookup::<String>("path").ok().unwrap().unwrap();
                                 LockView::from_container(&window, &container_path).upcast()
                             }
-                            "fs_view" => {
+                            "container_view" => {
                                 //let container_path = dict.lookup::<String>("container").ok().unwrap().unwrap();
                                 //MainView::from_container(&window, &container_path).upcast()
                                 unimplemented!()
@@ -125,14 +125,14 @@ pub fn register_stack_actions(window: &MainWindow) {
             let (main_back, main_next) = stack.navigation_state();
 
             let (back, next) =
-                if stack.visible_child_name().as_deref() == Some("fs_view") {
-                    let (fs_back, fs_next, count) = param
+                if stack.visible_child_name().as_deref() == Some("container_view") {
+                    let (container_back, container_next, count) = param
                         .and_then(|param| param.get::<(bool, bool, u32)>())
                         .unwrap_or((false, false, 1));
 
                     (
-                        fs_back || main_back,
-                        fs_next || (count == 1 && main_next),
+                        container_back || main_back,
+                        container_next || (count == 1 && main_next),
                     )
                 } else {
                     (main_back, main_next)
@@ -151,10 +151,10 @@ pub fn register_stack_actions(window: &MainWindow) {
         let title_bar = window.title_bar.clone();
 
         move |_, _| {
-            if stack.visible_child_name().as_deref() == Some("fs_view") {
+            if stack.visible_child_name().as_deref() == Some("container_view") {
                 if let Some(child) = stack.visible_child() {
                     if child
-                        .activate_action("fs.update_navigation", None)
+                        .activate_action("container.update_navigation", None)
                         .is_ok()
                     {
                         return;
@@ -202,10 +202,10 @@ pub fn register_stack_actions(window: &MainWindow) {
             let stack = window.stack.clone();
 
             move |_, _| {
-                if stack.visible_child_name().as_deref() == Some("fs_view") {
+                if stack.visible_child_name().as_deref() == Some("container_view") {
                     if let Some(child) = stack.visible_child() {
                         if child
-                            .activate_action(&format!("fs.{name}"), None)
+                            .activate_action(&format!("container.{name}"), None)
                             .is_ok()
                         {
                             return;
