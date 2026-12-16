@@ -139,7 +139,7 @@ impl MainWindow {
 
         gesture.connect_pressed({
             let window = window.clone();
-            move |gesture, button, _, _| {
+            move |gesture, _, _, _| {
                 match gesture.current_button() {
                     8 => window.activate_action("win.back", None).unwrap(),
                     9 => window.activate_action("win.next", None).unwrap(),

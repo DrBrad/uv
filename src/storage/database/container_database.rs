@@ -144,7 +144,7 @@ impl ContainerDatabase {
             CREATE TABLE IF NOT EXISTS Media (
                 id INTEGER PRIMARY KEY,
                 title TEXT NOT NULL,
-                file TEXT NOT NULL,
+                file TEXT NOT NULL UNIQUE,
                 media_type_id INTEGER,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -574,22 +574,44 @@ impl ContainerDatabase {
         })
     }
 
+    pub fn media_exists(
+        &self,
+        hash: &str,
+    ) -> rusqlite::Result<bool> {
+        self.conn.query_row(
+            "
+        SELECT EXISTS(
+            SELECT 1
+            FROM Media
+            WHERE file = ?1
+        )
+        ",
+            params![hash],
+            |row| row.get(0),
+        )
+    }
+
     pub fn add_media(
         &self,
         media: &MediaInput,
     ) -> rusqlite::Result<i64> {
-        self.conn.execute(
+        let inserted = self.conn.execute(
             "INSERT INTO Media (
                 title,
                 file,
                 media_type_id
-             ) VALUES (?1, ?2, ?3)",
+             ) VALUES (?1, ?2, ?3)
+            ON CONFLICT(file) DO NOTHING",
             params![
                 media.title,
                 media.file,
                 media.media_type_id,
             ],
-        )?;
+        )?  > 0;
+
+        if !inserted {
+            println!("Media already exists.");
+        }
 
         Ok(self.conn.last_insert_rowid())
     }
