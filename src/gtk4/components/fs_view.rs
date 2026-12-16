@@ -129,7 +129,7 @@ impl FileSystemView {
             //event_listener
         };
 
-        register_fs_stack_actions(window, &_self);
+        register_fs_stack_actions(&_self);
 
         _self
     }

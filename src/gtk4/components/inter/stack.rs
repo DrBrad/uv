@@ -1,41 +1,48 @@
 use gio::prelude::ListModelExt;
 use gtk4::{Stack, StackPage, Widget};
 use gtk4::prelude::{Cast, ObjectExt, WidgetExt};
+
 use crate::gtk4::components::inter::stackable::Stackable;
-use crate::gtk4::components::title_bar::TitleBar;
 
 const VIEW_KEY: &str = "uv-stackable-view";
 
 pub trait Stacks {
-
     fn push_to_stack(&self, view: Box<dyn Stackable>);
 
-    fn pop_stack(&self);
+    fn pop_stack(&self) -> bool;
 
-    fn back_page(&self) -> Option<(bool, bool)>;
+    fn back_page(&self) -> bool;
 
-    fn next_page(&self) -> Option<(bool, bool)>;
+    fn next_page(&self) -> bool;
+
+    fn navigation_state(&self) -> (bool, bool);
+
+    fn current_page_index(&self) -> Option<u32>;
+
+    fn page_at(&self, index: u32) -> Option<Widget>;
+
+    fn page_count(&self) -> u32;
+
+    fn can_go_back(&self) -> bool;
+
+    fn can_go_next(&self) -> bool;
 }
 
 impl Stacks for Stack {
-
     fn push_to_stack(&self, view: Box<dyn Stackable>) {
         let name = view.get_name();
 
         let existing = self.child_by_name(&name);
+
         let target = existing.clone()
             .or_else(|| self.visible_child());
 
         if let Some(target) = target {
-            let pages = self.pages();
+            while let Some(index) = self.page_count().checked_sub(1) {
+                let Some(child) = self.page_at(index) else {
+                    break;
+                };
 
-            while pages.n_items() > 0 {
-                let page = pages.item(pages.n_items() - 1)
-                    .expect("Failed to get page")
-                    .downcast::<StackPage>()
-                    .expect("Item is not a StackPage");
-
-                let child = page.child();
                 let matched = target.eq(&child);
 
                 if matched && existing.is_none() {
@@ -60,100 +67,103 @@ impl Stacks for Stack {
         self.set_visible_child_name(&name);
     }
 
-    fn pop_stack(&self) {
-        let pages = self.pages();
-        let count = pages.n_items();
+    fn pop_stack(&self) -> bool {
+        let count = self.page_count();
 
         if count <= 1 {
-            return;
+            return false;
         }
 
-        let page = pages.item(count - 1)
-            .expect("Failed to get page")
-            .downcast::<StackPage>()
-            .expect("Item is not a StackPage");
-
-        let child = page.child();
+        let Some(child) = self.page_at(count - 1) else {
+            return false;
+        };
 
         if self.visible_child().as_ref() == Some(&child) {
-            let previous = pages.item(count - 2)
-                .expect("Failed to get previous page")
-                .downcast::<StackPage>()
-                .expect("Item is not a StackPage");
+            let Some(previous) = self.page_at(count - 2) else {
+                return false;
+            };
 
-            self.set_visible_child(&previous.child());
+            self.set_visible_child(&previous);
         }
 
         self.remove(&child);
+
+        true
     }
 
-    fn back_page(&self) -> Option<(bool, bool)> {
-        if let Some(current) = self.visible_child() {
-            let pages = self.pages();
-            let count = pages.n_items();
+    fn back_page(&self) -> bool {
+        let Some(index) = self.current_page_index() else {
+            return false;
+        };
 
-            let index = (0..count).find(|&i| {
-                pages.item(i)
-                    .and_then(|item| item.downcast::<StackPage>().ok())
-                    .is_some_and(|page| current.eq(&page.child()))
-            });
-
-            if let Some(i) = index {
-                if i > 0 {
-                    let previous = pages.item(i - 1)
-                        .expect("Failed to get previous page")
-                        .downcast::<StackPage>()
-                        .expect("Item is not a StackPage");
-
-                    self.set_visible_child(&previous.child());
-
-                    //title_bar.back.set_sensitive(i > 1);
-                    //title_bar.next.set_sensitive(true);
-                    return Some((i > 1, true));
-                }
-            }
+        if index == 0 {
+            return false;
         }
 
-        None
+        let Some(previous) = self.page_at(index - 1) else {
+            return false;
+        };
+
+        self.set_visible_child(&previous);
+
+        self.visible_child().as_ref() == Some(&previous)
     }
 
-    fn next_page(&self) -> Option<(bool, bool)> {
-        if let Some(current) = self.visible_child() {
-            let pages = self.pages();
-            let count = pages.n_items();
+    fn next_page(&self) -> bool {
+        let Some(index) = self.current_page_index() else {
+            return false;
+        };
 
-            let index = (0..count).find(|&i| {
-                pages.item(i)
-                    .and_then(|item| item.downcast::<StackPage>().ok())
-                    .is_some_and(|page| current.eq(&page.child()))
-            });
-
-            if let Some(i) = index {
-                if i + 1 < count {
-                    let next = pages.item(i + 1)
-                        .expect("Failed to get next page")
-                        .downcast::<StackPage>()
-                        .expect("Item is not a StackPage");
-
-                    self.set_visible_child(&next.child());
-
-                    //title_bar.back.set_sensitive(true);
-                    //title_bar.next.set_sensitive(i + 2 < count);
-                    return Some((true, i +2 < count));
-                }
-            }
+        if index + 1 >= self.page_count() {
+            return false;
         }
 
-        None
+        let Some(next) = self.page_at(index + 1) else {
+            return false;
+        };
+
+        self.set_visible_child(&next);
+
+        self.visible_child().as_ref() == Some(&next)
+    }
+
+    fn navigation_state(&self) -> (bool, bool) {
+        let Some(index) = self.current_page_index() else {
+            return (false, false);
+        };
+
+        (
+            index > 0,
+            index + 1 < self.page_count(),
+        )
+    }
+
+    fn current_page_index(&self) -> Option<u32> {
+        let current = self.visible_child()?;
+
+        (0..self.page_count()).find(|&index| {
+            self.page_at(index)
+                .is_some_and(|child| current.eq(&child))
+        })
+    }
+
+    fn page_at(&self, index: u32) -> Option<Widget> {
+        self.pages()
+            .item(index)?
+            .downcast::<StackPage>()
+            .ok()
+            .map(|page| page.child())
+    }
+
+    fn page_count(&self) -> u32 {
+        self.pages().n_items()
+    }
+
+    fn can_go_back(&self) -> bool {
+        self.navigation_state().0
+    }
+
+    fn can_go_next(&self) -> bool {
+        self.navigation_state().1
     }
 }
-/*
-fn remove_view(stack: &Stack, child: &Widget) {
-    stack.remove(child);
-
-    let view = unsafe {
-        child.steal_data::<Box<dyn Stackable>>(VIEW_KEY)
-    };
-}
-*/
-

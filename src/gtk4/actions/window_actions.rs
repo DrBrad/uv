@@ -5,10 +5,10 @@ use gtk4::glib::{VariantDict, VariantTy};
 use gtk4::prelude::{ActionMapExt, Cast, FileChooserExt, FileChooserExtManual, FileExt, GtkWindowExt, ListModelExt, NativeDialogExt, StyleContextExt, WidgetExt};
 use gtk4::{AboutDialog, FileChooserAction, FileChooserNative, ResponseType, Stack, StackPage, Widget, Window};
 use gtk4::gdk::Texture;
+use gtk4::glib::clone::Downgrade;
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
-use crate::gtk4::components::title_bar::TitleBar;
 use crate::gtk4::windows::main_window::MainWindow;
 
 pub fn register_window_actions(window: &MainWindow) {
@@ -116,57 +116,123 @@ pub fn register_stack_actions(window: &MainWindow) {
     });
     window.window.add_action(&action);
 
-    let action = SimpleAction::new("back", None);
+    let action = SimpleAction::new("update_navigation", Some(&VariantTy::new("(bbu)").unwrap()));
     action.connect_activate({
         let stack = window.stack.clone();
         let title_bar = window.title_bar.clone();
-        move |_, _| {
-            match stack.visible_child_name().as_deref() {
-                Some("fs_view") => {
-                    if let Some(child) = stack.visible_child() {
-                        child.activate_action("fs.back", None).expect("Failed to activate action.");
-                    }
-                }
-                Some(_) => {
-                    match stack.back_page() {
-                        Some((back, next)) => {
-                            title_bar.back.set_sensitive(back);
-                            title_bar.next.set_sensitive(next);
-                        }
-                        None => {}
-                    }
-                }
-                None => {}
-            }
+
+        move |_, param| {
+            let (main_back, main_next) = stack.navigation_state();
+
+            let (back, next) =
+                if stack.visible_child_name().as_deref() == Some("fs_view") {
+                    let (fs_back, fs_next, count) = param
+                        .and_then(|param| param.get::<(bool, bool, u32)>())
+                        .unwrap_or((false, false, 1));
+
+                    (
+                        fs_back || main_back,
+                        fs_next || (count == 1 && main_next),
+                    )
+                } else {
+                    (main_back, main_next)
+                };
+
+            title_bar.back.set_sensitive(back);
+            title_bar.next.set_sensitive(next);
         }
     });
+
     window.window.add_action(&action);
 
-    let action = SimpleAction::new("next", None);
+    let action = SimpleAction::new("refresh_navigation", None);
     action.connect_activate({
         let stack = window.stack.clone();
         let title_bar = window.title_bar.clone();
+
         move |_, _| {
-            match stack.visible_child_name().as_deref() {
-                Some("fs_view") => {
+            if stack.visible_child_name().as_deref() == Some("fs_view") {
+                if let Some(child) = stack.visible_child() {
+                    if child
+                        .activate_action("fs.update_navigation", None)
+                        .is_ok()
+                    {
+                        return;
+                    }
+                }
+            }
+
+            let (back, next) = stack.navigation_state();
+
+            title_bar.back.set_sensitive(back);
+            title_bar.next.set_sensitive(next);
+        }
+    });
+
+    window.window.add_action(&action);
+
+    for name in ["back", "next"] {
+        let action = SimpleAction::new(&format!("stack_{name}"), None);
+
+        action.connect_activate({
+            let stack = window.stack.clone();
+
+            move |_, _| {
+                match name {
+                    "back" => {
+                        stack.back_page();
+                    }
+                    "next" => {
+                        stack.next_page();
+                    }
+                    _ => {}
+                }
+
+                let _ = stack.activate_action("win.refresh_navigation", None);
+            }
+        });
+
+        window.window.add_action(&action);
+    }
+
+    for name in ["back", "next"] {
+        let action = SimpleAction::new(name, None);
+
+        action.connect_activate({
+            let stack = window.stack.clone();
+
+            move |_, _| {
+                if stack.visible_child_name().as_deref() == Some("fs_view") {
                     if let Some(child) = stack.visible_child() {
-                        child.activate_action("fs.next", None).expect("Failed to activate action.");
-                    }
-                }
-                Some(_) => {
-                    match stack.next_page() {
-                        Some((back, next)) => {
-                            title_bar.back.set_sensitive(back);
-                            title_bar.next.set_sensitive(next);
+                        if child
+                            .activate_action(&format!("fs.{name}"), None)
+                            .is_ok()
+                        {
+                            return;
                         }
-                        None => {}
                     }
                 }
-                None => {}
+
+                let _ = stack.activate_action(&format!("win.stack_{name}"), None);
+            }
+        });
+
+        window.window.add_action(&action);
+    }
+
+    window.stack.connect_visible_child_notify(|stack| {
+        let _ = stack.activate_action("win.refresh_navigation", None);
+    });
+
+    window.stack.pages().connect_items_changed({
+        let stack = window.stack.downgrade();
+
+        move |_, _, _, _| {
+            if let Some(stack) = stack.upgrade() {
+                let _ = stack.activate_action("win.refresh_navigation", None);
             }
         }
     });
-    window.window.add_action(&action);
 }
 
 pub fn open_about_dialog(window: &Window) {
