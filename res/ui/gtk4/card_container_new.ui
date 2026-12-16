@@ -8,35 +8,35 @@
         <property name="hexpand">True</property>
         <property name="action-name">win.view</property>
 
-    <child>
-        <object class="GtkBox">
-            <property name="orientation">vertical</property>
-            <property name="halign">center</property>
-            <property name="valign">center</property>
-            <property name="spacing">12</property>
+        <child>
+            <object class="GtkBox">
+                <property name="orientation">vertical</property>
+                <property name="halign">center</property>
+                <property name="valign">center</property>
+                <property name="spacing">12</property>
 
-            <child>
-                <object class="GtkImage" id="icon">
-                    <property name="icon-name">add-symbolic</property>
-                    <property name="pixel-size">24</property>
+                <child>
+                    <object class="GtkImage" id="icon">
+                        <property name="icon-name">add-symbolic</property>
+                        <property name="pixel-size">24</property>
 
-                    <style>
-                        <class name="card_container_icon" />
-                    </style>
-                </object>
-            </child>
+                        <style>
+                            <class name="card_container_icon" />
+                        </style>
+                    </object>
+                </child>
 
-            <child>
-                <object class="GtkLabel" id="title">
-                    <property name="label">Create Library</property>
+                <child>
+                    <object class="GtkLabel" id="title">
+                        <property name="label">Create Library</property>
 
-                    <style>
-                        <class name="card_container_title" />
-                    </style>
-                </object>
-            </child>
-        </object>
-    </child>
+                        <style>
+                            <class name="card_container_title" />
+                        </style>
+                    </object>
+                </child>
+            </object>
+        </child>
 
         <style>
             <class name="card_container_new" />

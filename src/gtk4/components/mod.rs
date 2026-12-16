@@ -6,6 +6,7 @@ pub mod notification_view;
 pub mod containers_view;
 pub mod card_container;
 pub mod card_container_new;
+pub mod container_new_view;
 pub mod lock_view;
 pub mod home_view;
 pub mod card_person;

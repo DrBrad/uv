@@ -36,13 +36,6 @@ impl ContainersView {
             .object("containers_list")
             .expect("Couldn't find 'containers_list' in containers_view.ui");
 
-        containers_list.insert(&CardContainer::from_path("./containers/test.uv").root, -1);
-
-        containers_list.append(&CardContainerNew::new().root);
-
-        //containers_list.set_selection_mode(gtk4::SelectionMode::Single);
-/*
-        let mut containers = Vec::new();
         match fs::read_dir(CONTAINER_PATH) {
             Ok(entries) => {
                 for entry in entries {
@@ -50,11 +43,10 @@ impl ContainersView {
                         Ok(entry) => {
                             let file_path = entry.path();
 
-                            if file_path.is_file() {
-                                let container_path = file_path.display().to_string();
-                                let container_item = ContainerListItem::from_path(&container_path);
-                                containers_list.append(&container_item.root);
-                                containers.push(container_path);
+                            if file_path.is_file() && file_path.extension()
+                                    .and_then(|ext| ext.to_str())
+                                    .is_some_and(|ext| ext.eq_ignore_ascii_case("uv")) {
+                                containers_list.append(&CardContainer::from_path(&file_path.display().to_string()).root);
                             }
                         }
                         Err(e) => {
@@ -64,22 +56,12 @@ impl ContainersView {
                 }
             }
             Err(e) => {
-                eprintln!("Failed to open directory '{}': {}", CONTAINER_PATH, e);
+                eprintln!("Failed to read directory entry: {}", e);
             }
         }
 
+        containers_list.append(&CardContainerNew::new().root);
 
-        containers_list.connect_row_activated({
-            let window = window.window.clone();
-            move |_, row| {
-                let dict = VariantDict::new(None);
-                dict.insert_value("name", &Variant::from("lock_view"));
-                dict.insert_value("container", &Variant::from(&containers[row.index() as usize]));
-                let params = dict.end();
-                ActionGroupExt::activate_action(&window, "view", Some(&params));
-            }
-        });
-*/
         Self {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),

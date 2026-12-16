@@ -6,6 +6,7 @@ use gtk4::prelude::{ActionMapExt, Cast, FileChooserExt, FileChooserExtManual, Fi
 use gtk4::{AboutDialog, FileChooserAction, FileChooserNative, ResponseType, Stack, StackPage, Widget, Window};
 use gtk4::gdk::Texture;
 use gtk4::glib::clone::Downgrade;
+use crate::gtk4::components::container_new_view::ContainerNewView;
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
@@ -100,10 +101,8 @@ pub fn register_stack_actions(window: &MainWindow) {
                                 let container_path = dict.lookup::<String>("path").ok().unwrap().unwrap();
                                 LockView::from_container(&window, &container_path).upcast()
                             }
-                            "container_view" => {
-                                //let container_path = dict.lookup::<String>("container").ok().unwrap().unwrap();
-                                //MainView::from_container(&window, &container_path).upcast()
-                                unimplemented!()
+                            "container_new_view" => {
+                                ContainerNewView::from_container(&window).upcast()
                             }
                             _ => unimplemented!()
                         };

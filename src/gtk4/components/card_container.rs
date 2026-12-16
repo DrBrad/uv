@@ -9,6 +9,8 @@ use crate::utils::storage_calc::format_size;
 pub struct CardContainer {
     pub root: Button,
     pub title: Label,
+    pub path: Label,
+    pub size: Label,
     //pub description: Label
 }
 
@@ -29,6 +31,11 @@ impl CardContainer {
             .expect("Couldn't find 'title' in card_container.ui");
         title.set_label(&FileSystem::read_title(file_path).expect("Couldn't read title"));
 
+        let path: Label = builder
+            .object("path")
+            .expect("Couldn't find 'path' in card_container.ui");
+        path.set_label(file_path);
+
         let size: Label = builder
             .object("size")
             .expect("Couldn't find 'size' in card_container.ui");
@@ -45,6 +52,8 @@ impl CardContainer {
         Self {
             root,
             title,
+            path,
+            size
             //description
         }
     }

@@ -6,7 +6,6 @@ use gtk4::prelude::ActionableExt;
 #[derive(Clone)]
 pub struct CardContainerNew {
     pub root: Button,
-    pub title: Label,
 }
 
 impl CardContainerNew {
@@ -18,20 +17,15 @@ impl CardContainerNew {
             .object("root")
             .expect("Couldn't find 'root' in card_container_new.ui");
 
-        let title: Label = builder
-            .object("title")
-            .expect("Couldn't find 'title' in card_container_new.ui");
-
         let dict = VariantDict::new(None);
-        dict.insert_value("name", &Variant::from("lock_view"));
+        dict.insert_value("name", &Variant::from("container_new_view"));
         //dict.insert_value("path",  &Variant::from(file_path));
         let params = dict.end();
 
         root.set_action_target_value(Some(&params));
 
         Self {
-            root,
-            title,
+            root
             //description
         }
     }
