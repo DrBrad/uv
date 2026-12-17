@@ -6,7 +6,6 @@
         <property name="visible">True</property>
         <property name="hexpand">True</property>
         <property name="vexpand">True</property>
-        <property name="spacing">20</property>
 
         <child>
             <object class="GtkBox">
@@ -15,7 +14,7 @@
                 <property name="halign">center</property>
                 <property name="valign">center</property>
                 <property name="width-request">500</property>
-                <property name="spacing">40</property>
+                <property name="spacing">20</property>
 
                 <child>
                     <object class="GtkImage">
@@ -26,7 +25,7 @@
                         <property name="pixel-size">100</property>
                         <property name="icon-name">lock-symbolic</property>
                         <style>
-                            <class name="lock_icon" />
+                            <class name="form_icon" />
                         </style>
                     </object>
                 </child>
@@ -42,7 +41,7 @@
                                 <property name="visible">True</property>
                                 <property name="label">Library Name</property>
                                 <style>
-                                    <class name="lock_title" />
+                                    <class name="form_title" />
                                 </style>
                             </object>
                         </child>
@@ -52,7 +51,7 @@
                                 <property name="visible">True</property>
                                 <property name="label">Enter your password to unlock this library.</property>
                                 <style>
-                                    <class name="lock_description" />
+                                    <class name="form_description" />
                                 </style>
                             </object>
                         </child>
@@ -62,47 +61,62 @@
                 <child>
                     <object class="GtkBox">
                         <property name="visible">True</property>
-                        <property name="orientation">horizontal</property>
+                        <property name="orientation">vertical</property>
+                        <property name="spacing">10</property>
 
                         <child>
-                            <object class="GtkEntry" id="password">
+                            <object class="GtkLabel">
                                 <property name="visible">True</property>
-                                <property name="hexpand">True</property>
-                                <property name="placeholder_text">Password</property>
-                                <property name="visibility">False</property>
-                                <property name="input-purpose">password</property>
-                                <property name="height-request">32</property>
+                                <property name="label">*Password</property>
+                                <property name="xalign">0.0</property>
                                 <style>
-                                    <class name="lock_password" />
+                                    <class name="form_entry_label" />
                                 </style>
                             </object>
                         </child>
 
                         <child>
-                            <object class="GtkButton">
+                            <object class="GtkBox">
                                 <property name="visible">True</property>
-                                <property name="tooltip-text">Show/Hide Password</property>
-                                <property name="action-name">lock.password_toggle</property>
+                                <property name="orientation">horizontal</property>
 
                                 <child>
-                                    <object class="GtkImage" id="password_toggle">
+                                    <object class="GtkEntry" id="password">
                                         <property name="visible">True</property>
-                                        <property name="width-request">24</property>
-                                        <property name="height-request">24</property>
-                                        <property name="pixel-size">24</property>
-                                        <property name="icon-name">reveal-symbolic</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="placeholder_text">Password</property>
+                                        <property name="visibility">False</property>
+                                        <property name="input-purpose">password</property>
+                                        <property name="height-request">32</property>
+                                        <style>
+                                            <class name="form_password" />
+                                        </style>
                                     </object>
                                 </child>
 
-                                <style>
-                                    <class name="lock_password_toggle" />
-                                </style>
+                                <child>
+                                    <object class="GtkButton">
+                                        <property name="visible">True</property>
+                                        <property name="tooltip-text">Show/Hide Password</property>
+                                        <property name="action-name">lock.password_toggle</property>
+
+                                        <child>
+                                            <object class="GtkImage" id="password_toggle">
+                                                <property name="visible">True</property>
+                                                <property name="width-request">24</property>
+                                                <property name="height-request">24</property>
+                                                <property name="pixel-size">24</property>
+                                                <property name="icon-name">reveal-symbolic</property>
+                                            </object>
+                                        </child>
+
+                                        <style>
+                                            <class name="form_password_toggle" />
+                                        </style>
+                                    </object>
+                                </child>
                             </object>
                         </child>
-
-                        <style>
-                            <class name="password" />
-                        </style>
                     </object>
                 </child>
 
@@ -113,7 +127,18 @@
                         <property name="label">Unlock Library</property>
                         <property name="action-name">lock.submit</property>
                         <style>
-                            <class name="lock_submit" />
+                            <class name="form_submit" />
+                        </style>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkButton" id="cancel">
+                        <property name="visible">True</property>
+                        <property name="label">Cancel</property>
+                        <property name="action-name">win.back</property>
+                        <style>
+                            <class name="form_cancel" />
                         </style>
                     </object>
                 </child>

@@ -28,7 +28,7 @@
 
                 <child>
                     <object class="GtkLabel" id="title">
-                        <property name="label">Create Library</property>
+                        <property name="label">Create Container</property>
 
                         <style>
                             <class name="card_container_title" />
