@@ -34,9 +34,10 @@
                                 <property name="spacing">20</property>
 
                                 <child>
-                                    <object class="GtkLabel" id="title">
+                                    <object class="GtkEditableLabel" id="title">
                                         <property name="visible">True</property>
                                         <property name="xalign">0.0</property>
+                                        <property name="hexpand">false</property>
 
                                         <style>
                                             <class name="media_title" />

@@ -238,12 +238,12 @@ pub struct MediaInput {
     pub media_type_id: Option<MediaType>,
 }
 
-impl From<Media> for MediaInput {
+impl From<&Media> for MediaInput {
 
-    fn from(media: Media) -> Self {
+    fn from(media: &Media) -> Self {
         Self {
-            title: media.title,
-            file: media.file,
+            title: media.title.clone(),
+            file: media.file.clone(),
             media_type_id: media.media_type_id,
         }
     }

@@ -15,6 +15,7 @@ use crate::gtk4::components::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::models::media::{Media, MediaType};
 use crate::models::person::Person;
+use crate::storage::database::container_database::ContainerDatabase;
 use crate::storage::filesystem::FileSystem;
 
 pub struct PersonView {
@@ -23,7 +24,7 @@ pub struct PersonView {
 
 impl PersonView {
 
-    pub fn from_person(person: &Person, fs: &FileSystem) -> Self {
+    pub fn from_person(person: &Person, fs: &Rc<RefCell<FileSystem>>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/person_view.ui");
 
         let provider = CssProvider::new();

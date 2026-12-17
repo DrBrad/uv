@@ -3,30 +3,30 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use gstreamer::prelude::ObjectExt;
 use gstreamer_video::gst;
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label, FlowBox, ScrolledWindow, glib};
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label, FlowBox, ScrolledWindow, glib, EditableLabel};
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
-use gtk4::prelude::{ActionMapExt, AdjustmentExt, BoxExt, ButtonExt, Cast, MediaStreamExt, StyleContextExt, WidgetExt};
+use gtk4::prelude::{ActionMapExt, AdjustmentExt, BoxExt, ButtonExt, Cast, EditableExt, MediaStreamExt, StyleContextExt, WidgetExt};
 use gstreamer::prelude::ElementExt;
 use crate::gtk4::components::card_person::CardPerson;
 use crate::gtk4::components::image_view::ImageView;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
-use crate::models::media::{Media, MediaType};
+use crate::models::media::{Media, MediaInput, MediaType};
 use crate::storage::database::container_database::ContainerDatabase;
 use crate::storage::filesystem::FileSystem;
 
 pub struct MediaView {
     pub root: gtk4::Box,
-    pub title: Label,
+    pub title: EditableLabel,
     pub people_list: gtk4::Box,
     pub people_scroll: ScrolledWindow,
 }
 
 impl MediaView {
 
-    pub fn from_media(media: &Media, fs: &FileSystem, db: &mut ContainerDatabase) -> Self {
+    pub fn from_media(media: &Media, fs: &Rc<RefCell<FileSystem>>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/media_view.ui");
 
         let provider = CssProvider::new();
@@ -53,7 +53,7 @@ impl MediaView {
                     media_view.prepend(&VideoView::from_media(&media).root);
 
                 } else {
-                    let image_view = ImageView::from_media(&media, fs).root;
+                    let image_view = ImageView::from_media(&media, &*fs.borrow()).root;
                     media_view.prepend(&image_view);
                     let adjustment = media_scroll_layout.vadjustment();
 
@@ -83,14 +83,28 @@ impl MediaView {
             None => {}
         }
 
-        let title: Label = builder
+        let title: EditableLabel = builder
             .object("title")
             .expect("Couldn't find 'title' in media_view.ui");
-        title.set_label(&media.title);
+        title.set_text(&media.title);
 
         let tags: FlowBox = builder
             .object("tags")
             .expect("Failed to find tags");
+
+        title.connect_editing_notify({
+            let media = media.clone();
+            let db = db.clone();
+
+            move |title| {
+                if !title.is_editing() {
+                    let mut media_input = MediaInput::from(&media);
+                    media_input.title = title.text().to_string();
+                    db.borrow().update_media(media.id, &media_input).expect("Failed to update database.");;
+                    db.borrow_mut().save().expect("Unable to save database.");
+                }
+            }
+        });
 
         let categories: FlowBox = builder
             .object("categories")
@@ -154,7 +168,7 @@ impl MediaView {
         db.save();
         */
 
-        match db.get_all_media_data(media.id) {
+        match db.borrow().get_all_media_data(media.id) {
             Ok(Some(media)) => {
                 for tag in media.tags {
                     let button = Button::with_label(&format!("#{}", tag.name));
@@ -185,7 +199,7 @@ impl MediaView {
                 }
 
                 for person in &media.people {
-                    people_list.append(&CardPerson::from_person(person, fs).root);
+                    people_list.append(&CardPerson::from_person(person, &*fs.borrow()).root);
                 }
             }
             Ok(None) => {

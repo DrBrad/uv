@@ -64,7 +64,7 @@ pub fn register_container_stack_actions(container_view: &ContainerView) {
                         return;
                     };
 
-                    MediaView::from_media(&media, &*container_view.fs.borrow(), &mut *container_view.db.borrow_mut()).upcast()
+                    MediaView::from_media(&media, &container_view.fs, &container_view.db).upcast()
                 }
 
                 "person_view" => {
@@ -72,7 +72,7 @@ pub fn register_container_stack_actions(container_view: &ContainerView) {
                         return;
                     };
 
-                    PersonView::from_person(&person, &*container_view.fs.borrow()).upcast()
+                    PersonView::from_person(&person, &container_view.fs, &container_view.db).upcast()
                 }
 
                 _ => return,

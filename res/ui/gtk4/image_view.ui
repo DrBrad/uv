@@ -10,12 +10,14 @@
 
         <child>
             <object class="GtkPicture" id="image">
-                <property name="name">image</property>
                 <property name="visible">True</property>
                 <property name="hexpand">true</property>
                 <property name="vexpand">true</property>
                 <property name="can-shrink">True</property>
                 <property name="content-fit">contain</property>
+                <style>
+                    <class name=".media_image" />
+                </style>
             </object>
         </child>
     </object>

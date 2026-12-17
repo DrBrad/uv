@@ -273,15 +273,15 @@ pub struct PersonInput {
     pub hair_color_id: Option<HairColor>,
 }
 
-impl From<Person> for PersonInput {
+impl From<&Person> for PersonInput {
 
-    fn from(person: Person) -> Self {
+    fn from(person: &Person) -> Self {
         Self {
-            first_name: person.first_name,
-            last_name: person.last_name,
+            first_name: person.first_name.clone(),
+            last_name: person.last_name.clone(),
             age: person.age,
-            thumbnail: person.thumbnail,
-            notes: person.notes,
+            thumbnail: person.thumbnail.clone(),
+            notes: person.notes.clone(),
             race_id: person.race_id,
             hair_color_id: person.hair_color_id,
         }

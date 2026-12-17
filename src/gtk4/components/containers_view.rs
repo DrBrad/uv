@@ -31,10 +31,11 @@ impl ContainersView {
             .object("root")
             .expect("Couldn't find 'root' in containers_view.ui");
 
-
         let containers_list: FlowBox = builder
             .object("containers_list")
             .expect("Couldn't find 'containers_list' in containers_view.ui");
+
+        containers_list.append(&CardContainerNew::new().root);
 
         match fs::read_dir(CONTAINER_PATH) {
             Ok(entries) => {
@@ -59,8 +60,6 @@ impl ContainersView {
                 eprintln!("Failed to read directory entry: {}", e);
             }
         }
-
-        containers_list.append(&CardContainerNew::new().root);
 
         Self {
             //show_title_bar,
