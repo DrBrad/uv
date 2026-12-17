@@ -21,6 +21,19 @@
     color: @text_secondary;
 }
 
+.form_entry {
+    all: unset;
+    padding: 10px;
+    font-size: 16px;
+    background-color: @background_secondary;
+    border: 1px solid @border;
+    border-radius: 10px;
+}
+
+.form_entry:focus-within {
+    border: 1px solid @primary;
+}
+
 .form_password {
     all: unset;
     padding: 10px;

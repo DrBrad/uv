@@ -16,17 +16,17 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
 
     let action = SimpleAction::new("password_toggle", None);
     action.connect_activate({
-        let password = lock_view.password.clone();
-        let password_toggle = lock_view.password_toggle.clone();
+        let form_password = lock_view.form_password.clone();
+        let form_password_toggle = lock_view.form_password_toggle.clone();
         move |_, _| {
-            match password.property::<bool>("visibility") {
+            match form_password.property::<bool>("visibility") {
                 true => {
-                    password.set_visibility(false);
-                    password_toggle.set_icon_name(Some("reveal-symbolic"));
+                    form_password.set_visibility(false);
+                    form_password_toggle.set_icon_name(Some("reveal-symbolic"));
                 }
                 false => {
-                    password.set_visibility(true);
-                    password_toggle.set_icon_name(Some("conceal-symbolic"));
+                    form_password.set_visibility(true);
+                    form_password_toggle.set_icon_name(Some("conceal-symbolic"));
                 }
             }
         }
@@ -36,22 +36,22 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
     let action = SimpleAction::new("submit", None);
     action.connect_activate({
         let window = window.clone();
-        let submit = lock_view.submit.clone();
-        let password = lock_view.password.clone();
+        let form_submit = lock_view.form_submit.clone();
+        let form_password = lock_view.form_password.clone();
         let container_path = lock_view.container_path.clone();
         move |action, _| {
-            submit.set_sensitive(false);
+            form_submit.set_sensitive(false);
 
             glib::spawn_future_local({
                 let window = window.clone();
-                let submit = submit.clone();
-                let password = password.text().to_string();
+                let form_submit = form_submit.clone();
+                let form_password = form_password.text().to_string();
                 let container_path = container_path.clone();
                 async move {
-                    println!("SUBMIT {}", password);
+                    println!("SUBMIT {}", form_password);
 
                     let result = gio::spawn_blocking(move || {
-                        FileSystem::open(&container_path, &password)
+                        FileSystem::open(&container_path, &form_password)
                     }).await;
 
                     match result {
@@ -66,7 +66,7 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
                             eprintln!("Background thread panicked");
                         }
                     }
-                    submit.set_sensitive(true);
+                    form_submit.set_sensitive(true);
                 }
             });
         }

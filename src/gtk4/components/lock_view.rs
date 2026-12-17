@@ -16,10 +16,10 @@ use crate::storage::filesystem::FileSystem;
 
 pub struct LockView {
     pub root: gtk4::Box,
-    pub password: Entry,
-    pub password_toggle: Image,
     pub title: Label,
-    pub submit: Button,
+    pub form_password: Entry,
+    pub form_password_toggle: Image,
+    pub form_submit: Button,
     pub container_path: String
 }
 
@@ -36,25 +36,25 @@ impl LockView {
             .object("root")
             .expect("Couldn't find 'root' in lock_view.ui");
 
-        let password: Entry = builder
-            .object("password")
-            .expect("Couldn't find 'password' in lock_view.ui");
-
-        let password_toggle: Image = builder
-            .object("password_toggle")
-            .expect("Couldn't find 'password_toggle' in lock_view.ui");
-
         let title: Label = builder
             .object("title")
             .expect("Couldn't find 'title' in lock_view.ui");
         title.set_label(&FileSystem::read_title(container_path).expect("Couldn't read title"));
 
-        let submit: Button = builder
-            .object("submit")
-            .expect("Couldn't find 'submit' in lock_view.ui");
+        let form_password: Entry = builder
+            .object("form_password")
+            .expect("Couldn't find 'form_password' in lock_view.ui");
 
-        password.connect_activate({
-            let submit = submit.clone();
+        let form_password_toggle: Image = builder
+            .object("form_password_toggle")
+            .expect("Couldn't find 'form_password_toggle' in lock_view.ui");
+
+        let form_submit: Button = builder
+            .object("form_submit")
+            .expect("Couldn't find 'form_submit' in lock_view.ui");
+
+        form_password.connect_activate({
+            let submit = form_submit.clone();
             move |_| {
                 submit.emit_clicked();
             }
@@ -64,10 +64,10 @@ impl LockView {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),
             root,
-            password,
-            password_toggle,
             title,
-            submit,
+            form_password,
+            form_password_toggle,
+            form_submit,
             container_path: container_path.to_string()
             //sidebar,
             //event_listener

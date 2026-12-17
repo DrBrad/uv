@@ -39,7 +39,7 @@
                         <child>
                             <object class="GtkLabel" id="title">
                                 <property name="visible">True</property>
-                                <property name="label">Library Name</property>
+                                <property name="label">Container Name</property>
                                 <style>
                                     <class name="form_title" />
                                 </style>
@@ -49,7 +49,7 @@
                         <child>
                             <object class="GtkLabel">
                                 <property name="visible">True</property>
-                                <property name="label">Enter your password to unlock this library.</property>
+                                <property name="label">Enter your password to unlock this container.</property>
                                 <style>
                                     <class name="form_description" />
                                 </style>
@@ -81,7 +81,7 @@
                                 <property name="orientation">horizontal</property>
 
                                 <child>
-                                    <object class="GtkEntry" id="password">
+                                    <object class="GtkEntry" id="form_password">
                                         <property name="visible">True</property>
                                         <property name="hexpand">True</property>
                                         <property name="placeholder_text">Password</property>
@@ -101,7 +101,7 @@
                                         <property name="action-name">lock.password_toggle</property>
 
                                         <child>
-                                            <object class="GtkImage" id="password_toggle">
+                                            <object class="GtkImage" id="form_password_toggle">
                                                 <property name="visible">True</property>
                                                 <property name="width-request">24</property>
                                                 <property name="height-request">24</property>
@@ -121,10 +121,10 @@
                 </child>
 
                 <child>
-                    <object class="GtkButton" id="submit">
+                    <object class="GtkButton" id="form_submit">
                         <property name="visible">True</property>
                         <property name="hexpand">True</property>
-                        <property name="label">Unlock Library</property>
+                        <property name="label">Unlock Container</property>
                         <property name="action-name">lock.submit</property>
                         <style>
                             <class name="form_submit" />
@@ -133,7 +133,7 @@
                 </child>
 
                 <child>
-                    <object class="GtkButton" id="cancel">
+                    <object class="GtkButton">
                         <property name="visible">True</property>
                         <property name="label">Cancel</property>
                         <property name="action-name">win.back</property>
