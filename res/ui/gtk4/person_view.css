@@ -1,0 +1,14 @@
+
+
+.person {
+    background: transparent;
+    border: none;
+    padding: 5px;
+    box-shadow: none;
+    border-radius: 10px;
+}
+
+.person picture {
+    border-radius: 50%;
+    background-color: @background_secondary;
+}
