@@ -20,6 +20,14 @@
     color: @text_primary;
 }
 
+.media_title text {
+    all: unset;
+    padding: 6px;
+    border-radius: 10px;
+    outline: 1px solid @primary;
+    outline-offset: 2px;
+}
+
 
 .media_tag {
     background: alpha(@secondary, 0.12);

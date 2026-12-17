@@ -65,7 +65,6 @@ impl MediaView {
                                 return;
                             }
 
-
                             glib::idle_add_local_once({
                                 let image_view = image_view.clone();
                                 let media_scroll_layout = media_scroll_layout.clone();
