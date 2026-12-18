@@ -32,7 +32,7 @@ impl CardPerson {
             .object("name")
             .expect("Couldn't find 'name' in card_person.ui");
 
-        name.set_label(&person.first_name);
+        name.set_label(&format!("{} {}", &person.first_name, person.last_name.clone().unwrap_or_default()));
 
         let thumbnail = match &person.thumbnail {
             Some(thumbnail) => {

@@ -2,11 +2,39 @@ use std::error::Error;
 use std::path::Path;
 use gtk4::gdk_pixbuf::{InterpType, Pixbuf};
 
-pub const THUMBNAIL_HEIGHT: i32 = 240;
-pub const THUMBNAIL_WIDTH: i32 = (THUMBNAIL_HEIGHT * 16 + 4) / 9;
+//pub const THUMBNAIL_HEIGHT: i32 = 240;
+//pub const THUMBNAIL_WIDTH: i32 = (THUMBNAIL_HEIGHT * 16 + 4) / 9;
+
+
+pub fn image_thumbnail(
+    path: impl AsRef<Path>,
+    width: i32,
+    height: i32,
+) -> Result<Vec<u8>, Box<dyn Error>> {
+    let pixbuf = Pixbuf::from_file(path)?;
+    let pixbuf = pixbuf.apply_embedded_orientation()
+        .unwrap_or(pixbuf);
+
+    let thumbnail = crop_thumbnail(&pixbuf, width, height)?;
+
+    Ok(thumbnail.save_to_bufferv(
+        "jpeg",
+        &[("quality", "85")],
+    )?)
+}
+
+pub fn video_thumbnail(
+    path: impl AsRef<Path>,
+    width: i32,
+    height: i32,
+) -> Result<Vec<u8>, Box<dyn Error>> {
+    Ok(Vec::new())
+}
 
 pub fn crop_thumbnail(
     pixbuf: &Pixbuf,
+    width: i32,
+    height: i32,
 ) -> Result<Pixbuf, Box<dyn Error>> {
     let width = pixbuf.width();
     let height = pixbuf.height();
@@ -33,30 +61,9 @@ pub fn crop_thumbnail(
     );
 
     cropped.scale_simple(
-        THUMBNAIL_WIDTH,
-        THUMBNAIL_HEIGHT,
+        width,
+        height,
         InterpType::Bilinear,
     )
         .ok_or_else(|| "Failed to resize thumbnail".into())
-}
-
-pub fn image_thumbnail(
-    path: impl AsRef<Path>,
-) -> Result<Vec<u8>, Box<dyn Error>> {
-    let pixbuf = Pixbuf::from_file(path)?;
-    let pixbuf = pixbuf.apply_embedded_orientation()
-        .unwrap_or(pixbuf);
-
-    let thumbnail = crop_thumbnail(&pixbuf)?;
-
-    Ok(thumbnail.save_to_bufferv(
-        "jpeg",
-        &[("quality", "85")],
-    )?)
-}
-
-pub fn video_thumbnail(
-    path: impl AsRef<Path>,
-) -> Result<Vec<u8>, Box<dyn Error>> {
-    Ok(Vec::new())
 }

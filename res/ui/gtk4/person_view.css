@@ -8,7 +8,22 @@
     border-radius: 10px;
 }
 
-.person picture {
+.person_image {
     border-radius: 50%;
     background-color: @background_secondary;
 }
+
+.person_name {
+    font-size: 18px;
+    font-weight: bold;
+    color: @text_primary;
+}
+
+.person_name text {
+    all: unset;
+    padding: 6px;
+    border-radius: 10px;
+    outline: 1px solid @primary;
+    outline-offset: 2px;
+}
+

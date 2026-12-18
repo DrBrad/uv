@@ -5,23 +5,25 @@ use gio::glib;
 use gio::glib::{Variant, VariantDict};
 use gstreamer::prelude::ObjectExt;
 use gstreamer_video::gst;
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label};
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label, EditableLabel};
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
-use gtk4::prelude::{ActionMapExt, ActionableExt, BoxExt, ButtonExt, Cast, MediaStreamExt, StyleContextExt, WidgetExt};
+use gtk4::prelude::{ActionMapExt, ActionableExt, BoxExt, ButtonExt, Cast, EditableExt, MediaStreamExt, StyleContextExt, WidgetExt};
 use gstreamer::prelude::ElementExt;
 use gtk4::gdk::Texture;
 use crate::gtk4::components::image_view::ImageView;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
-use crate::models::media::{Media, MediaType};
+use crate::models::media::{Media, MediaInput, MediaType};
 use crate::models::person::Person;
 use crate::storage::database::container_database::ContainerDatabase;
 use crate::storage::filesystem::FileSystem;
 
 pub struct PersonView {
-    pub root: gtk4::Box
+    pub root: gtk4::Box,
+    pub image: Picture,
+    pub name: EditableLabel
 }
 
 impl PersonView {
@@ -39,7 +41,30 @@ impl PersonView {
 
         let image: Picture = builder
             .object("image")
-            .expect("Couldn't find 'image' in card_person.ui");
+            .expect("Couldn't find 'image' in person_view.ui");
+
+        let name: EditableLabel = builder
+            .object("name")
+            .expect("Couldn't find 'name' in person_view.ui");
+
+        name.set_text(&format!("{} {}", &person.first_name, person.last_name.clone().unwrap_or_default()));
+
+
+        name.connect_editing_notify({
+            //let media = media.clone();
+            let db = db.clone();
+
+            move |name| {
+                if !name.is_editing() {
+                    /*
+                    let mut media_input = MediaInput::from(&media);
+                    media_input.title = title.text().to_string();
+                    db.borrow().update_media(media.id, &media_input).expect("Failed to update database.");;
+                    db.borrow_mut().save().expect("Unable to save database.");
+                    */
+                }
+            }
+        });
 
         let thumbnail = match &person.thumbnail {
             Some(thumbnail) => {
@@ -56,10 +81,14 @@ impl PersonView {
 
         image.set_paintable(thumbnail.paintable().as_ref());
 
+
+
         Self {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),
             root,
+            image,
+            name
             //sidebar,
             //event_listener
         }

@@ -28,6 +28,7 @@
 
                 <child>
                     <object class="GtkLabel" id="name">
+                        <property name="label">Jill</property>
                         <property name="visible">True</property>
                         <property name="max-width-chars">12</property>
                         <property name="ellipsize">end</property>

@@ -87,10 +87,6 @@ impl MediaView {
             .expect("Couldn't find 'title' in media_view.ui");
         title.set_text(&media.title);
 
-        let tags: FlowBox = builder
-            .object("tags")
-            .expect("Failed to find tags");
-
         title.connect_editing_notify({
             let media = media.clone();
             let db = db.clone();
@@ -104,6 +100,10 @@ impl MediaView {
                 }
             }
         });
+
+        let tags: FlowBox = builder
+            .object("tags")
+            .expect("Failed to find tags");
 
         let categories: FlowBox = builder
             .object("categories")

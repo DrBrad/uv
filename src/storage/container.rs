@@ -51,8 +51,8 @@ fn write_media_file(path: &Path, fs: &FileSystem, db: &mut ContainerDatabase) {
             match media_type_id {
                 Some(media_type) => {
                     let thumbnail_buf = match media_type.is_video() {
-                        true => video_thumbnail(&path).expect("Failed to thumbnail"),
-                        false => image_thumbnail(&path).expect("Failed to thumbnail.")
+                        true => video_thumbnail(&path, 427, 240).expect("Failed to thumbnail"),
+                        false => image_thumbnail(&path, 427, 240).expect("Failed to thumbnail.")
                     };
 
                     match db.add_media(&MediaInput {
