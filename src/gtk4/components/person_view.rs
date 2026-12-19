@@ -13,6 +13,7 @@ use gstreamer::prelude::ElementExt;
 use gtk4::gdk::Texture;
 use crate::gtk4::components::image_view::ImageView;
 use crate::gtk4::components::inter::stackable::Stackable;
+use crate::gtk4::components::person_details_view::PersonDetailsView;
 use crate::gtk4::components::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::models::media::{Media, MediaInput, MediaType};
@@ -69,6 +70,15 @@ impl PersonView {
         let stack: Stack = builder
             .object("person_stack")
             .expect("Couldn't find 'person_stack' in person_view.ui");
+
+        let details: gtk4::Box = builder
+            .object("person_details")
+            .expect("Couldn't find 'person_details' in person_view.ui");
+        details.append(&PersonDetailsView::new().root);
+
+        let media: gtk4::Box = builder
+            .object("person_media")
+            .expect("Couldn't find 'person_media' in person_view.ui");
 
         stack.connect_visible_child_name_notify(move |stack| {
             match stack.visible_child_name().as_deref() {

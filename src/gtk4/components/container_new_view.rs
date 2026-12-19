@@ -24,7 +24,7 @@ pub struct ContainerNewView {
 
 impl ContainerNewView {
 
-    pub fn from_container(window: &MainWindow) -> Self {
+    pub fn new(window: &MainWindow) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/container_new_view.ui");
 
         let provider = CssProvider::new();

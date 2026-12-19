@@ -102,7 +102,7 @@ pub fn register_stack_actions(window: &MainWindow) {
                                 LockView::from_container(&window, &container_path).upcast()
                             }
                             "container_new_view" => {
-                                ContainerNewView::from_container(&window).upcast()
+                                ContainerNewView::new(&window).upcast()
                             }
                             _ => unimplemented!()
                         };

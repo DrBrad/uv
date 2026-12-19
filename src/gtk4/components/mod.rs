@@ -15,3 +15,4 @@ pub mod media_view;
 pub mod video_view;
 pub mod image_view;
 pub mod person_view;
+pub mod person_details_view;
