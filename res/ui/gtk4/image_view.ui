@@ -16,7 +16,7 @@
                 <property name="can-shrink">True</property>
                 <property name="content-fit">contain</property>
                 <style>
-                    <class name=".media_image" />
+                    <class name="media_image" />
                 </style>
             </object>
         </child>
