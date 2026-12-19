@@ -104,3 +104,31 @@
 .form_cancel:hover {
     color: @secondary;
 }
+
+.form_dropdown > button {
+    all: unset;
+    background: @background_secondary;
+    color: @text_primary;
+    border-radius: 10px;
+    box-shadow: none;
+    padding: 12px;
+}
+
+.form_dropdown > button:hover {
+    background: @card_hover;
+}
+
+.form_dropdown > button:checked, .form_dropdown > button:focus-visible {
+    border-color: @primary;
+}
+/*
+.form_dropdown popover contents {
+    background: #18181b;
+    border: 1px solid #303035;
+    border-radius: 8px;
+}
+*/
+.form_dropdown popover row:selected {
+    color: @text_primary;
+    background-color: alpha(@primary, 0.25);
+}
