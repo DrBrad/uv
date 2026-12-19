@@ -109,17 +109,14 @@
     all: unset;
     background: @background_secondary;
     color: @text_primary;
+    border: 1px solid @border;
     border-radius: 10px;
     box-shadow: none;
     padding: 12px;
 }
 
-.form_dropdown > button:hover {
-    background: @card_hover;
-}
-
 .form_dropdown > button:checked, .form_dropdown > button:focus-visible {
-    border-color: @primary;
+    border: 1px solid @primary;
 }
 /*
 .form_dropdown popover contents {

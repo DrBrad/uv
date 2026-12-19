@@ -67,20 +67,20 @@ impl PersonView {
         image.set_paintable(thumbnail.paintable().as_ref());
 
 
-        let stack: Stack = builder
+        let person_stack: Stack = builder
             .object("person_stack")
             .expect("Couldn't find 'person_stack' in person_view.ui");
 
-        let details: gtk4::Box = builder
+        let person_details: gtk4::Box = builder
             .object("person_details")
             .expect("Couldn't find 'person_details' in person_view.ui");
-        details.append(&PersonDetailsView::new().root);
+        person_details.append(&PersonDetailsView::from_person(person).root);
 
-        let media: gtk4::Box = builder
+        let person_media: gtk4::Box = builder
             .object("person_media")
             .expect("Couldn't find 'person_media' in person_view.ui");
 
-        stack.connect_visible_child_name_notify(move |stack| {
+        person_stack.connect_visible_child_name_notify(move |stack| {
             match stack.visible_child_name().as_deref() {
                 Some("details") => {
                     println!("Details selected");

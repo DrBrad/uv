@@ -89,7 +89,7 @@
                                         <property name="child">
                                             <object class="GtkBox" id="person_details">
                                                 <property name="orientation">vertical</property>
-                                                <property name="spacing">15</property>
+                                                <property name="spacing">20</property>
                                             </object>
                                         </property>
                                     </object>
@@ -103,15 +103,13 @@
                                         <property name="child">
                                             <object class="GtkBox" id="person_media">
                                                 <property name="orientation">vertical</property>
-                                                <property name="spacing">15</property>
+                                                <property name="spacing">20</property>
                                             </object>
                                         </property>
                                     </object>
                                 </child>
                             </object>
                         </child>
-
-
                     </object>
                 </child>
             </object>

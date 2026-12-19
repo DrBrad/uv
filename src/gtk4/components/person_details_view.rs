@@ -7,11 +7,12 @@ use crate::storage::database::container_database::ContainerDatabase;
 use crate::storage::filesystem::FileSystem;
 use gio::prelude::FileExt;
 use gtk4::glib::property::PropertyGet;
-use gtk4::prelude::{Cast, StaticType, WidgetExt};
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget};
+use gtk4::prelude::{Cast, EditableExt, StaticType, WidgetExt};
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget, Entry};
 use std::cell::RefCell;
 use std::rc::Rc;
 use crate::gtk4::actions::container_actions::register_container_stack_actions;
+use crate::models::person::Person;
 
 #[derive(Clone)]
 pub struct PersonDetailsView {
@@ -24,7 +25,7 @@ pub struct PersonDetailsView {
 
 impl PersonDetailsView {
 
-    pub fn new() -> Self {
+    pub fn from_person(person: &Person) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/person_details_view.ui");
 
         let provider = CssProvider::new();
@@ -35,6 +36,10 @@ impl PersonDetailsView {
             .object("root")
             .expect("Couldn't find 'root' in person_details_view.ui");
 
+        let form_fname: Entry = builder
+            .object("form_fname")
+            .expect("Couldn't find 'form_fname' in person_details_view.ui");
+        form_fname.set_text(&person.first_name);
 
         Self {
             //show_title_bar,
