@@ -32,30 +32,22 @@
                 </child>
 
                 <child>
-                    <object class="GtkBox">
+                    <object class="GtkLabel">
                         <property name="visible">True</property>
-                        <property name="orientation">vertical</property>
-                        <property name="spacing">20</property>
+                        <property name="label">Create Container</property>
+                        <style>
+                            <class name="form_title" />
+                        </style>
+                    </object>
+                </child>
 
-                        <child>
-                            <object class="GtkLabel">
-                                <property name="visible">True</property>
-                                <property name="label">Create Container</property>
-                                <style>
-                                    <class name="form_title" />
-                                </style>
-                            </object>
-                        </child>
-
-                        <child>
-                            <object class="GtkLabel">
-                                <property name="visible">True</property>
-                                <property name="label">Create a new encrypted container for your media.</property>
-                                <style>
-                                    <class name="form_description" />
-                                </style>
-                            </object>
-                        </child>
+                <child>
+                    <object class="GtkLabel">
+                        <property name="visible">True</property>
+                        <property name="label">Create a new encrypted container for your media.</property>
+                        <style>
+                            <class name="form_description" />
+                        </style>
                     </object>
                 </child>
 

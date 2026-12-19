@@ -13,17 +13,27 @@
     background-color: @background_secondary;
 }
 
-.person_name {
-    font-size: 18px;
-    font-weight: bold;
-    color: @text_primary;
+.person_tabs {
+    background: transparent;
 }
 
-.person_name text {
+.person_tabs > button {
     all: unset;
-    padding: 6px;
-    border-radius: 10px;
-    outline: 1px solid @primary;
-    outline-offset: 2px;
+    border-bottom: 3px solid transparent;
+    padding: 12px 25px;
+    color: @text_primary;
+    font-size: 14px;
+    font-weight: 500;
 }
+
+.person_tabs > button:hover {
+    background-color: alpha(@primary, 0.05);
+}
+
+.person_tabs > button:checked {
+    background: transparent;
+    color: @primary;
+    border-bottom: 3px solid @primary;
+}
+
 

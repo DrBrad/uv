@@ -5,7 +5,7 @@ use gio::glib;
 use gio::glib::{Variant, VariantDict};
 use gstreamer::prelude::ObjectExt;
 use gstreamer_video::gst;
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label, EditableLabel};
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label, EditableLabel, Stack};
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, ActionableExt, BoxExt, ButtonExt, Cast, EditableExt, MediaStreamExt, StyleContextExt, WidgetExt};
@@ -23,7 +23,7 @@ use crate::storage::filesystem::FileSystem;
 pub struct PersonView {
     pub root: gtk4::Box,
     pub image: Picture,
-    pub name: EditableLabel
+    pub name: Label
 }
 
 impl PersonView {
@@ -43,28 +43,12 @@ impl PersonView {
             .object("image")
             .expect("Couldn't find 'image' in person_view.ui");
 
-        let name: EditableLabel = builder
+        let name: Label = builder
             .object("name")
             .expect("Couldn't find 'name' in person_view.ui");
 
-        name.set_text(&format!("{} {}", &person.first_name, person.last_name.clone().unwrap_or_default()));
+        name.set_label(&format!("{} {}", &person.first_name, person.last_name.clone().unwrap_or_default()));
 
-
-        name.connect_editing_notify({
-            //let media = media.clone();
-            let db = db.clone();
-
-            move |name| {
-                if !name.is_editing() {
-                    /*
-                    let mut media_input = MediaInput::from(&media);
-                    media_input.title = title.text().to_string();
-                    db.borrow().update_media(media.id, &media_input).expect("Failed to update database.");;
-                    db.borrow_mut().save().expect("Unable to save database.");
-                    */
-                }
-            }
-        });
 
         let thumbnail = match &person.thumbnail {
             Some(thumbnail) => {
@@ -81,6 +65,22 @@ impl PersonView {
 
         image.set_paintable(thumbnail.paintable().as_ref());
 
+
+        let stack: Stack = builder
+            .object("person_stack")
+            .expect("Couldn't find 'person_stack' in person_view.ui");
+
+        stack.connect_visible_child_name_notify(move |stack| {
+            match stack.visible_child_name().as_deref() {
+                Some("details") => {
+                    println!("Details selected");
+                }
+                Some("media") => {
+                    println!("Media selected");
+                }
+                _ => {}
+            }
+        });
 
 
         Self {

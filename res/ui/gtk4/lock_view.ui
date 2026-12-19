@@ -31,30 +31,22 @@
                 </child>
 
                 <child>
-                    <object class="GtkBox">
+                    <object class="GtkLabel" id="title">
                         <property name="visible">True</property>
-                        <property name="orientation">vertical</property>
-                        <property name="spacing">20</property>
+                        <property name="label">Container Name</property>
+                        <style>
+                            <class name="form_title" />
+                        </style>
+                    </object>
+                </child>
 
-                        <child>
-                            <object class="GtkLabel" id="title">
-                                <property name="visible">True</property>
-                                <property name="label">Container Name</property>
-                                <style>
-                                    <class name="form_title" />
-                                </style>
-                            </object>
-                        </child>
-
-                        <child>
-                            <object class="GtkLabel">
-                                <property name="visible">True</property>
-                                <property name="label">Enter your password to unlock this container.</property>
-                                <style>
-                                    <class name="form_description" />
-                                </style>
-                            </object>
-                        </child>
+                <child>
+                    <object class="GtkLabel">
+                        <property name="visible">True</property>
+                        <property name="label">Enter your password to unlock this container.</property>
+                        <style>
+                            <class name="form_description" />
+                        </style>
                     </object>
                 </child>
 

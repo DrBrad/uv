@@ -38,19 +38,78 @@
                         </child>
 
                         <child>
-                            <object class="GtkEditableLabel" id="name">
-                                <property name="text">Jill</property>
+                            <object class="GtkLabel" id="name">
+                                <property name="label">Jill</property>
                                 <property name="visible">True</property>
-                                <property name="xalign">0.0</property>
                                 <property name="hexpand">false</property>
 
                                 <style>
-                                    <class name="person_name" />
+                                    <class name="form_title" />
                                 </style>
                             </object>
                         </child>
 
+                        <child>
+                            <object class="GtkLabel" id="description">
+                                <property name="visible">True</property>
+                                <property name="label">12 photos · 4 videos</property>
+                                <style>
+                                    <class name="form_description" />
+                                </style>
+                            </object>
+                        </child>
 
+                        <child>
+                            <object class="GtkStackSwitcher" id="person_tabs">
+                                <property name="stack">person_stack</property>
+                                <property name="halign">start</property>
+
+                                <style>
+                                    <class name="person_tabs" />
+                                </style>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkSeparator" />
+                        </child>
+
+                        <child>
+                            <object class="GtkStack" id="person_stack">
+                                <property name="hexpand">True</property>
+                                <property name="vexpand">True</property>
+                                <property name="transition-type">crossfade</property>
+                                <property name="transition-duration">150</property>
+
+                                <child>
+                                    <object class="GtkStackPage">
+                                        <property name="name">details</property>
+                                        <property name="title">Details</property>
+
+                                        <property name="child">
+                                            <object class="GtkBox" id="person_details">
+                                                <property name="orientation">vertical</property>
+                                                <property name="spacing">15</property>
+                                            </object>
+                                        </property>
+                                    </object>
+                                </child>
+
+                                <child>
+                                    <object class="GtkStackPage">
+                                        <property name="name">media</property>
+                                        <property name="title">Media</property>
+
+                                        <property name="child">
+                                            <object class="GtkBox" id="person_media">
+                                                <property name="orientation">vertical</property>
+                                                <property name="spacing">15</property>
+                                            </object>
+                                        </property>
+                                    </object>
+                                </child>
+                            </object>
+                        </child>
 
 
                     </object>
