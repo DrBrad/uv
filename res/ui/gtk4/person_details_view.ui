@@ -17,7 +17,6 @@
                 <property name="width-request">500</property>
                 <property name="spacing">20</property>
 
-
                 <child>
                     <object class="GtkBox">
                         <property name="visible">True</property>
@@ -121,6 +120,103 @@
                         </child>
                     </object>
                 </child>
+
+
+                <child>
+                    <object class="GtkBox">
+                        <property name="visible">True</property>
+                        <property name="orientation">horizontal</property>
+                        <property name="spacing">20</property>
+
+
+                        <child>
+                            <object class="GtkBox">
+                                <property name="visible">True</property>
+                                <property name="orientation">vertical</property>
+                                <property name="spacing">10</property>
+
+                                <child>
+                                    <object class="GtkLabel">
+                                        <property name="visible">True</property>
+                                        <property name="label">Race</property>
+                                        <property name="xalign">0.0</property>
+                                        <style>
+                                            <class name="form_entry_label" />
+                                        </style>
+                                    </object>
+                                </child>
+
+                                <child>
+                                    <object class="GtkDropDown" id="form_race">
+                                        <property name="halign">start</property>
+                                        <property name="model">
+                                            <object class="GtkStringList">
+                                                <items>
+                                                    <item>Not set</item>
+                                                    <item>White</item>
+                                                    <item>Hispanic</item>
+                                                    <item>Asian</item>
+                                                    <item>Black</item>
+                                                    <item>Desi</item>
+                                                    <item>Native American</item>
+                                                </items>
+                                            </object>
+                                        </property>
+                                        <style>
+                                            <class name="form_dropdown" />
+                                        </style>
+                                    </object>
+                                </child>
+                            </object>
+                        </child>
+
+
+                        <child>
+                            <object class="GtkBox">
+                                <property name="visible">True</property>
+                                <property name="orientation">vertical</property>
+                                <property name="spacing">10</property>
+
+                                <child>
+                                    <object class="GtkLabel">
+                                        <property name="visible">True</property>
+                                        <property name="label">Hair Color</property>
+                                        <property name="xalign">0.0</property>
+                                        <style>
+                                            <class name="form_entry_label" />
+                                        </style>
+                                    </object>
+                                </child>
+
+                                <child>
+                                    <object class="GtkDropDown" id="form_hair_color">
+                                        <property name="halign">start</property>
+                                        <property name="model">
+                                            <object class="GtkStringList">
+                                                <items>
+                                                    <item>Not set</item>
+                                                    <item>Brunette</item>
+                                                    <item>Brown</item>
+                                                    <item>Blonde</item>
+                                                    <item>Ginger</item>
+                                                    <item>Gray</item>
+                                                    <item>White</item>
+                                                    <item>Bald</item>
+                                                    <item>Other</item>
+                                                </items>
+                                            </object>
+                                        </property>
+                                        <style>
+                                            <class name="form_dropdown" />
+                                        </style>
+                                    </object>
+                                </child>
+                            </object>
+                        </child>
+
+                    </object>
+                </child>
+
             </object>
         </child>
 
