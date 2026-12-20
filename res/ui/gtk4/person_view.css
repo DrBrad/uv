@@ -27,7 +27,7 @@
 }
 
 .person_tabs > button:hover {
-    background-color: alpha(@primary, 0.25);
+    background-color: alpha(@primary, 0.15);
 }
 
 .person_tabs > button:checked {
