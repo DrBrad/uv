@@ -153,7 +153,7 @@
                                     <object class="GtkBox" id="people_list">
                                         <property name="orientation">horizontal</property>
                                         <property name="spacing">16</property>
-                                        <property name="valign">start</property>
+                                        <property name="halign">start</property>
                                     </object>
                                 </child>
                             </object>
