@@ -228,6 +228,9 @@ impl ContainerDatabase {
             CREATE INDEX IF NOT EXISTS idx_media_categories_category
             ON Media_Categories (category_id);
 
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_media_file
+            ON Media(file);
+
             COMMIT;
             ",
         )
