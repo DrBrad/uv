@@ -13,6 +13,9 @@
                 <property name="visible">True</property>
                 <property name="hexpand">true</property>
                 <property name="vexpand">true</property>
+                <style>
+                    <class name="media_video" />
+                </style>
             </object>
         </child>
     </object>

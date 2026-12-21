@@ -49,35 +49,39 @@ impl MediaView {
 
         match media.media_type_id {
             Some(media_type) => {
-                if media_type.is_video() {
-                    media_view.prepend(&VideoView::from_media(&media).root);
+                let media_view = if media_type.is_video() {
+                    let video_view = VideoView::from_media(&media, &*fs.borrow()).root;
+                    media_view.prepend(&video_view);
+                    video_view
 
                 } else {
                     let image_view = ImageView::from_media(&media, &*fs.borrow()).root;
                     media_view.prepend(&image_view);
-                    let adjustment = media_scroll_layout.vadjustment();
+                    image_view
+                };
 
-                    adjustment.connect_page_size_notify({
-                        move |adjustment| {
-                            let height = (adjustment.page_size() * 0.85).round() as i32;
+                let adjustment = media_scroll_layout.vadjustment();
 
-                            if height <= 0 || image_view.height_request() == height {
-                                return;
-                            }
+                adjustment.connect_page_size_notify({
+                    move |adjustment| {
+                        let height = (adjustment.page_size() * 0.85).round() as i32;
 
-                            glib::idle_add_local_once({
-                                let image_view = image_view.clone();
-                                let media_scroll_layout = media_scroll_layout.clone();
-                                move || {
-                                    image_view.set_height_request(height);
-
-                                    image_view.queue_resize();
-                                    media_scroll_layout.queue_resize();
-                                }
-                            });
+                        if height <= 0 || media_view.height_request() == height {
+                            return;
                         }
-                    });
-                }
+
+                        glib::idle_add_local_once({
+                            let media_view = media_view.clone();
+                            let media_scroll_layout = media_scroll_layout.clone();
+                            move || {
+                                media_view.set_height_request(height);
+
+                                media_view.queue_resize();
+                                media_scroll_layout.queue_resize();
+                            }
+                        });
+                    }
+                });
             }
             None => {}
         }
