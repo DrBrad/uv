@@ -5,7 +5,7 @@ use crate::gtk4::windows::main_window::MainWindow;
 use gio::prelude::FileExt;
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{Cast, StaticType, WidgetExt};
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget};
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget, DropDown};
 use std::cell::RefCell;
 use std::rc::Rc;
 use crate::gtk4::actions::container_actions::register_container_stack_actions;
@@ -32,6 +32,28 @@ impl ContainerNewView {
             .object("root")
             .expect("Couldn't find 'root' in container_view.ui");
 
+
+        let form_algorithm: DropDown = builder
+            .object("form_algorithm")
+            .expect("Couldn't find 'form_algorithm' in container_view.ui");
+
+        let form_passwords: gtk4::Box = builder
+            .object("form_passwords")
+            .expect("Couldn't find 'form_passwords' in container_view.ui");
+
+        form_algorithm.connect_selected_notify(move |dropdown| {
+            match dropdown.selected() {
+                0 => {
+                    form_passwords.set_visible(false);
+                    println!("No encryption selected")
+                }
+                1 => {
+                    form_passwords.set_visible(true);
+                    println!("AES-256-GCM selected")
+                }
+                _ => println!("Unknown algorithm"),
+            }
+        });
 
         Self {
             //show_title_bar,
