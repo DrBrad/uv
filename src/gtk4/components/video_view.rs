@@ -61,12 +61,13 @@ impl VideoView {
         ).unwrap();
         */
 
+        /*
         configure_filesystem_source(
             &pipeline,
             &fs,
             &format!("media/{}", media.file),
         ).expect("Failed to configure filesystem source");
-
+        */
 
         //pipeline.set_property("uri", uri);
         match pipeline.set_state(gst::State::Playing) {
@@ -110,7 +111,7 @@ impl Stackable for VideoView {
     }
 }
 
-
+/*
 pub fn configure_filesystem_source(
     pipeline: &gst::Element,
     fs: &FileSystem,
@@ -239,4 +240,4 @@ pub fn configure_filesystem_source(
     pipeline.set_property("uri", "appsrc://");
 
     Ok(())
-}
+}*/

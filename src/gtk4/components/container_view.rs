@@ -53,14 +53,16 @@ impl ContainerView {
         //activity_pane.set_child_shrink(content_pane.upcast_ref::<Container>(), false);
         //activity_pane.set_child_resize(content_pane.upcast_ref::<Container>(), true);
 
-        if !fs.directory_exists("database").unwrap() {
-            fs.create_directory("database").unwrap();
-        }
+        let db = gtk4::glib::MainContext::default().block_on(async {
+            if !fs.directory_exists("database").await.expect("Couldn't check if database directory exists.") {
+                fs.create_dir_all("database").await.expect("Couldn't create database directory.");
+            }
 
-        let db = ContainerDatabase::open(
-            fs.clone(),
-            "database/main.sqlite",
-        ).unwrap();
+            ContainerDatabase::open(
+                fs.clone(),
+                "database/main.sqlite",
+            ).await.expect("Failed to open database.")
+        });
 
         let fs = Rc::new(RefCell::new(fs));
         let db = Rc::new(RefCell::new(db));
@@ -115,7 +117,7 @@ impl ContainerView {
 
 
         window.title_bar.icon.set_visible(true);
-        window.title_bar.name.set_label(&fs.borrow().title().expect("Failed to get container name."));
+        //window.title_bar.name.set_label(&fs.borrow().title().expect("Failed to get container name."));
         window.title_bar.name.set_visible(true);
 
 

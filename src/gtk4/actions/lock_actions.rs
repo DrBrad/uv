@@ -3,11 +3,11 @@ use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
 use crate::gtk4::components::container_view::ContainerView;
 use crate::gtk4::windows::main_window::MainWindow;
-use crate::storage::filesystem::FileSystem;
 use gio::prelude::ActionMapExt;
 use gio::{SimpleAction, SimpleActionGroup};
 use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
 use gtk4::glib;
+use uv_format::FileSystem;
 
 pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
     let actions = SimpleActionGroup::new();
@@ -51,7 +51,7 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
                     println!("SUBMIT {}", form_password);
 
                     let result = gio::spawn_blocking(move || {
-                        FileSystem::open(&container_path, &form_password)
+                        FileSystem::open(&container_path, Some(&form_password))
                     }).await;
 
                     match result {

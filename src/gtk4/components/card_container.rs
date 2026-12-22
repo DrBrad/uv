@@ -1,8 +1,9 @@
 use std::fs;
 use gio::glib::{Variant, VariantDict};
 use gtk4::{Builder, Button, Image, Label, ListBoxRow};
-use gtk4::prelude::ActionableExt;
+use gtk4::prelude::{ActionableExt, ToVariant};
 use uv_format::FileSystem;
+use crate::storage::filesystem::HeaderVariant;
 use crate::utils::storage_calc::format_size;
 
 #[derive(Clone)]
@@ -29,7 +30,8 @@ impl CardContainer {
         let title: Label = builder
             .object("title")
             .expect("Couldn't find 'title' in card_container.ui");
-        title.set_label(&FileSystem::read_title(file_path).expect("Couldn't read title"));
+        let header = FileSystem::read_metadata(file_path).expect("Couldn't read file metadata");
+        title.set_label(&header.title);
 
         let path: Label = builder
             .object("path")
@@ -44,7 +46,8 @@ impl CardContainer {
 
         let dict = VariantDict::new(None);
         dict.insert_value("name", &Variant::from("lock_view"));
-        dict.insert_value("path",  &Variant::from(file_path));
+        dict.insert_value("path", &Variant::from(file_path));
+        dict.insert_value("meta", &HeaderVariant::from(header).to_variant());
         let params = dict.end();
 
         root.set_action_target_value(Some(&params));

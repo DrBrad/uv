@@ -71,9 +71,9 @@ impl PersonView {
         glib::spawn_future_local({
             let fs = fs.clone();
             let image = image.clone();
-            let thumb = person.thumbnail.clone();
+            let thumbnail = person.thumbnail.clone();
             async move {
-                let thumbnail = match &thumb {
+                let thumbnail = match &thumbnail {
                     Some(thumbnail) => {
                         match fs.borrow().read_file(&format!(".thumbnails/{}", thumbnail)).await {
                             Ok(buf) => Self::create_picture(&buf),

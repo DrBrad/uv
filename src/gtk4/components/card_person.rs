@@ -3,10 +3,10 @@ use std::rc::Rc;
 use gio::glib;
 use gio::glib::{Variant, VariantDict};
 use gio::prelude::ToVariant;
-use crate::storage::filesystem::FileSystem;
 use gtk4::{Builder, Button, Image, Label, ListBoxRow, Picture};
 use gtk4::gdk::Texture;
 use gtk4::prelude::{ActionableExt, ButtonExt, WidgetExt};
+use uv_format::FileSystem;
 use crate::models::person::Person;
 
 #[derive(Clone)]
@@ -34,20 +34,27 @@ impl CardPerson {
 
         name.set_label(&format!("{} {}", &person.first_name, person.last_name.clone().unwrap_or_default()));
 
-        let thumbnail = match &person.thumbnail {
-            Some(thumbnail) => {
-                match fs.read_file(&format!(".thumbnails/{}", thumbnail)) {
-                    Ok(buf) => Self::create_picture(&buf),
-                    Err(e) => {
-                        eprintln!("{}", e);
-                        Self::create_picture(&[])
+        glib::spawn_future_local({
+            let fs = fs.clone();
+            let image = image.clone();
+            let thumbnail = person.thumbnail.clone();
+            async move {
+                let thumbnail = match &thumbnail {
+                    Some(thumbnail) => {
+                        match fs.read_file(&format!(".thumbnails/{}", thumbnail)).await {
+                            Ok(buf) => Self::create_picture(&buf),
+                            Err(e) => {
+                                eprintln!("{}", e);
+                                Self::create_picture(&[])
+                            }
+                        }
                     }
-                }
-            }
-            None => Self::create_picture(&[])
-        };
+                    None => Self::create_picture(&[]),
+                };
 
-        image.set_paintable(thumbnail.paintable().as_ref());
+                image.set_paintable(thumbnail.paintable().as_ref());
+            }
+        });
 
         let dict = VariantDict::new(None);
         dict.insert_value("name", &Variant::from("person_view"));

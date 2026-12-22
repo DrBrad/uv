@@ -8,6 +8,7 @@ use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, AdjustmentExt, BoxExt, ButtonExt, Cast, EditableExt, MediaStreamExt, StyleContextExt, WidgetExt};
 use gstreamer::prelude::ElementExt;
+use uv_format::FileSystem;
 use crate::gtk4::components::card_person::CardPerson;
 use crate::gtk4::components::image_view::ImageView;
 use crate::gtk4::components::inter::stackable::Stackable;
@@ -15,7 +16,6 @@ use crate::gtk4::components::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::models::media::{Media, MediaInput, MediaType};
 use crate::storage::database::container_database::ContainerDatabase;
-use crate::storage::filesystem::FileSystem;
 
 pub struct MediaView {
     pub root: gtk4::Box,
@@ -96,12 +96,26 @@ impl MediaView {
             let db = db.clone();
 
             move |title| {
-                if !title.is_editing() {
-                    let mut media_input = MediaInput::from(&media);
-                    media_input.title = title.text().to_string();
-                    db.borrow().update_media(media.id, &media_input).expect("Failed to update database.");;
-                    db.borrow_mut().save().expect("Unable to save database.");
+                if title.is_editing() {
+                    return;
                 }
+
+                let mut media_input = MediaInput::from(&media);
+                media_input.title = title.text().to_string();
+
+                let db = db.clone();
+                let media_id = media.id;
+
+                glib::spawn_future_local(async move {
+                    if let Err(e) = db.borrow().update_media(media_id, &media_input) {
+                        eprintln!("Failed to update database: {}", e);
+                        return;
+                    }
+
+                    if let Err(e) = db.borrow_mut().save().await {
+                        eprintln!("Unable to save database: {}", e);
+                    }
+                });
             }
         });
 

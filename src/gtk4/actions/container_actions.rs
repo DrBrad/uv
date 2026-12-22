@@ -2,7 +2,6 @@ use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
 use crate::gtk4::components::container_view::ContainerView;
 use crate::gtk4::windows::main_window::MainWindow;
-use crate::storage::filesystem::FileSystem;
 use gio::prelude::{ActionMapExt, Cast, ListModelExt};
 use gio::{SimpleAction, SimpleActionGroup};
 use gio::glib::{VariantDict, VariantTy};

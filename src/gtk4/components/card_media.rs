@@ -36,15 +36,22 @@ impl CardMedia {
             .expect("Couldn't find 'duration' in card_media.ui");
 
 
-        let thumbnail = match fs.read_file(&format!(".thumbnails/{}", media.file)) {
-            Ok(buf) => Self::create_picture(&buf),
-            Err(e) => {
-                eprintln!("{}", e);
-                Self::create_picture(&[])
-            }
-        };
+        glib::spawn_future_local({
+            let fs = fs.clone();
+            let image = image.clone();
+            let thumbnail = media.file.clone();
+            async move {
+                let thumbnail = match fs.read_file(&format!(".thumbnails/{}", thumbnail)).await {
+                    Ok(buf) => Self::create_picture(&buf),
+                    Err(e) => {
+                        eprintln!("{}", e);
+                        Self::create_picture(&[])
+                    }
+                };
 
-        image.set_paintable(thumbnail.paintable().as_ref());
+                image.set_paintable(thumbnail.paintable().as_ref());
+            }
+        });
 
 
         /*

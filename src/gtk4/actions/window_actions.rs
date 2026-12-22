@@ -6,11 +6,13 @@ use gtk4::prelude::{ActionMapExt, Cast, FileChooserExt, FileChooserExtManual, Fi
 use gtk4::{AboutDialog, FileChooserAction, FileChooserNative, ResponseType, Stack, StackPage, Widget, Window};
 use gtk4::gdk::Texture;
 use gtk4::glib::clone::Downgrade;
+use uv_format::FileSystem;
 use crate::gtk4::components::container_new_view::ContainerNewView;
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
 use crate::gtk4::windows::main_window::MainWindow;
+use crate::storage::filesystem::HeaderVariant;
 
 pub fn register_window_actions(window: &MainWindow) {
     let action = SimpleAction::new("open", None);
@@ -40,7 +42,8 @@ pub fn register_window_actions(window: &MainWindow) {
                     if response == ResponseType::Accept {
                         if let Some(file) = dialog.file() {
                             if let Some(path) = file.path() {
-                                window.stack.push_to_stack(Box::new(LockView::from_container(&window, &path.display().to_string())));
+                                let exif = FileSystem::read_metadata(Path::new(&path)).expect("Unable to read metadata.");
+                                window.stack.push_to_stack(Box::new(LockView::from_container(&window, &path.display().to_string(), &exif)));
                             }
                         }
                     }
@@ -99,7 +102,8 @@ pub fn register_stack_actions(window: &MainWindow) {
                         let view = match name.as_str() {
                             "lock_view" => {
                                 let container_path = dict.lookup::<String>("path").ok().unwrap().unwrap();
-                                LockView::from_container(&window, &container_path).upcast()
+                                let exif = dict.lookup::<HeaderVariant>("exif").ok().unwrap().unwrap();
+                                LockView::from_container(&window, &container_path, &exif.0).upcast()
                             }
                             "container_new_view" => {
                                 ContainerNewView::new(&window).upcast()
