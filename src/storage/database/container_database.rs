@@ -1,9 +1,9 @@
 use crate::models::media::{Media, MediaData, MediaInput};
 use crate::models::person::{Person, PersonInput};
-use crate::storage::filesystem::{FileSystem, FsError};
 use rusqlite::{params, params_from_iter, Connection, MAIN_DB};
-use std::io::Cursor;
+use std::io::{self, Cursor, ErrorKind};
 use rusqlite::types::Value;
+use uv_format::FileSystem;
 use crate::models::category::Category;
 use crate::models::tag::Tag;
 use crate::storage::database::media_search::MediaSearch;
@@ -27,38 +27,38 @@ pub struct ContainerDatabase {
 
 impl ContainerDatabase {
 
-    pub fn open(fs: FileSystem, path: &str) -> Result<Self, Box<dyn std::error::Error>> {
-        let mut conn = Connection::open_in_memory()?;
+    pub async fn open(fs: FileSystem, path: &str) -> Result<Self, Box<dyn std::error::Error>> {
+        // UVFS paths use forward slashes on every platform.
+        let normalized = path.strip_prefix('/').unwrap_or(path);
+        if normalized.is_empty() || normalized.split('/').any(|part| {
+            part.is_empty() || part == "." || part == ".." || part.len() > 255
+                || part.contains('\\') || part.contains('\0')
+        }) {
+            return Err(io::Error::new(ErrorKind::InvalidInput, "Invalid database path").into());
+        }
 
-        // Keep SQLite temporary operations and rollback journals in RAM.
+        // Read before creating anything; propagate authentication and I/O errors.
+        let data = match fs.read_file(path).await {
+            Ok(data) => Some(data),
+            Err(e) if e.kind() == ErrorKind::NotFound => None,
+            Err(e) => return Err(e.into()),
+        };
+
+        let mut conn = Connection::open_in_memory()?;
+        if let Some(data) = data {
+            if data.is_empty() {
+                return Err(io::Error::new(ErrorKind::InvalidData, "Empty SQLite database file").into());
+            }
+            conn.deserialize_read_exact(MAIN_DB, Cursor::new(&data), data.len(), false)?;
+        }
+
+        // Apply settings after deserialization as well as for new databases.
         conn.pragma_update(None, "temp_store", "MEMORY")?;
         conn.pragma_update(None, "journal_mode", "MEMORY")?;
         conn.pragma_update(None, "foreign_keys", "ON")?;
-
-        match fs.read_file(path) {
-            Ok(data) => {
-                conn.deserialize_read_exact(
-                    MAIN_DB,
-                    Cursor::new(&data),
-                    data.len(),
-                    false,
-                )?;
-            }
-            Err(FsError::NotFound) => {
-                // A new database is initialized below.
-            }
-            Err(e) => return Err(Box::new(e)),
-        }
-
-        // Run on both new and existing databases. The statements are idempotent,
-        // so this also adds any missing tables/indexes/seeds to older containers.
         Self::initialize_schema(&conn)?;
 
-        Ok(Self {
-            fs,
-            path: path.to_string(),
-            conn,
-        })
+        Ok(Self { fs, path: path.to_owned(), conn })
     }
 
     fn initialize_schema(conn: &Connection) -> rusqlite::Result<()> {
@@ -241,16 +241,21 @@ impl ContainerDatabase {
         &self.conn
     }
 
-    /// Serialize the in-memory database and store it inside BLAFS.
-    pub fn save(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+    /// Persist the complete SQLite image in one UVFS replacement transaction.
+    pub async fn save(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        if !self.conn.is_autocommit() {
+            return Err(io::Error::new(ErrorKind::InvalidInput,
+                                      "Commit or roll back the SQLite transaction before saving").into());
+        }
+        if let Some((parent, _)) = self.path.rsplit_once('/') {
+            if !parent.is_empty() {
+                self.fs.create_dir_all(parent).await?;
+            }
+        }
         let data = self.conn.serialize(MAIN_DB)?;
-        self.fs.write_file(&self.path, &data)?;
+        self.fs.write_file(&self.path, &data).await?;
         Ok(())
     }
-
-
-
-
 
     pub fn get_random_people(
         &self,
@@ -612,11 +617,15 @@ impl ContainerDatabase {
             ],
         )?  > 0;
 
-        if !inserted {
-            println!("Media already exists.");
+        if inserted {
+            Ok(self.conn.last_insert_rowid())
+        } else {
+            self.conn.query_row(
+                "SELECT id FROM Media WHERE file = ?1",
+                params![media.file],
+                |row| row.get(0),
+            )
         }
-
-        Ok(self.conn.last_insert_rowid())
     }
 
     pub fn update_media(

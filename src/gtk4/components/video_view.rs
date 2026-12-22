@@ -11,10 +11,10 @@ use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, BoxExt, ButtonExt, Cast, MediaStreamExt, StyleContextExt, WidgetExt};
 use gstreamer::prelude::ElementExt;
 use gstreamer_app::{AppSrc, AppSrcCallbacks, AppStreamType};
+use uv_format::FileSystem;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::models::media::Media;
-use crate::storage::filesystem::FileSystem;
 
 pub struct VideoView {
     pub root: gtk4::Box,

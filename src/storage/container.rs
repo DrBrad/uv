@@ -1,92 +1,137 @@
 use std::fs;
+use std::error::Error;
+use std::path::Path;
+
 use crate::media::thumbnail::{image_thumbnail, video_thumbnail};
 use crate::models::media::{MediaInput, MediaType};
 use crate::storage::database::container_database::ContainerDatabase;
-use crate::storage::filesystem::FileSystem;
 use crate::utils::sha256::SHA256;
-use std::path::Path;
 
-pub fn write_media(path: &Path, fs: &FileSystem, db: &mut ContainerDatabase) {
-    if path.is_file() {
-        println!("File dropped: {}", path.display().to_string());
-        write_media_file(path, fs, db);
+use uv_format::FileSystem;
 
-    } else if path.is_dir() {
-        println!("Directory dropped: {}", path.display());
+pub async fn write_media(
+    path: &Path,
+    fs: &FileSystem,
+    db: &mut ContainerDatabase,
+) -> Result<(), Box<dyn Error>> {
+    // Create directories if they do not already exist.
+    fs.create_dir_all("media").await?;
+    fs.create_dir_all(".thumbnails").await?;
 
-        match fs::read_dir(path) {
-            Ok(entries) => {
-                for entry in entries {
-                    match entry {
-                        Ok(entry) => {
-                            write_media(&entry.path(), fs, db);
-                        }
-                        Err(err) => {
-                            eprintln!("Failed to read entry: {}", err);
+    let mut paths = vec![path.to_path_buf()];
+
+    while let Some(path) = paths.pop() {
+        if path.is_file() {
+            println!("File dropped: {}", path.display());
+
+            if let Err(err) = write_media_file(&path, fs, db).await {
+                eprintln!(
+                    "Failed to import {}: {}",
+                    path.display(),
+                    err
+                );
+            }
+        } else if path.is_dir() {
+            println!("Directory dropped: {}", path.display());
+
+            match fs::read_dir(&path) {
+                Ok(entries) => {
+                    for entry in entries {
+                        match entry {
+                            Ok(entry) => {
+                                if !entry.file_type()?.is_symlink() {
+                                    paths.push(entry.path());
+                                }
+                            }
+                            Err(err) => {
+                                eprintln!("Failed to read entry: {}", err);
+                            }
                         }
                     }
                 }
-            }
-            Err(err) => {
-                eprintln!("Failed to read directory {}: {}", path.display(), err);
+                Err(err) => {
+                    eprintln!(
+                        "Failed to read directory {}: {}",
+                        path.display(),
+                        err
+                    );
+                }
             }
         }
     }
+
+    db.save().await?;
+
+    Ok(())
 }
 
-fn write_media_file(path: &Path, fs: &FileSystem, db: &mut ContainerDatabase) {
-    match SHA256::hash_file(&path) {
-        Ok(sha) => {
-            let sha = SHA256::to_hex(&sha);
+async fn write_media_file(
+    path: &Path,
+    fs: &FileSystem,
+    db: &mut ContainerDatabase,
+) -> Result<(), Box<dyn Error>> {
+    let extension = path.extension()
+        .and_then(|s| s.to_str())
+        .unwrap_or_default();
 
-            let title = path.file_stem()
-                .and_then(|s| s.to_str())
-                .unwrap_or_default();
+    // Ignore unsupported file types before hashing.
+    let Some(media_type) = MediaType::from_extension(extension) else {
+        return Ok(());
+    };
 
-            let extension = path.extension()
-                .and_then(|s| s.to_str())
-                .unwrap_or_default();
+    let sha = SHA256::hash_file(path)?;
+    let sha = SHA256::to_hex(&sha);
 
-            let media_type_id = MediaType::from_extension(extension);
-            match media_type_id {
-                Some(media_type) => {
-                    let thumbnail_buf = match media_type.is_video() {
-                        true => video_thumbnail(&path, 427, 240).expect("Failed to thumbnail"),
-                        false => image_thumbnail(&path, 427, 240).expect("Failed to thumbnail.")
-                    };
+    let title = path.file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or_default()
+        .to_string();
 
-                    match db.add_media(&MediaInput {
-                        title: title.to_string(),
-                        file: sha.clone(),
-                        media_type_id,
-                    }) {
-                        Ok(_) => {
-                            db.save().expect("Unable to save database.");
+    let media_path = format!("media/{}", sha);
+    let thumbnail_path = format!(".thumbnails/{}", sha);
 
-                            if !fs.directory_exists("media").expect("Failed to find media.") {
-                                fs.create_directory("media").expect("Failed to create directory.");
-                            }
+    let media_exists = fs.file_exists(&media_path).await?;
+    let thumbnail_exists = fs.file_exists(&thumbnail_path).await?;
+    let database_exists = db.media_exists(&sha)?;
 
-                            fs.write_file_from_disk(&path.display().to_string(), &format!("media/{}", sha)).expect("Unable to write file to container.");
-
-                            if !fs.directory_exists(".thumbnails").expect("Failed to find thumbnail.") {
-                                fs.create_directory(".thumbnails").expect("Failed to create directory.");
-                            }
-
-                            fs.write_file(&format!(".thumbnails/{}", sha), &thumbnail_buf).expect("Unable to write file to container.");
-
-                            println!("Wrote media to container.");
-                        }
-                        Err(e) => {
-                            eprintln!("File already exists in database: {}", e);
-                        }
-                    }
-                }
-                None => {}
-            }
-        }
-        Err(e) => {
-            eprintln!("{}", e);
-        }
+    // Skip completely imported media.
+    if media_exists && thumbnail_exists && database_exists {
+        println!("Media already exists: {}", title);
+        return Ok(());
     }
+
+    // Generate and store the thumbnail if missing.
+    if !thumbnail_exists {
+        let thumbnail_buf = if media_type.is_video() {
+            video_thumbnail(path, 427, 240)?
+        } else {
+            image_thumbnail(path, 427, 240)?
+        };
+
+        fs.write_file(
+            &thumbnail_path,
+            &thumbnail_buf,
+        ).await?;
+    }
+
+    // Stream the original file directly into the container.
+    if !media_exists {
+        fs.import_file(
+            path,
+            &media_path,
+        ).await?;
+    }
+
+    // Only add the database entry after both files exist.
+    if !database_exists {
+        db.add_media(&MediaInput {
+            title: title.clone(),
+            file: sha,
+            media_type_id: Some(media_type),
+        })?;
+    }
+
+    println!("Wrote media to container: {}", title);
+
+    Ok(())
 }

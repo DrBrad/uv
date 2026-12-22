@@ -3,10 +3,10 @@ use std::rc::Rc;
 use gio::glib;
 use gio::glib::{Variant, VariantDict};
 use gio::prelude::ActionGroupExt;
-use crate::storage::filesystem::FileSystem;
 use gtk4::{Builder, Button, Image, Label, ListBoxRow, Picture};
 use gtk4::gdk::Texture;
 use gtk4::prelude::{ActionableExt, ButtonExt, ToVariant, WidgetExt};
+use uv_format::FileSystem;
 use crate::models::media::Media;
 
 #[derive(Clone)]

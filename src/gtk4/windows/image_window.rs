@@ -1,6 +1,6 @@
 use gtk4::prelude::{GtkWindowExt, WidgetExt};
 use gtk4::Window;
-use crate::storage::filesystem::FileSystem;
+use uv_format::FileSystem;
 
 #[derive(Clone)]
 pub struct ImageWindow {

@@ -1,8 +1,8 @@
 use std::fs;
 use gio::glib::{Variant, VariantDict};
-use crate::storage::filesystem::FileSystem;
 use gtk4::{Builder, Button, Image, Label, ListBoxRow};
 use gtk4::prelude::ActionableExt;
+use uv_format::FileSystem;
 use crate::utils::storage_calc::format_size;
 
 #[derive(Clone)]
