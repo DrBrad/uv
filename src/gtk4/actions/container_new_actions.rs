@@ -1,0 +1,76 @@
+use crate::gtk4::components::inter::stack::Stacks;
+use crate::gtk4::components::inter::stackable::Stackable;
+use crate::gtk4::components::container_view::ContainerView;
+use crate::gtk4::windows::main_window::MainWindow;
+use gio::prelude::ActionMapExt;
+use gio::{SimpleAction, SimpleActionGroup};
+use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
+use gtk4::glib;
+use uv_format::FileSystem;
+use crate::gtk4::components::container_new_view::ContainerNewView;
+
+pub fn register_container_new_actions(window: &MainWindow, container_new_view: &ContainerNewView) {
+    let actions = SimpleActionGroup::new();
+
+    container_new_view.root.insert_action_group("container_new", Some(&actions));
+
+    let action = SimpleAction::new("password_toggle", None);
+    action.connect_activate({
+        let form_password = container_new_view.form_password.clone();
+        let form_password_toggle = container_new_view.form_password_toggle.clone();
+        move |_, _| {
+            match form_password.property::<bool>("visibility") {
+                true => {
+                    form_password.set_visibility(false);
+                    form_password_toggle.set_icon_name(Some("reveal-symbolic"));
+                }
+                false => {
+                    form_password.set_visibility(true);
+                    form_password_toggle.set_icon_name(Some("conceal-symbolic"));
+                }
+            }
+        }
+    });
+    actions.add_action(&action);
+
+    let action = SimpleAction::new("submit", None);
+    action.connect_activate({
+        let window = window.clone();
+        let form_submit = container_new_view.form_submit.clone();
+        let form_password = container_new_view.form_password.clone();
+        let form_rpassword = container_new_view.form_rpassword.clone();
+        move |action, _| {
+            form_submit.set_sensitive(false);
+
+            glib::spawn_future_local({
+                let window = window.clone();
+                let form_submit = form_submit.clone();
+                let form_password = form_password.text().to_string();
+                async move {
+                    println!("SUBMIT {}", form_password);
+
+                    /*
+                    let result = gio::spawn_blocking(move || {
+                        FileSystem::open(&container_path, Some(&form_password))
+                    }).await;
+
+                    match result {
+                        Ok(Ok(container)) => {
+                            window.stack.pop_stack();
+                            window.stack.push_to_stack(ContainerView::from_container(&window, container).upcast());
+                        }
+                        Ok(Err(e)) => {
+                            eprintln!("Failed to open container: {}", e);
+                        }
+                        Err(_) => {
+                            eprintln!("Background thread panicked");
+                        }
+                    }
+                    */
+                    form_submit.set_sensitive(true);
+                }
+            });
+        }
+    });
+    actions.add_action(&action);
+}
