@@ -221,7 +221,7 @@
                                                 <property name="input-purpose">password</property>
                                                 <property name="height-request">32</property>
                                                 <style>
-                                                    <class name="form_password" />
+                                                    <class name="form_rpassword" />
                                                 </style>
                                             </object>
                                         </child>

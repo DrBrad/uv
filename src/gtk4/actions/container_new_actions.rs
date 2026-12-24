@@ -6,7 +6,8 @@ use gio::prelude::ActionMapExt;
 use gio::{SimpleAction, SimpleActionGroup};
 use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
 use gtk4::glib;
-use uv_format::FileSystem;
+use uv_format::{EncryptionAlgorithm, FileSystem};
+use crate::CONTAINER_PATH;
 use crate::gtk4::components::container_new_view::ContainerNewView;
 
 pub fn register_container_new_actions(window: &MainWindow, container_new_view: &ContainerNewView) {
@@ -37,36 +38,45 @@ pub fn register_container_new_actions(window: &MainWindow, container_new_view: &
     action.connect_activate({
         let window = window.clone();
         let form_submit = container_new_view.form_submit.clone();
+        let form_title = container_new_view.form_title.clone();
+        let form_algorithm = container_new_view.form_algorithm.clone();
         let form_password = container_new_view.form_password.clone();
         let form_rpassword = container_new_view.form_rpassword.clone();
         move |action, _| {
             form_submit.set_sensitive(false);
 
+            let form_algorithm = EncryptionAlgorithm::try_from(form_algorithm.selected() as u8).unwrap();
+            let form_password = form_password.text().to_string();
+
+            if form_algorithm != EncryptionAlgorithm::None {
+                let form_rpassword = form_rpassword.text().to_string();
+
+                if form_password != form_rpassword {
+                    form_submit.set_sensitive(true);
+                    return;
+                }
+            }
+
             glib::spawn_future_local({
                 let window = window.clone();
+                let form_title = form_title.text().to_string();
                 let form_submit = form_submit.clone();
-                let form_password = form_password.text().to_string();
                 async move {
-                    println!("SUBMIT {}", form_password);
+                    let fs = match form_algorithm {
+                        EncryptionAlgorithm::None => FileSystem::create_unencrypted(format!("{}/{}.uv", CONTAINER_PATH, form_title.to_lowercase()), &form_title),
+                        (algorithm) => FileSystem::create(format!("{}/{}.uv", CONTAINER_PATH, form_title.to_lowercase()), &form_title, Some(&form_password), algorithm),
+                    };
 
-                    /*
-                    let result = gio::spawn_blocking(move || {
-                        FileSystem::open(&container_path, Some(&form_password))
-                    }).await;
-
-                    match result {
-                        Ok(Ok(container)) => {
+                    match fs {
+                        Ok(container) => {
                             window.stack.pop_stack();
                             window.stack.push_to_stack(ContainerView::from_container(&window, container).upcast());
                         }
-                        Ok(Err(e)) => {
-                            eprintln!("Failed to open container: {}", e);
-                        }
-                        Err(_) => {
-                            eprintln!("Background thread panicked");
+                        Err(e) => {
+                            eprintln!("Failed to create container: {}", e);
                         }
                     }
-                    */
+
                     form_submit.set_sensitive(true);
                 }
             });

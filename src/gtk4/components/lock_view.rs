@@ -25,7 +25,7 @@ pub struct LockView {
 
 impl LockView {
 
-    pub fn from_container(window: &MainWindow, container_path: &str, exif: &Header) -> Self {
+    pub fn from_container(window: &MainWindow, container_path: &str, meta: &Header) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/lock_view.ui");
 
         let provider = CssProvider::new();
@@ -39,7 +39,7 @@ impl LockView {
         let title: Label = builder
             .object("title")
             .expect("Couldn't find 'title' in lock_view.ui");
-        title.set_label(&exif.title);
+        title.set_label(&meta.title);
 
         let form_password: Entry = builder
             .object("form_password")

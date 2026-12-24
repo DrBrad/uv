@@ -48,13 +48,9 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
                 let form_password = form_password.text().to_string();
                 let container_path = container_path.clone();
                 async move {
-                    println!("SUBMIT {}", form_password);
-
-                    let result = gio::spawn_blocking(move || {
+                    match gio::spawn_blocking(move || {
                         FileSystem::open(&container_path, Some(&form_password))
-                    }).await;
-
-                    match result {
+                    }).await {
                         Ok(Ok(container)) => {
                             window.stack.pop_stack();
                             window.stack.push_to_stack(ContainerView::from_container(&window, container).upcast());

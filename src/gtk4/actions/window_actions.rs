@@ -12,7 +12,7 @@ use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
 use crate::gtk4::windows::main_window::MainWindow;
-use crate::storage::filesystem::HeaderVariant;
+use crate::storage::header::HeaderVariant;
 
 pub fn register_window_actions(window: &MainWindow) {
     let action = SimpleAction::new("open", None);
@@ -102,8 +102,8 @@ pub fn register_stack_actions(window: &MainWindow) {
                         let view = match name.as_str() {
                             "lock_view" => {
                                 let container_path = dict.lookup::<String>("path").ok().unwrap().unwrap();
-                                let exif = dict.lookup::<HeaderVariant>("exif").ok().unwrap().unwrap();
-                                LockView::from_container(&window, &container_path, &exif.0).upcast()
+                                let meta = dict.lookup::<HeaderVariant>("meta").ok().unwrap().unwrap();
+                                LockView::from_container(&window, &container_path, &meta.0).upcast()
                             }
                             "container_new_view" => {
                                 ContainerNewView::new(&window).upcast()

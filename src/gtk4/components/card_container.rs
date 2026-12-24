@@ -3,7 +3,7 @@ use gio::glib::{Variant, VariantDict};
 use gtk4::{Builder, Button, Image, Label, ListBoxRow};
 use gtk4::prelude::{ActionableExt, ToVariant};
 use uv_format::FileSystem;
-use crate::storage::filesystem::HeaderVariant;
+use crate::storage::header::HeaderVariant;
 use crate::utils::storage_calc::format_size;
 
 #[derive(Clone)]
