@@ -53,7 +53,7 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
                     }).await {
                         Ok(Ok(container)) => {
                             window.stack.pop_stack();
-                            window.stack.push_to_stack(ContainerView::from_container(&window, container).upcast());
+                            window.stack.push_to_stack(ContainerView::from_container_async(&window, container).await.upcast());
                         }
                         Ok(Err(e)) => {
                             eprintln!("Failed to open container: {}", e);

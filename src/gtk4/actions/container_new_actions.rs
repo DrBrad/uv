@@ -70,7 +70,7 @@ pub fn register_container_new_actions(window: &MainWindow, container_new_view: &
                     match fs {
                         Ok(container) => {
                             window.stack.pop_stack();
-                            window.stack.push_to_stack(ContainerView::from_container(&window, container).upcast());
+                            window.stack.push_to_stack(ContainerView::from_container_async(&window, container).await.upcast());
                         }
                         Err(e) => {
                             eprintln!("Failed to create container: {}", e);

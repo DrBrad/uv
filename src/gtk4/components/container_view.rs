@@ -27,7 +27,7 @@ pub struct ContainerView {
 
 impl ContainerView {
 
-    pub fn from_container(window: &MainWindow, fs: FileSystem) -> Self {
+    pub async fn from_container_async(window: &MainWindow, fs: FileSystem) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/container_view.ui");
 
         let provider = CssProvider::new();
@@ -53,16 +53,14 @@ impl ContainerView {
         //activity_pane.set_child_shrink(content_pane.upcast_ref::<Container>(), false);
         //activity_pane.set_child_resize(content_pane.upcast_ref::<Container>(), true);
 
-        let db = gtk4::glib::MainContext::default().block_on(async {
-            if !fs.directory_exists("database").await.expect("Couldn't check if database directory exists.") {
-                fs.create_dir_all("database").await.expect("Couldn't create database directory.");
-            }
+        if !fs.directory_exists("database").await.expect("Couldn't check if database directory exists.") {
+            fs.create_dir_all("database").await.expect("Couldn't create database directory.");
+        }
 
-            ContainerDatabase::open(
-                fs.clone(),
-                "database/main.sqlite",
-            ).await.expect("Failed to open database.")
-        });
+        let db = ContainerDatabase::open(
+            fs.clone(),
+            "database/main.sqlite",
+        ).await.expect("Failed to open database.");
 
         let fs = Rc::new(RefCell::new(fs));
         let db = Rc::new(RefCell::new(db));
