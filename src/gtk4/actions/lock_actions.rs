@@ -8,7 +8,6 @@ use gio::prelude::ActionMapExt;
 use gio::{SimpleAction, SimpleActionGroup};
 use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
 use gtk4::glib;
-use uv_format::FileSystem;
 use crate::storage::container::open_container;
 
 pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
@@ -60,24 +59,6 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
                             eprintln!("Failed to open container: {}", e);
                         }
                     }
-
-                    /*
-                    match gio::spawn_blocking(move || {
-                        open_container(Path::new(&container_path), Some(form_password.as_str()))
-                    }).await {
-                        Ok(Ok((fs, db))) => {
-                            window.stack.pop_stack();
-                            window.stack.push_to_stack(ContainerView::from_container(&window, fs, db).await.upcast());
-                        }
-                        Ok(Err(e)) => {
-                            eprintln!("Failed to open container: {}", e);
-                        }
-                        Err(_) => {
-                            eprintln!("Background thread panicked");
-                        }
-                    }*/
-
-                    //form_submit.set_sensitive(true);
                 }
             });
         }

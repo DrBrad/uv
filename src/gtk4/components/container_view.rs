@@ -10,6 +10,7 @@ use gtk4::prelude::{Cast, StaticType, WidgetExt};
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget};
 use std::cell::RefCell;
 use std::rc::Rc;
+use gio::glib;
 use uv_format::FileSystem;
 use crate::gtk4::actions::container_actions::register_container_stack_actions;
 
@@ -70,11 +71,18 @@ impl ContainerView {
                     return false;
                 };
 
-                for file in files.files() {
-                    if let Some(path) = file.path() {
-                        write_media(&path, &*fs.borrow(), &mut *db.borrow_mut());
+                glib::spawn_future_local({
+                    let fs = fs.clone();
+                    let db = db.clone();
+                    async move {
+                        for file in files.files() {
+                            if let Some(path) = file.path() {
+                                println!("STARTING WRITING MEDIA");
+                                println!("{:?}", write_media(&path, &*fs.borrow(), &mut *db.borrow_mut()).await);
+                            }
+                        }
                     }
-                }
+                });
 
                 true
             }
