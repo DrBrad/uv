@@ -1,6 +1,7 @@
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex};
 use gstreamer::prelude::ObjectExt;
 use gstreamer_video::gst;
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label, FlowBox, ScrolledWindow, glib, EditableLabel};
@@ -26,7 +27,7 @@ pub struct MediaView {
 
 impl MediaView {
 
-    pub fn from_media(media: &Media, fs: &Rc<RefCell<FileSystem>>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
+    pub fn from_media(media: &Media, fs: &Rc<FileSystem>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/media_view.ui");
 
         let provider = CssProvider::new();
@@ -50,12 +51,12 @@ impl MediaView {
         match media.media_type_id {
             Some(media_type) => {
                 let media_view = if media_type.is_video() {
-                    let video_view = VideoView::from_media(&media, &*fs.borrow()).root;
+                    let video_view = VideoView::from_media(&media, &fs).root;
                     media_view.prepend(&video_view);
                     video_view
 
                 } else {
-                    let image_view = ImageView::from_media(&media, &*fs.borrow()).root;
+                    let image_view = ImageView::from_media(&media, &fs).root;
                     media_view.prepend(&image_view);
                     image_view
                 };
@@ -91,6 +92,8 @@ impl MediaView {
             .expect("Couldn't find 'title' in media_view.ui");
         title.set_text(&media.title);
 
+        let context = glib::MainContext::default();
+
         title.connect_editing_notify({
             let media = media.clone();
             let db = db.clone();
@@ -103,10 +106,10 @@ impl MediaView {
                 let mut media_input = MediaInput::from(&media);
                 media_input.title = title.text().to_string();
 
-                let db = db.clone();
+                let mut db = db.clone();
                 let media_id = media.id;
 
-                glib::spawn_future_local(async move {
+                context.spawn_local(async move {
                     if let Err(e) = db.borrow().update_media(media_id, &media_input) {
                         eprintln!("Failed to update database: {}", e);
                         return;
@@ -216,7 +219,7 @@ impl MediaView {
                 }
 
                 for person in &media.people {
-                    people_list.append(&CardPerson::from_person(person, &*fs.borrow()).root);
+                    people_list.append(&CardPerson::from_person(person, &fs).root);
                 }
             }
             Ok(None) => {

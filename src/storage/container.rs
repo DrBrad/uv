@@ -1,7 +1,10 @@
 use std::fs;
 use std::error::Error;
+use std::future::poll_fn;
 use std::path::Path;
-
+use std::sync::{Arc, Mutex};
+use std::task::Poll;
+use gtk4::glib;
 use crate::media::thumbnail::{image_thumbnail, video_thumbnail};
 use crate::models::media::{MediaInput, MediaType};
 use crate::storage::database::container_database::ContainerDatabase;
@@ -20,9 +23,7 @@ pub async fn create_container(
         (algorithm) => FileSystem::create(format!("{}/{}.uv", CONTAINER_PATH, title.to_lowercase()), &title, password, algorithm),
     }?;
 
-    if !fs.directory_exists("database").await.expect("Couldn't check if database directory exists.") {
-        fs.create_dir_all("database").await.expect("Couldn't create database directory.");
-    }
+    fs.create_dir_all("database").await.expect("Couldn't create database directory.");
 
     let db = ContainerDatabase::open(
         fs.clone(),
@@ -38,9 +39,7 @@ pub async fn open_container(
 ) -> Result<(FileSystem, ContainerDatabase), Box<dyn Error>> {
     let fs = FileSystem::open(&container_path, password)?;
 
-    if !fs.directory_exists("database").await.expect("Couldn't check if database directory exists.") {
-        fs.create_dir_all("database").await.expect("Couldn't create database directory.");
-    }
+    fs.create_dir_all("database").await.expect("Couldn't create database directory.");
 
     let db = ContainerDatabase::open(
         fs.clone(),
@@ -55,7 +54,6 @@ pub async fn write_media(
     fs: &FileSystem,
     db: &mut ContainerDatabase,
 ) -> Result<(), Box<dyn Error>> {
-    // Create directories if they do not already exist.
     fs.create_dir_all("media").await?;
     fs.create_dir_all(".thumbnails").await?;
 

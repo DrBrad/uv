@@ -1,6 +1,7 @@
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex};
 use gio::glib;
 use gio::glib::{Variant, VariantDict};
 use gstreamer::prelude::ObjectExt;
@@ -29,7 +30,7 @@ pub struct PersonView {
 
 impl PersonView {
 
-    pub fn from_person(person: &Person, fs: &Rc<RefCell<FileSystem>>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
+    pub fn from_person(person: &Person, fs: &Rc<FileSystem>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/person_view.ui");
 
         let provider = CssProvider::new();
@@ -68,14 +69,16 @@ impl PersonView {
         image.set_paintable(thumbnail.paintable().as_ref());
         */
 
-        glib::spawn_future_local({
+        let context = glib::MainContext::default();
+
+        context.spawn_local({
             let fs = fs.clone();
             let image = image.clone();
             let thumbnail = person.thumbnail.clone();
             async move {
                 let thumbnail = match &thumbnail {
                     Some(thumbnail) => {
-                        match fs.borrow().read_file(&format!(".thumbnails/{}", thumbnail)).await {
+                        match fs.read_file(&format!(".thumbnails/{}", thumbnail)).await {
                             Ok(buf) => Self::create_picture(&buf),
                             Err(e) => {
                                 eprintln!("{}", e);

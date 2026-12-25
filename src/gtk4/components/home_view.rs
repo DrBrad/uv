@@ -7,6 +7,7 @@ use gtk4::prelude::{AdjustmentExt, BoxExt, ButtonExt, Cast, WidgetExt};
 use gtk4::{Builder, Button, CssProvider, FlowBox, Label, Overlay, Picture, ScrolledWindow, Widget, gdk, glib, style_context_add_provider_for_display};
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex, RwLock};
 use uv_format::FileSystem;
 use crate::gtk4::components::card_media::CardMedia;
 use crate::gtk4::components::card_person::CardPerson;
@@ -16,13 +17,13 @@ pub struct HomeView {
     pub people_list: gtk4::Box,
     pub people_scroll: ScrolledWindow,
     pub media_grid: FlowBox,
-    pub fs: Rc<RefCell<FileSystem>>,
+    pub fs: Rc<FileSystem>,
     pub db: Rc<RefCell<ContainerDatabase>>,
 }
 
 impl HomeView {
     
-    pub fn new(fs: &Rc<RefCell<FileSystem>>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
+    pub fn new(fs: &Rc<FileSystem>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/home_view.ui");
 
         let provider = CssProvider::new();
@@ -91,7 +92,7 @@ impl HomeView {
                 }
 
                 for person in &people {
-                    people_list.append(&CardPerson::from_person(person, &*fs.borrow()).root);
+                    people_list.append(&CardPerson::from_person(person, &fs).root);
                 }
             }
             Err(e) => {
@@ -107,7 +108,7 @@ impl HomeView {
 
                 for item in &page.items {
                     media_grid.insert(
-                        &CardMedia::from_person(item, &*fs.borrow()).root,
+                        &CardMedia::from_person(item, &fs).root,
                         -1
                     );
                 }

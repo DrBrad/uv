@@ -7,10 +7,11 @@ use crate::storage::database::container_database::ContainerDatabase;
 use gio::prelude::FileExt;
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{Cast, StaticType, WidgetExt};
-use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget};
+use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget, glib};
 use std::cell::RefCell;
 use std::rc::Rc;
-use gio::glib;
+use std::sync::{Arc, Mutex};
+use gstreamer::context;
 use uv_format::FileSystem;
 use crate::gtk4::actions::container_actions::register_container_stack_actions;
 
@@ -20,7 +21,7 @@ pub struct ContainerView {
     //pub show_title_bar: Box<dyn Fn(bool)>,
     pub root: gtk4::Box,
     pub stack: Stack,
-    pub fs: Rc<RefCell<FileSystem>>,
+    pub fs: Rc<FileSystem>,
     pub db: Rc<RefCell<ContainerDatabase>>,
     //pub sidebar: Rc<RefCell<Option<SidebarView>>>,
     //pub event_listener: Option<RefCell<u32>>
@@ -54,7 +55,7 @@ impl ContainerView {
         //activity_pane.set_child_shrink(content_pane.upcast_ref::<Container>(), false);
         //activity_pane.set_child_resize(content_pane.upcast_ref::<Container>(), true);
 
-        let fs = Rc::new(RefCell::new(fs));
+        let fs = Rc::new(fs);
         let db = Rc::new(RefCell::new(db));
 
 
@@ -62,6 +63,8 @@ impl ContainerView {
             gdk::FileList::static_type(),
             gdk::DragAction::COPY,
         );
+
+        let context = glib::MainContext::default();
 
         drop_target.connect_drop({
             let fs = fs.clone();
@@ -71,14 +74,19 @@ impl ContainerView {
                     return false;
                 };
 
-                glib::spawn_future_local({
+                context.spawn_local({
                     let fs = fs.clone();
                     let db = db.clone();
                     async move {
+                        println!("Database locked");
+
                         for file in files.files() {
                             if let Some(path) = file.path() {
-                                println!("STARTING WRITING MEDIA");
-                                println!("{:?}", write_media(&path, &*fs.borrow(), &mut *db.borrow_mut()).await);
+
+                                match write_media(&path, &fs, &mut *db.borrow_mut()).await {
+                                    Ok(()) => println!("Successfully wrote media"),
+                                    Err(err) => eprintln!("Failed to write media: {}", err),
+                                }
                             }
                         }
                     }

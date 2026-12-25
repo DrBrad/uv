@@ -43,7 +43,8 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
         move |action, _| {
             form_submit.set_sensitive(false);
 
-            glib::spawn_future_local({
+            let context = glib::MainContext::ref_thread_default();
+            context.spawn_local({
                 let window = window.clone();
                 let form_submit = form_submit.clone();
                 let form_password = form_password.text().to_string();

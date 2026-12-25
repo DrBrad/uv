@@ -64,7 +64,8 @@ pub fn register_container_new_actions(window: &MainWindow, container_new_view: &
                 }
             }
 
-            glib::spawn_future_local({
+            let context = glib::MainContext::ref_thread_default();
+            context.spawn_local({
                 let window = window.clone();
                 let form_submit = form_submit.clone();
                 async move {
