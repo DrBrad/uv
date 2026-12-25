@@ -27,7 +27,7 @@ pub struct ContainerView {
 
 impl ContainerView {
 
-    pub async fn from_container_async(window: &MainWindow, fs: FileSystem) -> Self {
+    pub fn from_container(window: &MainWindow, fs: FileSystem, db: ContainerDatabase) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/container_view.ui");
 
         let provider = CssProvider::new();
@@ -52,15 +52,6 @@ impl ContainerView {
 
         //activity_pane.set_child_shrink(content_pane.upcast_ref::<Container>(), false);
         //activity_pane.set_child_resize(content_pane.upcast_ref::<Container>(), true);
-
-        if !fs.directory_exists("database").await.expect("Couldn't check if database directory exists.") {
-            fs.create_dir_all("database").await.expect("Couldn't create database directory.");
-        }
-
-        let db = ContainerDatabase::open(
-            fs.clone(),
-            "database/main.sqlite",
-        ).await.expect("Failed to open database.");
 
         let fs = Rc::new(RefCell::new(fs));
         let db = Rc::new(RefCell::new(db));

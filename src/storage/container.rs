@@ -7,7 +7,48 @@ use crate::models::media::{MediaInput, MediaType};
 use crate::storage::database::container_database::ContainerDatabase;
 use crate::utils::sha256::SHA256;
 
-use uv_format::FileSystem;
+use uv_format::{EncryptionAlgorithm, FileSystem};
+use crate::CONTAINER_PATH;
+
+pub async fn create_container(
+    title: &str,
+    password: Option<&str>,
+    algorithm: EncryptionAlgorithm,
+) -> Result<(FileSystem, ContainerDatabase), Box<dyn Error>> {
+    let fs = match algorithm {
+        EncryptionAlgorithm::None => FileSystem::create_unencrypted(format!("{}/{}.uv", CONTAINER_PATH, title.to_lowercase()), &title),
+        (algorithm) => FileSystem::create(format!("{}/{}.uv", CONTAINER_PATH, title.to_lowercase()), &title, password, algorithm),
+    }?;
+
+    if !fs.directory_exists("database").await.expect("Couldn't check if database directory exists.") {
+        fs.create_dir_all("database").await.expect("Couldn't create database directory.");
+    }
+
+    let db = ContainerDatabase::open(
+        fs.clone(),
+        "database/main.sqlite",
+    ).await.expect("Failed to open database.");
+
+    Ok((fs, db))
+}
+
+pub async fn open_container(
+    container_path: &Path,
+    password: Option<&str>,
+) -> Result<(FileSystem, ContainerDatabase), Box<dyn Error>> {
+    let fs = FileSystem::open(&container_path, password)?;
+
+    if !fs.directory_exists("database").await.expect("Couldn't check if database directory exists.") {
+        fs.create_dir_all("database").await.expect("Couldn't create database directory.");
+    }
+
+    let db = ContainerDatabase::open(
+        fs.clone(),
+        "database/main.sqlite",
+    ).await.expect("Failed to open database.");
+
+    Ok((fs, db))
+}
 
 pub async fn write_media(
     path: &Path,

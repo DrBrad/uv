@@ -9,6 +9,7 @@ use gtk4::glib;
 use uv_format::{EncryptionAlgorithm, FileSystem};
 use crate::CONTAINER_PATH;
 use crate::gtk4::components::container_new_view::ContainerNewView;
+use crate::storage::container::create_container;
 
 pub fn register_container_new_actions(window: &MainWindow, container_new_view: &ContainerNewView) {
     let actions = SimpleActionGroup::new();
@@ -45,6 +46,12 @@ pub fn register_container_new_actions(window: &MainWindow, container_new_view: &
         move |action, _| {
             form_submit.set_sensitive(false);
 
+            let form_title = form_title.text().to_string();
+            if form_title.is_empty() {
+                form_submit.set_sensitive(true);
+                return;
+            }
+
             let form_algorithm = EncryptionAlgorithm::try_from(form_algorithm.selected() as u8).unwrap();
             let form_password = form_password.text().to_string();
 
@@ -59,25 +66,21 @@ pub fn register_container_new_actions(window: &MainWindow, container_new_view: &
 
             glib::spawn_future_local({
                 let window = window.clone();
-                let form_title = form_title.text().to_string();
                 let form_submit = form_submit.clone();
                 async move {
-                    let fs = match form_algorithm {
-                        EncryptionAlgorithm::None => FileSystem::create_unencrypted(format!("{}/{}.uv", CONTAINER_PATH, form_title.to_lowercase()), &form_title),
-                        (algorithm) => FileSystem::create(format!("{}/{}.uv", CONTAINER_PATH, form_title.to_lowercase()), &form_title, Some(&form_password), algorithm),
-                    };
-
-                    match fs {
-                        Ok(container) => {
+                    match match form_algorithm {
+                        EncryptionAlgorithm::None => create_container(&form_title, Some(&form_password), form_algorithm),
+                        _ => create_container(&form_title, None, form_algorithm)
+                    }.await {
+                        Ok((fs, db)) => {
                             window.stack.pop_stack();
-                            window.stack.push_to_stack(ContainerView::from_container_async(&window, container).await.upcast());
+                            window.stack.push_to_stack(ContainerView::from_container(&window, fs, db).upcast());
                         }
                         Err(e) => {
+                            form_submit.set_sensitive(true);
                             eprintln!("Failed to create container: {}", e);
                         }
                     }
-
-                    form_submit.set_sensitive(true);
                 }
             });
         }

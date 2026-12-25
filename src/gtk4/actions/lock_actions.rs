@@ -1,3 +1,4 @@
+use std::path::Path;
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
@@ -8,6 +9,7 @@ use gio::{SimpleAction, SimpleActionGroup};
 use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
 use gtk4::glib;
 use uv_format::FileSystem;
+use crate::storage::container::open_container;
 
 pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
     let actions = SimpleActionGroup::new();
@@ -48,12 +50,24 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
                 let form_password = form_password.text().to_string();
                 let container_path = container_path.clone();
                 async move {
-                    match gio::spawn_blocking(move || {
-                        FileSystem::open(&container_path, Some(&form_password))
-                    }).await {
-                        Ok(Ok(container)) => {
+                    match open_container(Path::new(&container_path), Some(form_password.as_str())).await {
+                        Ok((fs, db)) => {
                             window.stack.pop_stack();
-                            window.stack.push_to_stack(ContainerView::from_container_async(&window, container).await.upcast());
+                            window.stack.push_to_stack(ContainerView::from_container(&window, fs, db).upcast());
+                        }
+                        Err(e) => {
+                            form_submit.set_sensitive(true);
+                            eprintln!("Failed to open container: {}", e);
+                        }
+                    }
+
+                    /*
+                    match gio::spawn_blocking(move || {
+                        open_container(Path::new(&container_path), Some(form_password.as_str()))
+                    }).await {
+                        Ok(Ok((fs, db))) => {
+                            window.stack.pop_stack();
+                            window.stack.push_to_stack(ContainerView::from_container(&window, fs, db).await.upcast());
                         }
                         Ok(Err(e)) => {
                             eprintln!("Failed to open container: {}", e);
@@ -61,8 +75,9 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
                         Err(_) => {
                             eprintln!("Background thread panicked");
                         }
-                    }
-                    form_submit.set_sensitive(true);
+                    }*/
+
+                    //form_submit.set_sensitive(true);
                 }
             });
         }
