@@ -10,22 +10,22 @@ use uv_format::FileSystem;
 use crate::models::media::Media;
 
 #[derive(Clone)]
-pub struct CardMedia {
+pub struct MediaCard {
     pub root: Button,
     pub image: Picture
 }
 
-impl CardMedia {
+impl MediaCard {
 
     pub fn from_person(media: &Media, fs: &FileSystem) -> Self {
-        let builder = Builder::from_resource("/com/uv/rust/res/ui/card_media.ui");
+        let builder = Builder::from_resource("/com/uv/rust/res/ui/media_card.ui");
         let root: Button = builder
             .object("root")
-            .expect("Couldn't find 'root' in card_media.ui");
+            .expect("Couldn't find 'root' in media_card.ui");
 
         let image: Picture = builder
             .object("image")
-            .expect("Couldn't find 'image' in card_media.ui");
+            .expect("Couldn't find 'image' in media_card.ui");
 
 
         glib::spawn_future_local({

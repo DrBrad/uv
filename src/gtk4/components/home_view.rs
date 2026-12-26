@@ -9,9 +9,9 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, RwLock};
 use uv_format::FileSystem;
-use crate::gtk4::components::card_media::CardMedia;
-use crate::gtk4::components::card_person::CardPerson;
-use crate::gtk4::components::card_person_new::CardPersonNew;
+use crate::gtk4::components::media_card::MediaCard;
+use crate::gtk4::components::person_card::PersonCard;
+use crate::gtk4::components::person_new_card::PersonNewCard;
 
 pub struct HomeView {
     pub root: gtk4::Box,
@@ -84,7 +84,7 @@ impl HomeView {
             }
         });
 
-        people_list.append(&CardPersonNew::new().root);
+        people_list.append(&PersonNewCard::new().root);
 
         match db.borrow().get_random_people(5) {
             Ok(people) => {
@@ -95,7 +95,7 @@ impl HomeView {
                 */
 
                 for person in &people {
-                    people_list.append(&CardPerson::from_person(person, &fs).root);
+                    people_list.append(&PersonCard::from_person(person, &fs).root);
                 }
             }
             Err(e) => {
@@ -113,7 +113,7 @@ impl HomeView {
 
                 for item in &page.items {
                     media_grid.insert(
-                        &CardMedia::from_person(item, &fs).root,
+                        &MediaCard::from_person(item, &fs).root,
                         -1
                     );
                 }

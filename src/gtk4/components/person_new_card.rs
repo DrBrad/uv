@@ -8,17 +8,17 @@ use gtk4::gdk::Texture;
 use gtk4::prelude::{ActionableExt, ButtonExt, WidgetExt};
 
 #[derive(Clone)]
-pub struct CardPersonNew {
+pub struct PersonNewCard {
     pub root: Button
 }
 
-impl CardPersonNew {
+impl PersonNewCard {
 
     pub fn new() -> Self {
-        let builder = Builder::from_resource("/com/uv/rust/res/ui/card_person_new.ui");
+        let builder = Builder::from_resource("/com/uv/rust/res/ui/person_new_card.ui");
         let root: Button = builder
             .object("root")
-            .expect("Couldn't find 'root' in card_person_new.ui");
+            .expect("Couldn't find 'root' in person_new_card.ui");
 
         /*
         let dict = VariantDict::new(None);

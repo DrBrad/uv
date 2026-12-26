@@ -13,7 +13,7 @@ use std::rc::Rc;
 use crate::models::person::Person;
 
 #[derive(Clone)]
-pub struct PersonNewView {
+pub struct PersonNewPopup {
     //pub show_capture_bar: Option<Rc<RefCell<dyn Fn(bool)>>>,
     //pub show_title_bar: Box<dyn Fn(bool)>,
     pub root: gtk4::Box,
@@ -21,10 +21,10 @@ pub struct PersonNewView {
     //pub event_listener: Option<RefCell<u32>>
 }
 
-impl PersonNewView {
+impl PersonNewPopup {
 
     pub fn new() -> Self {
-        let builder = Builder::from_resource("/com/uv/rust/res/ui/person_new_view.ui");
+        let builder = Builder::from_resource("/com/uv/rust/res/ui/person_new_popup.ui");
 
         let provider = CssProvider::new();
         provider.load_from_resource("/com/uv/rust/res/ui/form.css");
@@ -32,11 +32,11 @@ impl PersonNewView {
 
         let root: gtk4::Box = builder
             .object("root")
-            .expect("Couldn't find 'root' in person_new_view.ui");
+            .expect("Couldn't find 'root' in person_new_popup.ui");
 
         let form_fname: Entry = builder
             .object("form_fname")
-            .expect("Couldn't find 'form_fname' in person_new_view.ui");
+            .expect("Couldn't find 'form_fname' in person_new_popup.ui");
 
         Self {
             //show_title_bar,
@@ -45,20 +45,5 @@ impl PersonNewView {
             //sidebar,
             //event_listener
         }
-    }
-}
-
-impl Stackable for PersonNewView {
-
-    fn get_name(&self) -> String {
-        String::from("person_new_view")
-    }
-
-    fn get_root(&self) -> &Widget {
-        self.root.upcast_ref()
-    }
-
-    fn upcast(self) -> Box<dyn Stackable> {
-        Box::new(self)
     }
 }

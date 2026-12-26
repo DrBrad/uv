@@ -5,7 +5,7 @@
     <object class="GtkButton" id="root">
         <property name="visible">True</property>
         <property name="width-request">100</property>
-        <property name="action-name">container.popup</property>
+        <property name="action-name">container.popup_open</property>
 
         <child>
             <object class="GtkBox">

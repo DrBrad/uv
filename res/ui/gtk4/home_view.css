@@ -61,21 +61,3 @@
     padding: 4px 6px;
     font-size: 12px;
 }
-
-
-
-.popup_layer {
-    background-color: rgba(0, 0, 0, 0.60);
-}
-
-.popup {
-    background-color: @theme_bg_color;
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-}
-
-.popup_title {
-    font-size: 18px;
-    font-weight: bold;
-}

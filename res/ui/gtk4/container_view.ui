@@ -165,16 +165,20 @@
 
                         <child>
                             <object class="GtkBox" id="popup_container">
-                                <property name="hexpand">True</property>
+                                <property name="width-request">600</property>
                                 <property name="vexpand">True</property>
                                 <property name="halign">center</property>
                                 <property name="valign">center</property>
                                 <property name="orientation">vertical</property>
+
+                                <style>
+                                    <class name="popup" />
+                                </style>
                             </object>
                         </child>
 
                         <style>
-                            <class name="popup_layer"/>
+                            <class name="popup_layer" />
                         </style>
                     </object>
                 </child>

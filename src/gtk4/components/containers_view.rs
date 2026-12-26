@@ -9,8 +9,8 @@ use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, ButtonExt, Cast, ListBoxRowExt, StyleContextExt, WidgetExt};
 use crate::CONTAINER_PATH;
-use crate::gtk4::components::card_container::CardContainer;
-use crate::gtk4::components::card_container_new::CardContainerNew;
+use crate::gtk4::components::container_card::ContainerCard;
+use crate::gtk4::components::container_new_card::ContainerNewCard;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
 
@@ -35,7 +35,7 @@ impl ContainersView {
             .object("containers_list")
             .expect("Couldn't find 'containers_list' in containers_view.ui");
 
-        containers_list.append(&CardContainerNew::new().root);
+        containers_list.append(&ContainerNewCard::new().root);
 
         match fs::read_dir(CONTAINER_PATH) {
             Ok(entries) => {
@@ -47,7 +47,7 @@ impl ContainersView {
                             if file_path.is_file() && file_path.extension()
                                     .and_then(|ext| ext.to_str())
                                     .is_some_and(|ext| ext.eq_ignore_ascii_case("uv")) {
-                                containers_list.append(&CardContainer::from_path(&file_path.display().to_string()).root);
+                                containers_list.append(&ContainerCard::from_path(&file_path.display().to_string()).root);
                             }
                         }
                         Err(e) => {

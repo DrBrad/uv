@@ -10,9 +10,10 @@ use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, AdjustmentExt, BoxExt, ButtonExt, Cast, EditableExt, MediaStreamExt, StyleContextExt, WidgetExt};
 use gstreamer::prelude::ElementExt;
 use uv_format::FileSystem;
-use crate::gtk4::components::card_person::CardPerson;
+use crate::gtk4::components::person_card::PersonCard;
 use crate::gtk4::components::image_view::ImageView;
 use crate::gtk4::components::inter::stackable::Stackable;
+use crate::gtk4::components::person_new_card::PersonNewCard;
 use crate::gtk4::components::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::models::media::{Media, MediaInput, MediaType};
@@ -187,12 +188,10 @@ impl MediaView {
                     categories.append(&button);
                 }
 
-                while let Some(child) = people_list.first_child() {
-                    people_list.remove(&child);
-                }
+                people_list.append(&PersonNewCard::new().root);
 
                 for person in &media.people {
-                    people_list.append(&CardPerson::from_person(person, &fs).root);
+                    people_list.append(&PersonCard::from_person(person, &fs).root);
                 }
             }
             Ok(None) => {
