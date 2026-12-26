@@ -12,6 +12,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use gstreamer::context;
+use rusqlite::fallible_iterator::FallibleIterator;
 use uv_format::FileSystem;
 use crate::gtk4::actions::container_actions::register_container_stack_actions;
 use crate::gtk4::components::inter::popup_manager::PopupManager;
@@ -126,7 +127,7 @@ impl ContainerView {
 
 
         window.title_bar.icon.set_visible(true);
-        //window.title_bar.name.set_label(&fs.borrow().title().expect("Failed to get container name."));
+        window.title_bar.name.set_label(&fs.header().title);
         window.title_bar.name.set_visible(true);
 
 
