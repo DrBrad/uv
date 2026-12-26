@@ -3,15 +3,17 @@ use std::path::{Path, PathBuf};
 use gtk4::gio::{File, SimpleAction};
 use gtk4::glib::{VariantDict, VariantTy};
 use gtk4::prelude::{ActionMapExt, Cast, FileChooserExt, FileChooserExtManual, FileExt, GtkWindowExt, ListModelExt, NativeDialogExt, StyleContextExt, WidgetExt};
-use gtk4::{AboutDialog, FileChooserAction, FileChooserNative, ResponseType, Stack, StackPage, Widget, Window};
+use gtk4::{glib, AboutDialog, FileChooserAction, FileChooserNative, ResponseType, Stack, StackPage, Widget, Window};
 use gtk4::gdk::Texture;
 use gtk4::glib::clone::Downgrade;
 use uv_format::FileSystem;
 use crate::gtk4::components::container_new_view::ContainerNewView;
+use crate::gtk4::components::container_view::ContainerView;
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
 use crate::gtk4::windows::main_window::MainWindow;
+use crate::storage::container::open_container;
 use crate::storage::header::HeaderVariant;
 
 pub fn register_window_actions(window: &MainWindow) {
@@ -99,19 +101,37 @@ pub fn register_stack_actions(window: &MainWindow) {
             if let Some(param) = param {
                 if let Some(dict) = param.get::<VariantDict>() {
                     if let Some(name) = dict.lookup::<String>("name").ok().unwrap() {
-                        let view = match name.as_str() {
+                        match name.as_str() {
                             "lock_view" => {
                                 let container_path = dict.lookup::<String>("path").ok().unwrap().unwrap();
                                 let meta = dict.lookup::<HeaderVariant>("meta").ok().unwrap().unwrap();
-                                LockView::from_container(&window, &container_path, &meta.0).upcast()
+                                window.stack.push_to_stack(LockView::from_container(&window, &container_path, &meta.0).upcast());
+                            }
+                            "container_view" => {
+                                let container_path = dict.lookup::<String>("path").ok().unwrap().unwrap();
+
+                                let context = glib::MainContext::ref_thread_default();
+                                context.spawn_local({
+                                    let window = window.clone();
+                                    async move {
+                                        match open_container(Path::new(&container_path), None).await {
+                                            Ok((fs, db)) => {
+                                                window.stack.push_to_stack(ContainerView::from_container(&window, fs, db).upcast());
+                                            }
+                                            Err(e) => {
+                                                eprintln!("Failed to open container: {}", e);
+                                            }
+                                        }
+                                    }
+                                });
                             }
                             "container_new_view" => {
-                                ContainerNewView::new(&window).upcast()
+                                window.stack.push_to_stack(ContainerNewView::new(&window).upcast());
                             }
                             _ => unimplemented!()
-                        };
+                        }
 
-                        window.stack.push_to_stack(view);
+                        //window.stack.push_to_stack(view);
                     }
                 }
             }

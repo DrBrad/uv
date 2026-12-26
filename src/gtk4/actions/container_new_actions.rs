@@ -69,9 +69,10 @@ pub fn register_container_new_actions(window: &MainWindow, container_new_view: &
                 let window = window.clone();
                 let form_submit = form_submit.clone();
                 async move {
-                    match match form_algorithm {
-                        EncryptionAlgorithm::None => create_container(&form_title, Some(&form_password), form_algorithm),
-                        _ => create_container(&form_title, None, form_algorithm)
+                    match if form_algorithm.is_encrypted() {
+                        create_container(&form_title, Some(&form_password), form_algorithm)
+                    } else {
+                        create_container(&form_title, None, form_algorithm)
                     }.await {
                         Ok((fs, db)) => {
                             window.stack.pop_stack();
