@@ -102,12 +102,13 @@
 }
 
 .form_submit:disabled {
-    background-color: @background_secondary;
+    background-color: @card_active;
 }
 
 .form_cancel {
     all: unset;
     padding: 15px 0;
+    border-radius: 10px;
     font-weight: normal;
     color: @text_secondary;
     font-size: 14px;
@@ -115,6 +116,11 @@
 
 .form_cancel:hover {
     color: @secondary;
+}
+
+.form_cancel:focus, .form_submit:focus {
+    outline: 1px solid @secondary;
+    outline-offset: -1px;
 }
 
 .form_dropdown > button {

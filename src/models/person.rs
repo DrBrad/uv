@@ -13,9 +13,10 @@ use rusqlite::types::{
 };
 use crate::models::media::MediaType;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(i64)]
 pub enum Race {
+    #[default]
     White = 1,
     Hispanic = 2,
     Asian = 3,
@@ -82,9 +83,10 @@ impl FromVariant for Race {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(i64)]
 pub enum HairColor {
+    #[default]
     Brunette = 1,
     Brown = 2,
     Blonde = 3,

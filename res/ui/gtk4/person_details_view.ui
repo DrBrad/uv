@@ -109,6 +109,7 @@
                                 <property name="visible">True</property>
                                 <property name="hexpand">True</property>
                                 <property name="placeholder_text">Age</property>
+                                <property name="input-purpose">digits</property>
                                 <property name="height-request">32</property>
                                 <style>
                                     <class name="form_entry" />

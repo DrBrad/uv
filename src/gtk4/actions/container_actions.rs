@@ -60,6 +60,7 @@ pub fn register_container_actions(container_view: &ContainerView) {
     action.connect_activate({
         let container_view = container_view.clone();
         move |_, param| {
+            container_view.popup_manager.close();
             let Some(param) = param else {
                 return;
             };
@@ -123,30 +124,31 @@ pub fn register_container_actions(container_view: &ContainerView) {
         let action = SimpleAction::new(name, None);
 
         action.connect_activate({
-            let stack = container_view.stack.clone();
+            let container_view = container_view.clone();
 
             move |_, _| {
+                container_view.popup_manager.close();
                 let handled = match name {
-                    "back" => stack.back_page(),
-                    "next" => stack.next_page(),
+                    "back" => container_view.stack.back_page(),
+                    "next" => container_view.stack.next_page(),
                     _ => false,
                 };
 
                 if !handled {
                     let fallback = match name {
                         "back" => true,
-                        "next" => stack.page_count() == 1,
+                        "next" => container_view.stack.page_count() == 1,
                         _ => false,
                     };
 
                     if fallback {
-                        let _ = stack.activate_action(&format!("win.stack_{name}"), None);
+                        let _ = container_view.stack.activate_action(&format!("win.stack_{name}"), None);
 
                         return;
                     }
                 }
 
-                let _ = stack.activate_action("container.update_navigation", None);
+                let _ = container_view.stack.activate_action("container.update_navigation", None);
             }
         });
 
