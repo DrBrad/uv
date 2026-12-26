@@ -1,13 +1,14 @@
+use std::path::Path;
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
 use crate::gtk4::components::container_view::ContainerView;
 use crate::gtk4::windows::main_window::MainWindow;
-use crate::storage::filesystem::FileSystem;
 use gio::prelude::ActionMapExt;
 use gio::{SimpleAction, SimpleActionGroup};
 use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
 use gtk4::glib;
+use crate::storage::container::open_container;
 
 pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
     let actions = SimpleActionGroup::new();
@@ -42,31 +43,23 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
         move |action, _| {
             form_submit.set_sensitive(false);
 
-            glib::spawn_future_local({
+            let context = glib::MainContext::ref_thread_default();
+            context.spawn_local({
                 let window = window.clone();
                 let form_submit = form_submit.clone();
                 let form_password = form_password.text().to_string();
                 let container_path = container_path.clone();
                 async move {
-                    println!("SUBMIT {}", form_password);
-
-                    let result = gio::spawn_blocking(move || {
-                        FileSystem::open(&container_path, &form_password)
-                    }).await;
-
-                    match result {
-                        Ok(Ok(container)) => {
+                    match open_container(Path::new(&container_path), Some(form_password.as_str())).await {
+                        Ok((fs, db)) => {
                             window.stack.pop_stack();
-                            window.stack.push_to_stack(ContainerView::from_container(&window, container).upcast());
+                            window.stack.push_to_stack(ContainerView::from_container(&window, fs, db).upcast());
                         }
-                        Ok(Err(e)) => {
+                        Err(e) => {
+                            form_submit.set_sensitive(true);
                             eprintln!("Failed to open container: {}", e);
                         }
-                        Err(_) => {
-                            eprintln!("Background thread panicked");
-                        }
                     }
-                    form_submit.set_sensitive(true);
                 }
             });
         }

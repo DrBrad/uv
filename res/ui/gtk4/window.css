@@ -205,47 +205,6 @@ window.release .bottom_bar #license {
 
 
 
-.notifications {
-    margin: 0 20px 10px 0;
-}
-
-.notification {
-    padding: 15px;
-    border-radius: 10px;
-    background-color: @background_shimmer;
-}
-
-.notification label {
-    color: @text_primary;
-    font-size: 14px;
-}
-
-.notification .notification_title {
-    font-weight: bold;
-}
-
-.notification .notification_dismiss {
-    border: 4px;
-    border-radius: 100%;
-    background-image: url('../icons/ic_dialog_close.svg');
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-.notification button {
-    min-width: 0;
-    min-height: 0;
-    padding: 4px;
-    border-radius: 6px;
-    background-color: transparent;
-    background-size: auto;
-    background-repeat: no-repeat;
-    background-position: center;
-}
-
-.notification button:hover {
-    background-color: @ripple;
-}
 
 
 

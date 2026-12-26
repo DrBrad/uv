@@ -23,6 +23,9 @@ split-debuginfo = "off"
 rustflags = ["--cfg", "profile=\"nightly\""]
 
 [dependencies]
+uv-format = "0.1.101"
+#uv-format = { path = "../uv-format" }
+
 gtk4 = { version = "0.11.5", features = ["v4_6"] }
 gio = "0.22.11"
 gstreamer = "0.25.4"

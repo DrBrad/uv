@@ -1,6 +1,7 @@
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex};
 use gio::glib;
 use gio::glib::{Variant, VariantDict};
 use gstreamer::prelude::ObjectExt;
@@ -11,6 +12,7 @@ use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, ActionableExt, BoxExt, ButtonExt, Cast, EditableExt, MediaStreamExt, StyleContextExt, WidgetExt};
 use gstreamer::prelude::ElementExt;
 use gtk4::gdk::Texture;
+use uv_format::FileSystem;
 use crate::gtk4::components::image_view::ImageView;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::person_details_view::PersonDetailsView;
@@ -19,7 +21,6 @@ use crate::gtk4::windows::main_window::MainWindow;
 use crate::models::media::{Media, MediaInput, MediaType};
 use crate::models::person::Person;
 use crate::storage::database::container_database::ContainerDatabase;
-use crate::storage::filesystem::FileSystem;
 
 pub struct PersonView {
     pub root: gtk4::Box,
@@ -29,7 +30,7 @@ pub struct PersonView {
 
 impl PersonView {
 
-    pub fn from_person(person: &Person, fs: &Rc<RefCell<FileSystem>>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
+    pub fn from_person(person: &Person, fs: &Rc<FileSystem>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/person_view.ui");
 
         let provider = CssProvider::new();
@@ -51,9 +52,10 @@ impl PersonView {
         name.set_label(&format!("{} {}", &person.first_name, person.last_name.clone().unwrap_or_default()));
 
 
+        /*
         let thumbnail = match &person.thumbnail {
             Some(thumbnail) => {
-                match fs.borrow().read_file(&format!(".thumbnails/{}", thumbnail)) {
+                match fs.borrow().read_file(&format!(".thumbnails/{}", thumbnail)).await {
                     Ok(buf) => Self::create_picture(&buf),
                     Err(e) => {
                         eprintln!("{}", e);
@@ -65,6 +67,34 @@ impl PersonView {
         };
 
         image.set_paintable(thumbnail.paintable().as_ref());
+        */
+
+        let context = glib::MainContext::default();
+
+        context.spawn_local({
+            let fs = fs.clone();
+            let image = image.clone();
+            let thumbnail = person.thumbnail.clone();
+            async move {
+                let thumbnail = match &thumbnail {
+                    Some(thumbnail) => {
+                        match fs.read_file(&format!(".thumbnails/{}", thumbnail)).await {
+                            Ok(buf) => Self::create_picture(&buf),
+                            Err(e) => {
+                                eprintln!("{}", e);
+                                Self::create_picture(&[])
+                            }
+                        }
+                    }
+                    None => Self::create_picture(&[]),
+                };
+
+                image.set_paintable(thumbnail.paintable().as_ref());
+            }
+        });
+
+
+
 
 
         let person_stack: Stack = builder

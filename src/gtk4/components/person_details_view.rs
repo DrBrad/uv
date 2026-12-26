@@ -4,14 +4,12 @@ use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::storage::container::write_media;
 use crate::storage::database::container_database::ContainerDatabase;
-use crate::storage::filesystem::FileSystem;
 use gio::prelude::FileExt;
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{Cast, EditableExt, StaticType, WidgetExt};
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget, Entry};
 use std::cell::RefCell;
 use std::rc::Rc;
-use crate::gtk4::actions::container_actions::register_container_stack_actions;
 use crate::models::person::Person;
 
 #[derive(Clone)]

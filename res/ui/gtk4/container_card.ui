@@ -35,7 +35,8 @@
                         </child>
 
                         <child>
-                            <object class="GtkImage">
+                            <object class="GtkImage" id="lock">
+                                <property name="visible">False</property>
                                 <property name="icon-name">lock-symbolic</property>
                                 <property name="pixel-size">16</property>
                             </object>

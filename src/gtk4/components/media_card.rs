@@ -3,48 +3,47 @@ use std::rc::Rc;
 use gio::glib;
 use gio::glib::{Variant, VariantDict};
 use gio::prelude::ActionGroupExt;
-use crate::storage::filesystem::FileSystem;
 use gtk4::{Builder, Button, Image, Label, ListBoxRow, Picture};
 use gtk4::gdk::Texture;
 use gtk4::prelude::{ActionableExt, ButtonExt, ToVariant, WidgetExt};
+use uv_format::FileSystem;
 use crate::models::media::Media;
 
 #[derive(Clone)]
-pub struct CardMedia {
+pub struct MediaCard {
     pub root: Button,
     pub image: Picture
 }
 
-impl CardMedia {
+impl MediaCard {
 
     pub fn from_person(media: &Media, fs: &FileSystem) -> Self {
-        let builder = Builder::from_resource("/com/uv/rust/res/ui/card_media.ui");
+        let builder = Builder::from_resource("/com/uv/rust/res/ui/media_card.ui");
         let root: Button = builder
             .object("root")
-            .expect("Couldn't find 'root' in card_media.ui");
+            .expect("Couldn't find 'root' in media_card.ui");
 
         let image: Picture = builder
             .object("image")
-            .expect("Couldn't find 'image' in card_media.ui");
-
-        let indicator: gtk4::Box = builder
-            .object("indicator")
-            .expect("Couldn't find 'indicator' in card_media.ui");
-
-        let duration: Label = builder
-            .object("duration")
-            .expect("Couldn't find 'duration' in card_media.ui");
+            .expect("Couldn't find 'image' in media_card.ui");
 
 
-        let thumbnail = match fs.read_file(&format!(".thumbnails/{}", media.file)) {
-            Ok(buf) => Self::create_picture(&buf),
-            Err(e) => {
-                eprintln!("{}", e);
-                Self::create_picture(&[])
+        glib::spawn_future_local({
+            let fs = fs.clone();
+            let image = image.clone();
+            let thumbnail = media.file.clone();
+            async move {
+                let thumbnail = match fs.read_file(&format!(".thumbnails/{}", thumbnail)).await {
+                    Ok(buf) => Self::create_picture(&buf),
+                    Err(e) => {
+                        eprintln!("{}", e);
+                        Self::create_picture(&[])
+                    }
+                };
+
+                image.set_paintable(thumbnail.paintable().as_ref());
             }
-        };
-
-        image.set_paintable(thumbnail.paintable().as_ref());
+        });
 
 
         /*

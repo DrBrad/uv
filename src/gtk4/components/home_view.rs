@@ -2,27 +2,29 @@ use crate::gtk4::components::inter::stackable::Stackable;
 use crate::models::media::Media;
 use crate::models::person::Person;
 use crate::storage::database::container_database::{ContainerDatabase, Page};
-use crate::storage::filesystem::FileSystem;
 use gtk4::gdk::Texture;
-use gtk4::prelude::{AdjustmentExt, BoxExt, ButtonExt, Cast, WidgetExt};
+use gtk4::prelude::{AdjustmentExt, BoxExt, ButtonExt, Cast, WidgetExt, WidgetExtManual};
 use gtk4::{Builder, Button, CssProvider, FlowBox, Label, Overlay, Picture, ScrolledWindow, Widget, gdk, glib, style_context_add_provider_for_display};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use crate::gtk4::components::card_media::CardMedia;
-use crate::gtk4::components::card_person::CardPerson;
+use std::sync::{Arc, Mutex, RwLock};
+use uv_format::FileSystem;
+use crate::gtk4::components::media_card::MediaCard;
+use crate::gtk4::components::person_card::PersonCard;
+use crate::gtk4::components::person_new_card::PersonNewCard;
 
 pub struct HomeView {
     pub root: gtk4::Box,
     pub people_list: gtk4::Box,
     pub people_scroll: ScrolledWindow,
     pub media_grid: FlowBox,
-    pub fs: Rc<RefCell<FileSystem>>,
+    pub fs: Rc<FileSystem>,
     pub db: Rc<RefCell<ContainerDatabase>>,
 }
 
 impl HomeView {
     
-    pub fn new(fs: &Rc<RefCell<FileSystem>>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
+    pub fn new(fs: &Rc<FileSystem>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/home_view.ui");
 
         let provider = CssProvider::new();
@@ -44,8 +46,6 @@ impl HomeView {
         let media_grid: FlowBox = builder
             .object("media_grid")
             .expect("Couldn't find 'media_grid' in home_view.ui");
-
-
 
         let previous: Button =
             builder.object("people_previous")
@@ -84,14 +84,18 @@ impl HomeView {
             }
         });
 
+        people_list.append(&PersonNewCard::new().root);
+
         match db.borrow().get_random_people(5) {
             Ok(people) => {
+                /*
                 while let Some(child) = people_list.first_child() {
                     people_list.remove(&child);
                 }
+                */
 
                 for person in &people {
-                    people_list.append(&CardPerson::from_person(person, &*fs.borrow()).root);
+                    people_list.append(&PersonCard::from_person(person, &fs).root);
                 }
             }
             Err(e) => {
@@ -101,13 +105,15 @@ impl HomeView {
 
         match db.borrow().get_media_page(0, 50) {
             Ok(page) => {
+                /*
                 while let Some(child) = media_grid.first_child() {
                     media_grid.remove(&child);
                 }
+                */
 
                 for item in &page.items {
                     media_grid.insert(
-                        &CardMedia::from_person(item, &*fs.borrow()).root,
+                        &MediaCard::from_person(item, &fs).root,
                         -1
                     );
                 }

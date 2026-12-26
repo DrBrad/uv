@@ -3,51 +3,58 @@ use std::rc::Rc;
 use gio::glib;
 use gio::glib::{Variant, VariantDict};
 use gio::prelude::ToVariant;
-use crate::storage::filesystem::FileSystem;
 use gtk4::{Builder, Button, Image, Label, ListBoxRow, Picture};
 use gtk4::gdk::Texture;
 use gtk4::prelude::{ActionableExt, ButtonExt, WidgetExt};
+use uv_format::FileSystem;
 use crate::models::person::Person;
 
 #[derive(Clone)]
-pub struct CardPerson {
+pub struct PersonCard {
     pub root: Button,
     pub image: Picture,
     pub name: Label
 }
 
-impl CardPerson {
+impl PersonCard {
 
     pub fn from_person(person: &Person, fs: &FileSystem) -> Self {
-        let builder = Builder::from_resource("/com/uv/rust/res/ui/card_person.ui");
+        let builder = Builder::from_resource("/com/uv/rust/res/ui/person_card.ui");
         let root: Button = builder
             .object("root")
-            .expect("Couldn't find 'root' in card_person.ui");
+            .expect("Couldn't find 'root' in person_card.ui");
 
         let image: Picture = builder
             .object("image")
-            .expect("Couldn't find 'image' in card_person.ui");
+            .expect("Couldn't find 'image' in person_card.ui");
 
         let name: Label = builder
             .object("name")
-            .expect("Couldn't find 'name' in card_person.ui");
+            .expect("Couldn't find 'name' in person_card.ui");
 
         name.set_label(&format!("{} {}", &person.first_name, person.last_name.clone().unwrap_or_default()));
 
-        let thumbnail = match &person.thumbnail {
-            Some(thumbnail) => {
-                match fs.read_file(&format!(".thumbnails/{}", thumbnail)) {
-                    Ok(buf) => Self::create_picture(&buf),
-                    Err(e) => {
-                        eprintln!("{}", e);
-                        Self::create_picture(&[])
+        glib::spawn_future_local({
+            let fs = fs.clone();
+            let image = image.clone();
+            let thumbnail = person.thumbnail.clone();
+            async move {
+                let thumbnail = match &thumbnail {
+                    Some(thumbnail) => {
+                        match fs.read_file(&format!(".thumbnails/{}", thumbnail)).await {
+                            Ok(buf) => Self::create_picture(&buf),
+                            Err(e) => {
+                                eprintln!("{}", e);
+                                Self::create_picture(&[])
+                            }
+                        }
                     }
-                }
-            }
-            None => Self::create_picture(&[])
-        };
+                    None => Self::create_picture(&[]),
+                };
 
-        image.set_paintable(thumbnail.paintable().as_ref());
+                image.set_paintable(thumbnail.paintable().as_ref());
+            }
+        });
 
         let dict = VariantDict::new(None);
         dict.insert_value("name", &Variant::from("person_view"));

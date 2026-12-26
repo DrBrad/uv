@@ -11,10 +11,10 @@ use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, BoxExt, ButtonExt, Cast, MediaStreamExt, StyleContextExt, WidgetExt};
 use gstreamer::prelude::ElementExt;
 use gstreamer_app::{AppSrc, AppSrcCallbacks, AppStreamType};
+use uv_format::FileSystem;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::models::media::Media;
-use crate::storage::filesystem::FileSystem;
 
 pub struct VideoView {
     pub root: gtk4::Box,
@@ -61,12 +61,13 @@ impl VideoView {
         ).unwrap();
         */
 
+        /*
         configure_filesystem_source(
             &pipeline,
             &fs,
             &format!("media/{}", media.file),
         ).expect("Failed to configure filesystem source");
-
+        */
 
         //pipeline.set_property("uri", uri);
         match pipeline.set_state(gst::State::Playing) {
@@ -110,7 +111,7 @@ impl Stackable for VideoView {
     }
 }
 
-
+/*
 pub fn configure_filesystem_source(
     pipeline: &gst::Element,
     fs: &FileSystem,
@@ -239,4 +240,4 @@ pub fn configure_filesystem_source(
     pipeline.set_property("uri", "appsrc://");
 
     Ok(())
-}
+}*/

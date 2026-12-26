@@ -1,6 +1,7 @@
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex};
 use gstreamer::prelude::ObjectExt;
 use gstreamer_video::gst;
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label, FlowBox, ScrolledWindow, glib, EditableLabel};
@@ -8,14 +9,15 @@ use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, AdjustmentExt, BoxExt, ButtonExt, Cast, EditableExt, MediaStreamExt, StyleContextExt, WidgetExt};
 use gstreamer::prelude::ElementExt;
-use crate::gtk4::components::card_person::CardPerson;
+use uv_format::FileSystem;
+use crate::gtk4::components::person_card::PersonCard;
 use crate::gtk4::components::image_view::ImageView;
 use crate::gtk4::components::inter::stackable::Stackable;
+use crate::gtk4::components::person_new_card::PersonNewCard;
 use crate::gtk4::components::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::models::media::{Media, MediaInput, MediaType};
 use crate::storage::database::container_database::ContainerDatabase;
-use crate::storage::filesystem::FileSystem;
 
 pub struct MediaView {
     pub root: gtk4::Box,
@@ -26,7 +28,7 @@ pub struct MediaView {
 
 impl MediaView {
 
-    pub fn from_media(media: &Media, fs: &Rc<RefCell<FileSystem>>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
+    pub fn from_media(media: &Media, fs: &Rc<FileSystem>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/media_view.ui");
 
         let provider = CssProvider::new();
@@ -49,39 +51,12 @@ impl MediaView {
 
         match media.media_type_id {
             Some(media_type) => {
-                let media_view = if media_type.is_video() {
-                    let video_view = VideoView::from_media(&media, &*fs.borrow()).root;
-                    media_view.prepend(&video_view);
-                    video_view
+                if media_type.is_video() {
+                    media_view.prepend(&VideoView::from_media(&media, &fs).root);
 
                 } else {
-                    let image_view = ImageView::from_media(&media, &*fs.borrow()).root;
-                    media_view.prepend(&image_view);
-                    image_view
-                };
-
-                let adjustment = media_scroll_layout.vadjustment();
-
-                adjustment.connect_page_size_notify({
-                    move |adjustment| {
-                        let height = (adjustment.page_size() * 0.85).round() as i32;
-
-                        if height <= 0 || media_view.height_request() == height {
-                            return;
-                        }
-
-                        glib::idle_add_local_once({
-                            let media_view = media_view.clone();
-                            let media_scroll_layout = media_scroll_layout.clone();
-                            move || {
-                                media_view.set_height_request(height);
-
-                                media_view.queue_resize();
-                                media_scroll_layout.queue_resize();
-                            }
-                        });
-                    }
-                });
+                    media_view.prepend(&ImageView::from_media(&media, &fs).root);
+                }
             }
             None => {}
         }
@@ -91,17 +66,33 @@ impl MediaView {
             .expect("Couldn't find 'title' in media_view.ui");
         title.set_text(&media.title);
 
+        let context = glib::MainContext::default();
+
         title.connect_editing_notify({
             let media = media.clone();
             let db = db.clone();
 
             move |title| {
-                if !title.is_editing() {
-                    let mut media_input = MediaInput::from(&media);
-                    media_input.title = title.text().to_string();
-                    db.borrow().update_media(media.id, &media_input).expect("Failed to update database.");;
-                    db.borrow_mut().save().expect("Unable to save database.");
+                if title.is_editing() {
+                    return;
                 }
+
+                let mut media_input = MediaInput::from(&media);
+                media_input.title = title.text().to_string();
+
+                let mut db = db.clone();
+                let media_id = media.id;
+
+                context.spawn_local(async move {
+                    if let Err(e) = db.borrow().update_media(media_id, &media_input) {
+                        eprintln!("Failed to update database: {}", e);
+                        return;
+                    }
+
+                    if let Err(e) = db.borrow_mut().save().await {
+                        eprintln!("Unable to save database: {}", e);
+                    }
+                });
             }
         });
 
@@ -197,12 +188,10 @@ impl MediaView {
                     categories.append(&button);
                 }
 
-                while let Some(child) = people_list.first_child() {
-                    people_list.remove(&child);
-                }
+                people_list.append(&PersonNewCard::new().root);
 
                 for person in &media.people {
-                    people_list.append(&CardPerson::from_person(person, &*fs.borrow()).root);
+                    people_list.append(&PersonCard::from_person(person, &fs).root);
                 }
             }
             Ok(None) => {

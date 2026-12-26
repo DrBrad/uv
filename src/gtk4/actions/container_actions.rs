@@ -2,7 +2,6 @@ use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
 use crate::gtk4::components::container_view::ContainerView;
 use crate::gtk4::windows::main_window::MainWindow;
-use crate::storage::filesystem::FileSystem;
 use gio::prelude::{ActionMapExt, Cast, ListModelExt};
 use gio::{SimpleAction, SimpleActionGroup};
 use gio::glib::{VariantDict, VariantTy};
@@ -10,14 +9,16 @@ use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, ToVariant, WidgetExt};
 use gtk4::StackPage;
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::media_view::MediaView;
+use crate::gtk4::components::person_new_popup::PersonNewPopup;
 use crate::gtk4::components::person_view::PersonView;
 use crate::models::media::Media;
 use crate::models::person::Person;
 
-pub fn register_container_actions(window: &MainWindow) {
+pub fn register_container_actions(container_view: &ContainerView) {
     let actions = SimpleActionGroup::new();
 
-    //main_view.root.insert_action_group("container", Some(&actions));
+    container_view.root.insert_action_group("container", Some(&actions));
+
 
 
 
@@ -34,17 +35,30 @@ pub fn register_container_actions(window: &MainWindow) {
         }
     });
     actions.add_action(&action);
-}
 
-pub fn register_container_stack_actions(container_view: &ContainerView) {
-    let actions = SimpleActionGroup::new();
+    let action = SimpleAction::new("popup_open", None);
+    action.connect_activate({
+        let container_view = container_view.clone();
+        move |_, _| {
+            container_view.popup_manager.show(&PersonNewPopup::new().root);
+        }
+    });
+    actions.add_action(&action);
 
-    container_view.root.insert_action_group("container", Some(&actions));
+
+    let action = SimpleAction::new("popup_close", None);
+    action.connect_activate({
+        let container_view = container_view.clone();
+        move |_, _| {
+            container_view.popup_manager.close();
+            container_view.popup_manager.clear();
+        }
+    });
+    actions.add_action(&action);
 
     let action = SimpleAction::new("view", Some(&VariantTy::new("a{sv}").unwrap()));
     action.connect_activate({
         let container_view = container_view.clone();
-
         move |_, param| {
             let Some(param) = param else {
                 return;

@@ -19,7 +19,6 @@ pub struct MainWindow {
     pub window: ApplicationWindow,
     pub title_bar: TitleBar,
     pub stack: Stack,
-    pub notifications: gtk4::Box,
     pub bottom_bar: BottomBar,
 }
 
@@ -124,10 +123,6 @@ impl MainWindow {
         });
         */
 
-        let notifications: gtk4::Box = builder
-            .object("notifications")
-            .expect("Failed to get the 'notifications' from window.ui");
-
         let bottom_bar = BottomBar::new();
         root.append(&bottom_bar.root);
 
@@ -155,7 +150,6 @@ impl MainWindow {
             window,
             title_bar,
             stack,
-            notifications,
             bottom_bar
         };
 
@@ -167,104 +161,6 @@ impl MainWindow {
         register_stack_actions(&_self);
 
         _self
-    }
-/*
-    pub fn push_to_stack(&self, view: Box<dyn Stackable>) {
-        let name = view.get_name();
-
-        let existing = self.stack.child_by_name(&name);
-        let target = existing.clone()
-            .or_else(|| self.stack.visible_child());
-
-        if let Some(target) = target {
-            let pages = self.stack.pages();
-
-            while pages.n_items() > 0 {
-                let page = pages.item(pages.n_items() - 1)
-                    .expect("Failed to get page")
-                    .downcast::<StackPage>()
-                    .expect("Item is not a StackPage");
-
-                let child = page.child();
-                let matched = target.eq(&child);
-
-                if matched && existing.is_none() {
-                    break;
-                }
-
-                let name = page.name().unwrap().to_string();
-
-                self.stack.remove(&child);
-
-                let removed = self.views.borrow_mut().remove(&name);
-
-                if let Some(removed) = removed {
-                    removed.on_destroy();
-                }
-
-                if matched {
-                    break;
-                }
-            }
-        }
-
-        let root = view.get_root().clone();
-
-        view.on_create();
-
-        self.views.borrow_mut().insert(name.clone(), view);
-
-        self.stack.add_named(&root, Some(&name));
-        self.stack.set_visible_child_name(&name);
-
-        self.title_bar.back.set_sensitive(
-            self.stack.pages().n_items() > 1
-        );
-
-        self.title_bar.next.set_sensitive(false);
-    }
-
-    pub fn pop_stack(&self) {
-        let pages = self.stack.pages();
-        let count = pages.n_items();
-
-        if count <= 1 {
-            return;
-        }
-
-        let page = pages.item(count - 1)
-            .expect("Failed to get page")
-            .downcast::<StackPage>()
-            .expect("Item is not a StackPage");
-
-        if let Some(current) = self.stack.visible_child() {
-            if current.eq(&page.child()) {
-                let previous = pages.item(count - 2)
-                    .expect("Failed to get previous page")
-                    .downcast::<StackPage>()
-                    .expect("Item is not a StackPage");
-
-                self.stack.set_visible_child(&previous.child());
-            }
-        }
-
-        if count <= 1 {
-            return;
-        }
-
-        let page = pages.item(count - 1)
-            .expect("Failed to get page")
-            .downcast::<StackPage>()
-            .expect("Item is not a StackPage");
-
-        let name = page.name().unwrap().to_string();
-        self.views.borrow().get(&name).unwrap().on_destroy();
-        self.views.borrow_mut().remove(&name);
-        self.stack.remove(&page.child());
-    }
-*/
-    pub fn notify(&self, _type: NotificationTypes, title: &str, description: &str) {
-        self.notifications.append(&NotificationView::new(_type, title, description).root);
     }
 }
 
