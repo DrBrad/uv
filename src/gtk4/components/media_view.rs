@@ -50,39 +50,12 @@ impl MediaView {
 
         match media.media_type_id {
             Some(media_type) => {
-                let media_view = if media_type.is_video() {
-                    let video_view = VideoView::from_media(&media, &fs).root;
-                    media_view.prepend(&video_view);
-                    video_view
+                if media_type.is_video() {
+                    media_view.prepend(&VideoView::from_media(&media, &fs).root);
 
                 } else {
-                    let image_view = ImageView::from_media(&media, &fs).root;
-                    media_view.prepend(&image_view);
-                    image_view
-                };
-
-                let adjustment = media_scroll_layout.vadjustment();
-
-                adjustment.connect_page_size_notify({
-                    move |adjustment| {
-                        let height = (adjustment.page_size() * 0.85).round() as i32;
-
-                        if height <= 0 || media_view.height_request() == height {
-                            return;
-                        }
-
-                        glib::idle_add_local_once({
-                            let media_view = media_view.clone();
-                            let media_scroll_layout = media_scroll_layout.clone();
-                            move || {
-                                media_view.set_height_request(height);
-
-                                media_view.queue_resize();
-                                media_scroll_layout.queue_resize();
-                            }
-                        });
-                    }
-                });
+                    media_view.prepend(&ImageView::from_media(&media, &fs).root);
+                }
             }
             None => {}
         }

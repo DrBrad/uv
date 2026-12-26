@@ -94,7 +94,10 @@
                         <!-- Responsive media gallery -->
                         <child>
                             <object class="GtkFlowBox" id="media_grid">
+                                <property name="orientation">horizontal</property>
                                 <property name="hexpand">True</property>
+                                <property name="vexpand">False</property>
+                                <property name="halign">fill</property>
                                 <property name="valign">start</property>
                                 <property name="homogeneous">True</property>
                                 <property name="selection-mode">none</property>
