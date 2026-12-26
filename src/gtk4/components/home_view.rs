@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex, RwLock};
 use uv_format::FileSystem;
 use crate::gtk4::components::card_media::CardMedia;
 use crate::gtk4::components::card_person::CardPerson;
+use crate::gtk4::components::card_person_new::CardPersonNew;
 
 pub struct HomeView {
     pub root: gtk4::Box,
@@ -83,11 +84,15 @@ impl HomeView {
             }
         });
 
+        people_list.append(&CardPersonNew::new().root);
+
         match db.borrow().get_random_people(5) {
             Ok(people) => {
+                /*
                 while let Some(child) = people_list.first_child() {
                     people_list.remove(&child);
                 }
+                */
 
                 for person in &people {
                     people_list.append(&CardPerson::from_person(person, &fs).root);
@@ -100,9 +105,11 @@ impl HomeView {
 
         match db.borrow().get_media_page(0, 50) {
             Ok(page) => {
+                /*
                 while let Some(child) = media_grid.first_child() {
                     media_grid.remove(&child);
                 }
+                */
 
                 for item in &page.items {
                     media_grid.insert(

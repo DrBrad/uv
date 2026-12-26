@@ -18,7 +18,7 @@
     background-color: @ripple;
 }
 
-.card_person {
+.card_person, .card_person_new {
     background: transparent;
     border: none;
     padding: 5px;
@@ -27,6 +27,12 @@
 }
 
 .card_person picture {
+    border-radius: 50%;
+    background-color: @background_secondary;
+}
+
+.card_person_new image {
+    color: @text_secondary;
     border-radius: 50%;
     background-color: @background_secondary;
 }
@@ -54,4 +60,22 @@
     border-radius: 4px;
     padding: 4px 6px;
     font-size: 12px;
+}
+
+
+
+.popup_layer {
+    background-color: rgba(0, 0, 0, 0.60);
+}
+
+.popup {
+    background-color: @theme_bg_color;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+.popup_title {
+    font-size: 18px;
+    font-weight: bold;
 }

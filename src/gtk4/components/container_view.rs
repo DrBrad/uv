@@ -14,7 +14,7 @@ use std::sync::{Arc, Mutex};
 use gstreamer::context;
 use rusqlite::fallible_iterator::FallibleIterator;
 use uv_format::FileSystem;
-use crate::gtk4::actions::container_actions::register_container_stack_actions;
+use crate::gtk4::actions::container_actions::register_container_actions;
 use crate::gtk4::components::inter::popup_manager::PopupManager;
 
 #[derive(Clone)]
@@ -143,7 +143,7 @@ impl ContainerView {
             //event_listener
         };
 
-        register_container_stack_actions(&_self);
+        register_container_actions(&_self);
 
         _self
     }

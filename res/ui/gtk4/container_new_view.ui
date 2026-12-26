@@ -8,7 +8,7 @@
         <property name="vexpand">True</property>
 
         <child>
-            <object class="GtkScrolledWindow" id="list_scroll_layout">
+            <object class="GtkScrolledWindow">
                 <property name="hexpand">True</property>
                 <property name="vexpand">True</property>
                 <property name="overlay-scrolling">True</property>

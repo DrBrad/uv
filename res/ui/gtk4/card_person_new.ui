@@ -5,7 +5,7 @@
     <object class="GtkButton" id="root">
         <property name="visible">True</property>
         <property name="width-request">100</property>
-        <property name="action-name">container.view</property>
+        <property name="action-name">container.popup</property>
 
         <child>
             <object class="GtkBox">
@@ -19,7 +19,7 @@
                         <property name="visible">True</property>
                         <property name="width-request">90</property>
                         <property name="height-request">90</property>
-                        <property name="pixel-size">24</property>
+                        <property name="pixel-size">40</property>
                         <property name="hexpand">true</property>
                         <property name="vexpand">true</property>
                         <property name="icon-name">add-symbolic</property>
@@ -38,7 +38,7 @@
         </child>
 
         <style>
-            <class name="card_person" />
+            <class name="card_person_new" />
         </style>
     </object>
 </interface>

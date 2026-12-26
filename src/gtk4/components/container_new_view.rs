@@ -9,7 +9,6 @@ use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{ActionMapExt, ButtonExt, Cast, EditableExt, EntryExt, ListBoxRowExt, ObjectExt, StyleContextExt, WidgetExt};
 use std::cell::RefCell;
 use std::rc::Rc;
-use crate::gtk4::actions::container_actions::register_container_stack_actions;
 use crate::gtk4::actions::container_new_actions::register_container_new_actions;
 
 #[derive(Clone)]

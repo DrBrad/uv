@@ -10,7 +10,6 @@ use gtk4::prelude::{Cast, EditableExt, StaticType, WidgetExt};
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget, Entry};
 use std::cell::RefCell;
 use std::rc::Rc;
-use crate::gtk4::actions::container_actions::register_container_stack_actions;
 use crate::models::person::Person;
 
 #[derive(Clone)]

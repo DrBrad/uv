@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+    <requires lib="gtk+" version="4.0"/>
+
+    <object class="GtkBox" id="root">
+        <property name="visible">True</property>
+        <property name="hexpand">True</property>
+        <property name="vexpand">True</property>
+
+        <child>
+            <object class="GtkScrolledWindow">
+                <property name="hexpand">True</property>
+                <property name="vexpand">True</property>
+                <property name="overlay-scrolling">True</property>
+                <property name="hscrollbar-policy">never</property>
+                <property name="vscrollbar-policy">automatic</property>
+
+                <child>
+                    <object class="GtkBox">
+                        <property name="visible">True</property>
+                        <property name="orientation">vertical</property>
+                        <property name="halign">center</property>
+                        <property name="valign">center</property>
+                        <property name="width-request">500</property>
+                        <property name="spacing">20</property>
+
+                        <child>
+                            <object class="GtkBox">
+                                <property name="visible">True</property>
+                                <property name="orientation">vertical</property>
+                                <property name="spacing">10</property>
+
+                                <child>
+                                    <object class="GtkLabel">
+                                        <property name="visible">True</property>
+                                        <property name="label">*First Name</property>
+                                        <property name="xalign">0.0</property>
+                                        <style>
+                                            <class name="form_entry_label" />
+                                        </style>
+                                    </object>
+                                </child>
+
+                                <child>
+                                    <object class="GtkEntry" id="form_fname">
+                                        <property name="visible">True</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="placeholder_text">First Name</property>
+                                        <property name="height-request">32</property>
+                                        <style>
+                                            <class name="form_entry" />
+                                        </style>
+                                    </object>
+                                </child>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkButton" id="form_submit">
+                                <property name="visible">True</property>
+                                <property name="hexpand">True</property>
+                                <property name="label">Create Container</property>
+                                <property name="action-name">container_new.submit</property>
+                                <style>
+                                    <class name="form_submit" />
+                                </style>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkButton">
+                                <property name="visible">True</property>
+                                <property name="label">Cancel</property>
+                                <property name="action-name">win.back</property>
+                                <style>
+                                    <class name="form_cancel" />
+                                </style>
+                            </object>
+                        </child>
+                    </object>
+                </child>
+            </object>
+        </child>
+
+        <style>
+            <class name="container_new" />
+        </style>
+    </object>
+</interface>
