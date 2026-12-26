@@ -3,9 +3,9 @@ use crate::models::media::Media;
 use crate::models::person::Person;
 use crate::storage::database::container_database::{ContainerDatabase, Page};
 use gtk4::gdk::Texture;
-use gtk4::prelude::{AdjustmentExt, BoxExt, ButtonExt, Cast, WidgetExt};
+use gtk4::prelude::{AdjustmentExt, BoxExt, ButtonExt, Cast, WidgetExt, WidgetExtManual};
 use gtk4::{Builder, Button, CssProvider, FlowBox, Label, Overlay, Picture, ScrolledWindow, Widget, gdk, glib, style_context_add_provider_for_display};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, RwLock};
 use uv_format::FileSystem;
@@ -45,8 +45,6 @@ impl HomeView {
         let media_grid: FlowBox = builder
             .object("media_grid")
             .expect("Couldn't find 'media_grid' in home_view.ui");
-
-
 
         let previous: Button =
             builder.object("people_previous")

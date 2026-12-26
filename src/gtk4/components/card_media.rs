@@ -27,14 +27,6 @@ impl CardMedia {
             .object("image")
             .expect("Couldn't find 'image' in card_media.ui");
 
-        let indicator: gtk4::Box = builder
-            .object("indicator")
-            .expect("Couldn't find 'indicator' in card_media.ui");
-
-        let duration: Label = builder
-            .object("duration")
-            .expect("Couldn't find 'duration' in card_media.ui");
-
 
         glib::spawn_future_local({
             let fs = fs.clone();

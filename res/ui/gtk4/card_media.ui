@@ -4,10 +4,7 @@
 
     <object class="GtkButton" id="root">
         <property name="visible">True</property>
-        <property name="hexpand">False</property>
-        <property name="vexpand">False</property>
-        <property name="width-request">192</property>
-        <property name="height-request">108</property>
+        <property name="hexpand">True</property>
         <property name="action-name">container.view</property>
 
         <child>
@@ -19,45 +16,11 @@
                 <property name="yalign">0.5</property>
 
                 <child>
-                    <object class="GtkOverlay">
+                    <object class="GtkPicture" id="image">
                         <property name="hexpand">True</property>
                         <property name="vexpand">True</property>
-                        <property name="overflow">hidden</property>
-
-                        <child>
-                            <object class="GtkPicture" id="image">
-                                <property name="hexpand">True</property>
-                                <property name="vexpand">True</property>
-                                <property name="can-shrink">True</property>
-                                <property name="content-fit">cover</property>
-                            </object>
-                        </child>
-
-                        <child type="overlay">
-                            <object class="GtkBox" id="indicator">
-                                <property name="visible">False</property>
-                                <property name="orientation">horizontal</property>
-                                <property name="spacing">5</property>
-                                <property name="halign">end</property>
-                                <property name="valign">end</property>
-                                <property name="margin-end">6</property>
-                                <property name="margin-bottom">6</property>
-
-                                <child>
-                                    <object class="GtkImage">
-                                        <property name="icon-name">media-playback-start-symbolic</property>
-                                    </object>
-                                </child>
-
-                                <child>
-                                    <object class="GtkLabel" id="duration"/>
-                                </child>
-
-                                <style>
-                                    <class name="video_duration"/>
-                                </style>
-                            </object>
-                        </child>
+                        <property name="can-shrink">True</property>
+                        <property name="content-fit">cover</property>
                     </object>
                 </child>
             </object>
