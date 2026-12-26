@@ -16,34 +16,10 @@
                 <property name="orientation">vertical</property>
 
                 <child>
-                    <object class="GtkOverlay">
+                    <object class="GtkStack" id="stack">
                         <property name="visible">True</property>
                         <property name="hexpand">True</property>
                         <property name="vexpand">True</property>
-
-                        <child>
-                            <object class="GtkStack" id="stack">
-                                <property name="visible">True</property>
-                                <property name="hexpand">True</property>
-                                <property name="vexpand">True</property>
-                            </object>
-                        </child>
-
-                        <child type="overlay">
-                            <object class="GtkBox" id="notifications">
-                                <property name="visible">True</property>
-                                <property name="width-request">380</property>
-                                <property name="orientation">vertical</property>
-                                <property name="vexpand">True</property>
-                                <property name="halign">end</property>
-                                <property name="valign">end</property>
-                                <property name="spacing">10</property>
-
-                                <style>
-                                    <class name="notifications" />
-                                </style>
-                            </object>
-                        </child>
                     </object>
                 </child>
             </object>

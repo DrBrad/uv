@@ -14,6 +14,7 @@ use std::sync::{Arc, Mutex};
 use gstreamer::context;
 use uv_format::FileSystem;
 use crate::gtk4::actions::container_actions::register_container_stack_actions;
+use crate::gtk4::components::inter::popup_manager::PopupManager;
 
 #[derive(Clone)]
 pub struct ContainerView {
@@ -23,6 +24,7 @@ pub struct ContainerView {
     pub stack: Stack,
     pub fs: Rc<FileSystem>,
     pub db: Rc<RefCell<ContainerDatabase>>,
+    pub popup_manager: PopupManager,
     //pub sidebar: Rc<RefCell<Option<SidebarView>>>,
     //pub event_listener: Option<RefCell<u32>>
 }
@@ -39,6 +41,8 @@ impl ContainerView {
         let root: gtk4::Box = builder
             .object("root")
             .expect("Couldn't find 'root' in container_view.ui");
+
+        let popup_manager = PopupManager::new(&builder);
 
         let stack: Stack = builder
             .object("stack")
@@ -132,7 +136,8 @@ impl ContainerView {
             root,
             stack,
             fs,
-            db
+            db,
+            popup_manager,
             //sidebar,
             //event_listener
         };
