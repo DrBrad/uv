@@ -121,7 +121,7 @@ pub fn register_container_actions(container_view: &ContainerView) {
 
     actions.add_action(&action);
 
-    for name in ["back", "next"] {
+    for name in ["back", "pop", "next"] {
         let action = SimpleAction::new(name, None);
 
         action.connect_activate({
@@ -131,13 +131,14 @@ pub fn register_container_actions(container_view: &ContainerView) {
 
                 let handled = match name {
                     "back" => container_view.stack.back_page(),
+                    "pop" => container_view.stack.pop_stack(),
                     "next" => container_view.stack.next_page(),
                     _ => false,
                 };
 
                 if !handled {
                     let fallback = match name {
-                        "back" => true,
+                        "back" | "pop" => true,
                         "next" => container_view.stack.page_count() == 1,
                         _ => false,
                     };

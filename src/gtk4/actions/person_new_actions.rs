@@ -6,6 +6,7 @@ use crate::gtk4::components::container_view::ContainerView;
 use crate::gtk4::windows::main_window::MainWindow;
 use gio::prelude::ActionMapExt;
 use gio::{SimpleAction, SimpleActionGroup};
+use gio::glib::{Variant, VariantDict};
 use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, TextBufferExt, TextViewExt, WidgetExt};
 use gtk4::glib;
 use uv_format::{EncryptionAlgorithm, FileSystem};
@@ -27,6 +28,7 @@ pub fn register_person_new_actions(person_new_view: &PersonNewView, db: &Rc<RefC
         //let popup_manager = popup_manager.clone();
         let db = db.clone();
 
+        let root = person_new_view.root.clone();
         let form_submit = person_new_view.form_submit.clone();
         let form_fname = person_new_view.form_fname.clone();
         let form_lname = person_new_view.form_lname.clone();
@@ -73,6 +75,7 @@ pub fn register_person_new_actions(person_new_view: &PersonNewView, db: &Rc<RefC
 
             glib::spawn_future_local({
                 let db = db.clone();
+                let root = root.clone();
                 async move {
                     if let Err(e) = db.borrow_mut().add_person(&person) {
                         eprintln!("Failed to update database: {}", e);
@@ -82,10 +85,10 @@ pub fn register_person_new_actions(person_new_view: &PersonNewView, db: &Rc<RefC
                     if let Err(e) = db.borrow_mut().save().await {
                         eprintln!("Unable to save database: {}", e);
                     }
+
+                    let _ = root.activate_action("win.pop", None);
                 }
             });
-
-            //form_submit.set_sensitive(true);
         }
     });
     actions.add_action(&action);

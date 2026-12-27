@@ -75,6 +75,7 @@ pub fn register_person_details_actions(person_details_view: &PersonDetailsView, 
 
             glib::spawn_future_local({
                 let db = db.clone();
+                let form_submit = form_submit.clone();
                 async move {
                     if let Err(e) = db.borrow_mut().update_person(person.id, &person_input) {
                         eprintln!("Failed to update database: {}", e);
@@ -84,10 +85,9 @@ pub fn register_person_details_actions(person_details_view: &PersonDetailsView, 
                     if let Err(e) = db.borrow_mut().save().await {
                         eprintln!("Unable to save database: {}", e);
                     }
+                    form_submit.set_sensitive(true);
                 }
             });
-
-            //form_submit.set_sensitive(true);
         }
     });
     actions.add_action(&action);

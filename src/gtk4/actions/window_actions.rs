@@ -192,7 +192,7 @@ pub fn register_stack_actions(window: &MainWindow) {
 
     window.window.add_action(&action);
 
-    for name in ["back", "next"] {
+    for name in ["back", "pop", "next"] {
         let action = SimpleAction::new(&format!("stack_{name}"), None);
 
         action.connect_activate({
@@ -201,6 +201,9 @@ pub fn register_stack_actions(window: &MainWindow) {
                 match name {
                     "back" => {
                         stack.back_page();
+                    }
+                    "pop" => {
+                        stack.pop_stack();
                     }
                     "next" => {
                         stack.next_page();
@@ -215,7 +218,7 @@ pub fn register_stack_actions(window: &MainWindow) {
         window.window.add_action(&action);
     }
 
-    for name in ["back", "next"] {
+    for name in ["back", "pop", "next"] {
         let action = SimpleAction::new(name, None);
 
         action.connect_activate({
