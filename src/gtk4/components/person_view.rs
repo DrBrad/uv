@@ -24,7 +24,7 @@ use crate::storage::database::container_database::ContainerDatabase;
 
 pub struct PersonView {
     pub root: gtk4::Box,
-    pub image: Picture,
+    pub avatar: Picture,
     pub name: Label
 }
 
@@ -41,9 +41,9 @@ impl PersonView {
             .object("root")
             .expect("Couldn't find 'root' in person_view.ui");
 
-        let image: Picture = builder
-            .object("image")
-            .expect("Couldn't find 'image' in person_view.ui");
+        let avatar: Picture = builder
+            .object("avatar")
+            .expect("Couldn't find 'avatar' in person_view.ui");
 
         let name: Label = builder
             .object("name")
@@ -73,12 +73,12 @@ impl PersonView {
 
         context.spawn_local({
             let fs = fs.clone();
-            let image = image.clone();
-            let thumbnail = person.thumbnail.clone();
+            let avatar = avatar.clone();
+            let avatar_file = person.avatar.clone();
             async move {
-                let thumbnail = match &thumbnail {
-                    Some(thumbnail) => {
-                        match fs.read_file(&format!(".thumbnails/{}", thumbnail)).await {
+                let avatar_file = match &avatar_file {
+                    Some(avatar_file) => {
+                        match fs.read_file(&format!("avatar/{}", avatar_file)).await {
                             Ok(buf) => Self::create_picture(&buf),
                             Err(e) => {
                                 eprintln!("{}", e);
@@ -89,7 +89,7 @@ impl PersonView {
                     None => Self::create_picture(&[]),
                 };
 
-                image.set_paintable(thumbnail.paintable().as_ref());
+                avatar.set_paintable(avatar_file.paintable().as_ref());
             }
         });
 
@@ -127,7 +127,7 @@ impl PersonView {
             //show_title_bar,
             //show_capture_bar: Some(show_capture_bar),
             root,
-            image,
+            avatar,
             name
             //sidebar,
             //event_listener

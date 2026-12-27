@@ -12,7 +12,7 @@ use crate::models::person::Person;
 #[derive(Clone)]
 pub struct PersonCard {
     pub root: Button,
-    pub image: Picture,
+    pub avatar: Picture,
     pub name: Label
 }
 
@@ -24,9 +24,9 @@ impl PersonCard {
             .object("root")
             .expect("Couldn't find 'root' in person_card.ui");
 
-        let image: Picture = builder
-            .object("image")
-            .expect("Couldn't find 'image' in person_card.ui");
+        let avatar: Picture = builder
+            .object("avatar")
+            .expect("Couldn't find 'avatar' in person_card.ui");
 
         let name: Label = builder
             .object("name")
@@ -36,12 +36,12 @@ impl PersonCard {
 
         glib::spawn_future_local({
             let fs = fs.clone();
-            let image = image.clone();
-            let thumbnail = person.thumbnail.clone();
+            let avatar = avatar.clone();
+            let avatar_file = person.avatar.clone();
             async move {
-                let thumbnail = match &thumbnail {
-                    Some(thumbnail) => {
-                        match fs.read_file(&format!(".thumbnails/{}", thumbnail)).await {
+                let avatar_file = match &avatar_file {
+                    Some(avatar_file) => {
+                        match fs.read_file(&format!("avatars/{}", avatar_file)).await {
                             Ok(buf) => Self::create_picture(&buf),
                             Err(e) => {
                                 eprintln!("{}", e);
@@ -52,7 +52,7 @@ impl PersonCard {
                     None => Self::create_picture(&[]),
                 };
 
-                image.set_paintable(thumbnail.paintable().as_ref());
+                avatar.set_paintable(avatar_file.paintable().as_ref());
             }
         });
 
@@ -65,7 +65,7 @@ impl PersonCard {
 
         Self {
             root,
-            image,
+            avatar,
             name
         }
     }

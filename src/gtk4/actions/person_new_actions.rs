@@ -67,7 +67,7 @@ pub fn register_person_new_actions(person_new_view: &PersonNewView, db: &Rc<RefC
                 first_name,
                 last_name: optional_text(&form_lname.text()),
                 age: form_age.text().trim().parse::<i64>().ok(),
-                thumbnail: None,
+                avatar: None,
                 notes,
                 race_id,
                 hair_color_id,

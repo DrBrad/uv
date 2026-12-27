@@ -41,7 +41,7 @@ pub fn register_container_actions(container_view: &ContainerView) {
         let container_view = container_view.clone();
         move |_, _| {
             container_view.popup_manager.clear();
-            //container_view.popup_manager.show(&PersonNewPopup::new(&container_view).root);
+            //container_view.popup_manager.show(&PersonNewView::new(&container_view.db).root);
         }
     });
     actions.add_action(&action);

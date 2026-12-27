@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+    <requires lib="gtk+" version="4.0"/>
+
+    <object class="GtkBox" id="root">
+        <property name="visible">True</property>
+        <property name="hexpand">true</property>
+        <property name="vexpand">true</property>
+        <property name="orientation">vertical</property>
+
+        <child>
+            <object class="GtkLabel">
+                <property name="label">Edit profile picture</property>
+                <style>
+                    <class name="popup_title" />
+                </style>
+            </object>
+        </child>
+
+        <child>
+            <object class="GtkLabel">
+                <property name="label">Drag the image to reposition it.</property>
+                <style>
+                    <class name="popup_description"/>
+                </style>
+            </object>
+        </child>
+
+        <child>
+            <object class="GtkDrawingArea" id="avatar">
+                <property name="content-width">280</property>
+                <property name="content-height">280</property>
+                <property name="halign">center</property>
+                <property name="valign">center</property>
+            </object>
+        </child>
+
+        <child>
+            <object class="GtkBox">
+                <property name="orientation">horizontal</property>
+                <property name="spacing">10</property>
+
+                <child>
+                    <object class="GtkImage">
+                        <property name="icon-name">zoom-out-symbolic</property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkScale" id="form_zoom">
+                        <property name="hexpand">True</property>
+                        <property name="draw-value">False</property>
+                        <property name="orientation">horizontal</property>
+
+                        <property name="adjustment">
+                            <object class="GtkAdjustment">
+                                <property name="lower">1</property>
+                                <property name="upper">4</property>
+                                <property name="value">1</property>
+                                <property name="step-increment">0.01</property>
+                            </object>
+                        </property>
+                    </object>
+                </child>
+
+                <child>
+                    <object class="GtkImage">
+                        <property name="icon-name">zoom-in-symbolic</property>
+                    </object>
+                </child>
+            </object>
+        </child>
+
+        <child>
+            <object class="GtkButton" id="form_submit">
+                <property name="visible">True</property>
+                <property name="hexpand">True</property>
+                <property name="label">Save Picture</property>
+                <property name="action-name">person_new.submit</property>
+                <style>
+                    <class name="form_submit" />
+                </style>
+            </object>
+        </child>
+
+        <child>
+            <object class="GtkButton">
+                <property name="visible">True</property>
+                <property name="label">Cancel</property>
+                <property name="action-name">container.popup_close</property>
+                <style>
+                    <class name="form_cancel" />
+                </style>
+            </object>
+        </child>
+
+        <style>
+            <class name="person_avatar_edit" />
+        </style>
+    </object>
+</interface>

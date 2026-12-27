@@ -57,6 +57,11 @@
 }
 
 .popup_title {
+    color: @text_primary;
     font-size: 18px;
     font-weight: bold;
+}
+
+.popup_description {
+    color: @text_secondary;
 }

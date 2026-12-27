@@ -8,9 +8,23 @@
     border-radius: 10px;
 }
 
-.person_image {
+.person_avatar {
     border-radius: 50%;
     background-color: @background_secondary;
+}
+
+.person_avatar_edit {
+    all: unset;
+    border-radius: 50%;
+    background-color: @background;
+}
+
+.person_avatar_edit:hover {
+    background-color: @card_hover;
+}
+
+.person_avatar_edit:active image {
+    color: @primary;
 }
 
 .person_tabs {

@@ -15,7 +15,7 @@
                 <property name="halign">center</property>
 
                 <child>
-                    <object class="GtkPicture" id="image">
+                    <object class="GtkPicture" id="avatar">
                         <property name="visible">True</property>
                         <property name="width-request">90</property>
                         <property name="height-request">90</property>
