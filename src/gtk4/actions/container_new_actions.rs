@@ -46,11 +46,10 @@ pub fn register_container_new_actions(window: &MainWindow, container_new_view: &
         move |_, _| {
             form_submit.set_sensitive(false);
 
-            let form_title = form_title.text().to_string();
-            if form_title.is_empty() {
+            let Some(form_title) = optional_text(&form_title.text()) else {
                 form_submit.set_sensitive(true);
                 return;
-            }
+            };
 
             let form_algorithm = EncryptionAlgorithm::try_from(form_algorithm.selected() as u8).unwrap();
             let form_password = form_password.text().to_string();
@@ -88,4 +87,9 @@ pub fn register_container_new_actions(window: &MainWindow, container_new_view: &
         }
     });
     actions.add_action(&action);
+}
+
+fn optional_text(text: &str) -> Option<String> {
+    let text = text.trim();
+    (!text.is_empty()).then(|| text.to_owned())
 }
