@@ -33,6 +33,11 @@
     border-radius: 0;
 }
 
+.title_bar {
+    min-height: 40px;
+    padding: 0 8px;
+}
+
 .window_controls {
     padding: 0;
 }
@@ -42,75 +47,51 @@
     min-height: 16px;
     padding: 12px 15px;
     border-radius: 0;
-    background-color: transparent;
-    background-size: auto;
-    background-repeat: no-repeat;
-    background-position: center;
+    background: transparent;
 }
 
 .window_controls button:hover {
-    background-color: @ripple;
+    background-color: rgba(255, 255, 255, 0.15);
 }
 
 .window_controls .close:hover {
     background-color: #e81123;
 }
 
-.window_controls .minimize {
-    background-image: url('../icons/ic_minimize_focus.svg');
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-.window_controls .maximize {
-    background-image: url('../icons/ic_maximize_focus.svg');
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-window.maximized .window_controls .maximize {
-    background-image: url('../icons/ic_unmaximize_focus.svg');
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-.window_controls .close {
-    background-image: url('../icons/ic_close_focus.svg');
-    background-position: center;
-    background-repeat: no-repeat;
+.window_controls .minimize, .window_controls .maximize, window.maximized .window_controls .maximize, .window_controls .close {
+    color: #ffffff;
 }
 
 
 
 .main_window:backdrop .window_controls .minimize {
-    background-image: url('../icons/ic_minimize.svg');
+    color: #858789;
 }
 
 .main_window:backdrop .window_controls .minimize:hover {
-    background-image: url('../icons/ic_minimize_focus.svg');
+    color: #ffffff;
 }
 
 .main_window:backdrop .window_controls .maximize {
-    background-image: url('../icons/ic_maximize.svg');
+    color: #858789;
 }
 
 .main_window:backdrop .window_controls .maximize:hover {
-    background-image: url('../icons/ic_maximize_focus.svg');
+    color: #ffffff;
 }
 
 .main_window.maximized:backdrop .window_controls .maximize {
-    background-image: url('../icons/ic_unmaximize.svg');
+    color: #858789;
 }
 
 .main_window.maximized:backdrop .window_controls .maximize:hover {
-    background-image: url('../icons/ic_unmaximize_focus.svg');
+    color: #ffffff;
 }
 
 .main_window:backdrop .window_controls .close {
-    background-image: url('../icons/ic_close.svg');
+    color: #858789;
 }
 
 .main_window:backdrop .window_controls .close:hover {
-    background-image: url('../icons/ic_close_focus.svg');
+    color: #ffffff;
 }
-

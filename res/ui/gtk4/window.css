@@ -25,13 +25,6 @@ windowhandle {
     min-height: 40px;
 }
 
-
-.title_bar {
-    min-height: 40px;
-    padding: 0 8px;
-    /*background: linear-gradient(90deg, @background 0%, @primary 20%, @background 40%);*/
-}
-
 .main_window.maximized {
     border-left: none;
     border-right: none;

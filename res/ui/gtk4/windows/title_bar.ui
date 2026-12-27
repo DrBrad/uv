@@ -101,12 +101,15 @@
                         <property name="height-request">40</property>
                     </object>
                 </child>
+
+                <style>
+                    <class name="title_bar" />
+                </style>
             </object>
         </child>
 
         <child>
             <object class="GtkBox">
-                <property name="name">window_controls</property>
                 <property name="visible">True</property>
                 <property name="orientation">horizontal</property>
 
@@ -114,7 +117,12 @@
                     <object class="GtkButton" id="minimize">
                         <property name="tooltip-text">Minimize</property>
                         <property name="visible">True</property>
+                        <property name="icon-name">window-minimize-symbolic</property>
                         <property name="action-name">win.minimize</property>
+
+                        <style>
+                            <class name="minimize" />
+                        </style>
                     </object>
                 </child>
 
@@ -122,7 +130,12 @@
                     <object class="GtkButton" id="maximize">
                         <property name="tooltip-text">Restore</property>
                         <property name="visible">True</property>
+                        <property name="icon-name">window-maximize-symbolic</property>
                         <property name="action-name">win.maximize</property>
+
+                        <style>
+                            <class name="maximize" />
+                        </style>
                     </object>
                 </child>
 
@@ -130,12 +143,17 @@
                     <object class="GtkButton" id="close">
                         <property name="tooltip-text">Close</property>
                         <property name="visible">True</property>
+                        <property name="icon-name">window-close-symbolic</property>
                         <property name="action-name">app.quit</property>
+
+                        <style>
+                            <class name="close" />
+                        </style>
                     </object>
                 </child>
 
                 <style>
-                    <class name="title_bar" />
+                    <class name="window_controls" />
                 </style>
             </object>
         </child>

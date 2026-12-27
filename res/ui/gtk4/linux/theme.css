@@ -39,3 +39,8 @@ windowhandle {
 .header {
     padding: 0 8px 0 0;
 }
+
+.title_bar {
+    min-height: 40px;
+    padding: 0 8px;
+}
