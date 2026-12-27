@@ -1,3 +1,5 @@
+extern crate core;
+
 mod utils;
 mod gtk4;
 mod models;

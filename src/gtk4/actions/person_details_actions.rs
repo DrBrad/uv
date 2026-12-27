@@ -6,6 +6,7 @@ use crate::gtk4::components::container_view::ContainerView;
 use crate::gtk4::windows::main_window::MainWindow;
 use gio::prelude::ActionMapExt;
 use gio::{SimpleAction, SimpleActionGroup};
+use gio::glib::{VariantDict, VariantTy};
 use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, TextBufferExt, TextViewExt, WidgetExt};
 use gtk4::glib;
 use uv_format::{EncryptionAlgorithm, FileSystem};
@@ -14,7 +15,7 @@ use crate::gtk4::components::container_new_view::ContainerNewView;
 use crate::gtk4::components::inter::popup_manager::PopupManager;
 use crate::gtk4::components::person_details_view::PersonDetailsView;
 use crate::gtk4::components::person_new_view::PersonNewView;
-use crate::models::person::{HairColor, PersonInput, Race};
+use crate::models::person::{HairColor, Person, PersonInput, Race};
 use crate::storage::container::create_container;
 use crate::storage::database::container_database::ContainerDatabase;
 
@@ -23,7 +24,7 @@ pub fn register_person_details_actions(person_details_view: &PersonDetailsView, 
 
     person_details_view.root.insert_action_group("person_details", Some(&actions));
 
-    let action = SimpleAction::new("submit", None);
+    let action = SimpleAction::new("submit", Some(&VariantTy::new("a{sv}").unwrap()));
     action.connect_activate({
         let db = db.clone();
 
@@ -35,9 +36,23 @@ pub fn register_person_details_actions(person_details_view: &PersonDetailsView, 
         let form_hair_color = person_details_view.form_hair_color.clone();
         let form_notes = person_details_view.form_notes.clone();
 
-        let person = person_details_view.person.clone();
-        move |_, _| {
+        move |_, param| {
             form_submit.set_sensitive(false);
+
+            let Some(param) = param else {
+                form_submit.set_sensitive(true);
+                return;
+            };
+
+            let Some(dict) = param.get::<VariantDict>() else {
+                form_submit.set_sensitive(true);
+                return;
+            };
+
+            let Ok(Some(person)) = dict.lookup::<Person>("person") else {
+                form_submit.set_sensitive(true);
+                return;
+            };
 
             let Some(first_name) = optional_text(&form_fname.text()) else {
                 form_submit.set_sensitive(true);
@@ -79,6 +94,7 @@ pub fn register_person_details_actions(person_details_view: &PersonDetailsView, 
                 async move {
                     if let Err(e) = db.borrow_mut().update_person(person.id, &person_input) {
                         eprintln!("Failed to update database: {}", e);
+                        form_submit.set_sensitive(true);
                         return;
                     }
 

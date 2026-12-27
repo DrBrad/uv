@@ -4,12 +4,13 @@ use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::storage::container::write_media;
 use crate::storage::database::container_database::ContainerDatabase;
-use gio::prelude::FileExt;
+use gio::prelude::{FileExt, ToVariant};
 use gtk4::glib::property::PropertyGet;
-use gtk4::prelude::{Cast, EditableExt, StaticType, TextViewExt, WidgetExt, TextBufferExt};
+use gtk4::prelude::{Cast, EditableExt, StaticType, TextViewExt, WidgetExt, TextBufferExt, ActionableExt};
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget, Entry, DropDown, TextView};
 use std::cell::RefCell;
 use std::rc::Rc;
+use gio::glib::{Variant, VariantDict};
 use uv_format::FileSystem;
 use crate::gtk4::actions::person_details_actions::register_person_details_actions;
 use crate::models::person::Person;
@@ -24,7 +25,6 @@ pub struct PersonDetailsView {
     pub form_hair_color: DropDown,
     pub form_notes: TextView,
     pub form_submit: Button,
-    pub person: Person,
 }
 
 impl PersonDetailsView {
@@ -80,6 +80,12 @@ impl PersonDetailsView {
             .object("form_submit")
             .expect("Couldn't find 'form_submit' in person_new_view.ui");
 
+        let dict = VariantDict::new(None);
+        dict.insert_value("person", &person.to_variant());
+        let params = dict.end();
+
+        form_submit.set_action_target_value(Some(&params));
+
         let _self = Self {
             root,
             form_fname,
@@ -89,7 +95,6 @@ impl PersonDetailsView {
             form_hair_color,
             form_notes,
             form_submit,
-            person: person.clone(),
         };
 
         register_person_details_actions(&_self, db);

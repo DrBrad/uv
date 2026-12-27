@@ -4,6 +4,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use gio::glib;
 use gio::glib::{Variant, VariantDict};
+use gio::prelude::ToVariant;
 use gstreamer::prelude::ObjectExt;
 use gstreamer_video::gst;
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label, EditableLabel, Stack};
@@ -25,7 +26,7 @@ use crate::storage::database::container_database::ContainerDatabase;
 pub struct PersonView {
     pub root: gtk4::Box,
     pub avatar: Picture,
-    pub name: Label
+    pub name: Label,
 }
 
 impl PersonView {
@@ -44,6 +45,16 @@ impl PersonView {
         let avatar: Picture = builder
             .object("avatar")
             .expect("Couldn't find 'avatar' in person_view.ui");
+
+        let avatar_edit: Button = builder
+            .object("avatar_edit")
+            .expect("Couldn't find 'avatar_edit' in person_view.ui");
+        let dict = VariantDict::new(None);
+        dict.insert_value("name", &Variant::from("person_avatar_edit_popup"));
+        dict.insert_value("person", &person.to_variant());
+        let params = dict.end();
+
+        avatar_edit.set_action_target_value(Some(&params));
 
         let name: Label = builder
             .object("name")
@@ -124,13 +135,9 @@ impl PersonView {
 
 
         Self {
-            //show_title_bar,
-            //show_capture_bar: Some(show_capture_bar),
             root,
             avatar,
-            name
-            //sidebar,
-            //event_listener
+            name,
         }
     }
 

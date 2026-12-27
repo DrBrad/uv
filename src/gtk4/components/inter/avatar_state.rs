@@ -1,0 +1,184 @@
+use gtk4::{
+    gdk_pixbuf::Pixbuf,
+    prelude::*,
+    DrawingArea,
+    GestureDrag,
+    Scale,
+};
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+struct AvatarState {
+    image: Pixbuf,
+    zoom: f64,
+    x: f64,
+    y: f64,
+    drag_x: f64,
+    drag_y: f64,
+}
+
+impl AvatarState {
+    fn scale(&self, size: f64) -> f64 {
+        let width = self.image.width() as f64;
+        let height = self.image.height() as f64;
+
+        (size / width).max(size / height) * self.zoom
+    }
+
+    fn clamp(&mut self, size: f64) {
+        let scale = self.scale(size);
+
+        let width = self.image.width() as f64 * scale;
+        let height = self.image.height() as f64 * scale;
+
+        let max_x = ((width - size) / 2.0).max(0.0);
+        let max_y = ((height - size) / 2.0).max(0.0);
+
+        self.x = self.x.clamp(-max_x, max_x);
+        self.y = self.y.clamp(-max_y, max_y);
+    }
+}
+
+#[derive(Clone)]
+pub struct AvatarEditor {
+    state: Rc<RefCell<AvatarState>>,
+    pub area: DrawingArea,
+}
+
+impl AvatarEditor {
+    pub fn new(
+        area: &DrawingArea,
+        zoom: &Scale,
+        image: Pixbuf,
+    ) -> Self {
+        let state = Rc::new(RefCell::new(AvatarState {
+            image,
+            zoom: 1.0,
+            x: 0.0,
+            y: 0.0,
+            drag_x: 0.0,
+            drag_y: 0.0,
+        }));
+
+        area.set_draw_func({
+            let state = state.clone();
+
+            move |_, cr, width, height| {
+                let size = width.min(height) as f64;
+
+                if size <= 0.0 {
+                    return;
+                }
+
+                let mut state = state.borrow_mut();
+                state.clamp(size);
+
+                let cx = width as f64 / 2.0;
+                let cy = height as f64 / 2.0;
+
+                let scale = state.scale(size);
+
+                let image_width =
+                    state.image.width() as f64 * scale;
+
+                let image_height =
+                    state.image.height() as f64 * scale;
+
+                let x = cx - image_width / 2.0 + state.x;
+                let y = cy - image_height / 2.0 + state.y;
+
+                // Circular clipping region.
+                cr.save().unwrap();
+
+                cr.arc(
+                    cx,
+                    cy,
+                    size / 2.0,
+                    0.0,
+                    std::f64::consts::TAU,
+                );
+
+                cr.clip();
+
+                // Draw image without distorting it.
+                cr.translate(x, y);
+                cr.scale(scale, scale);
+
+                cr.set_source_pixbuf(&state.image, 0.0, 0.0);
+                cr.paint().unwrap();
+
+                cr.restore().unwrap();
+            }
+        });
+
+        // Handle dragging.
+        let drag = GestureDrag::new();
+
+        drag.connect_drag_begin({
+            let state = state.clone();
+
+            move |_, _, _| {
+                let mut state = state.borrow_mut();
+
+                state.drag_x = state.x;
+                state.drag_y = state.y;
+            }
+        });
+
+        drag.connect_drag_update({
+            let state = state.clone();
+            let area = area.downgrade();
+
+            move |_, offset_x, offset_y| {
+                let Some(area) = area.upgrade() else {
+                    return;
+                };
+
+                let mut state = state.borrow_mut();
+
+                state.x = state.drag_x + offset_x;
+                state.y = state.drag_y + offset_y;
+
+                state.clamp(
+                    area.width().min(area.height()) as f64
+                );
+
+                area.queue_draw();
+            }
+        });
+
+        area.add_controller(drag);
+
+        // Handle zooming.
+        zoom.connect_value_changed({
+            let state = state.clone();
+            let area = area.downgrade();
+
+            move |zoom| {
+                let Some(area) = area.upgrade() else {
+                    return;
+                };
+
+                let mut state = state.borrow_mut();
+
+                let ratio = zoom.value() / state.zoom;
+
+                state.x *= ratio;
+                state.y *= ratio;
+                state.zoom = zoom.value();
+
+                state.clamp(
+                    area.width().min(area.height()) as f64
+                );
+
+                area.queue_draw();
+            }
+        });
+
+        Self {
+            state,
+            area: area.clone(),
+        }
+    }
+}

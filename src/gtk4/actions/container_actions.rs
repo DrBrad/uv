@@ -9,6 +9,7 @@ use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, ToVariant, WidgetExt};
 use gtk4::StackPage;
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::media_view::MediaView;
+use crate::gtk4::components::person_avatar_edit_popup::PersonAvatarEditPopup;
 use crate::gtk4::components::person_new_view::PersonNewView;
 use crate::gtk4::components::person_view::PersonView;
 use crate::models::media::Media;
@@ -36,12 +37,34 @@ pub fn register_container_actions(container_view: &ContainerView) {
     });
     actions.add_action(&action);
 
-    let action = SimpleAction::new("popup_open", None);
+    let action = SimpleAction::new("popup_open", Some(&VariantTy::new("a{sv}").unwrap()));
     action.connect_activate({
         let container_view = container_view.clone();
-        move |_, _| {
+        move |_, param| {
             container_view.popup_manager.clear();
-            //container_view.popup_manager.show(&PersonNewView::new(&container_view.db).root);
+
+            let Some(param) = param else {
+                return;
+            };
+
+            let Some(dict) = param.get::<VariantDict>() else {
+                return;
+            };
+
+            let Ok(Some(name)) = dict.lookup::<String>("name") else {
+                return;
+            };
+
+            let view = match name.as_str() {
+                "person_avatar_edit_popup" => {
+                    let Ok(Some(person)) = dict.lookup::<Person>("person") else {
+                        return;
+                    };
+                    PersonAvatarEditPopup::from_person(&person, &container_view.fs, &container_view.db).root
+                }
+                _ => return,
+            };
+            container_view.popup_manager.show(&view);
         }
     });
     actions.add_action(&action);
