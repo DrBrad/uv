@@ -17,7 +17,7 @@ impl ContainerNewCard {
             .expect("Couldn't find 'root' in container_new_card.ui");
 
         let dict = VariantDict::new(None);
-        dict.insert_value("name", &Variant::from("container_new_card"));
+        dict.insert_value("name", &Variant::from("container_new_view"));
         //dict.insert_value("path",  &Variant::from(file_path));
         let params = dict.end();
 

@@ -10,17 +10,17 @@ use uv_format::{EncryptionAlgorithm, FileSystem};
 use crate::CONTAINER_PATH;
 use crate::gtk4::components::container_new_view::ContainerNewView;
 use crate::gtk4::components::inter::popup_manager::PopupManager;
-use crate::gtk4::components::person_new_popup::PersonNewPopup;
+use crate::gtk4::components::person_new_view::PersonNewView;
 use crate::storage::container::create_container;
 
-pub fn register_person_new_actions(person_new_popup: &PersonNewPopup, popup_manager: &PopupManager) {
+pub fn register_person_new_actions(person_new_popup: &PersonNewView) {
     let actions = SimpleActionGroup::new();
 
     person_new_popup.root.insert_action_group("person_new", Some(&actions));
 
     let action = SimpleAction::new("submit", None);
     action.connect_activate({
-        let popup_manager = popup_manager.clone();
+        //let popup_manager = popup_manager.clone();
         let form_submit = person_new_popup.form_submit.clone();
         let form_fname = person_new_popup.form_fname.clone();
         let form_lname = person_new_popup.form_lname.clone();
@@ -33,9 +33,10 @@ pub fn register_person_new_actions(person_new_popup: &PersonNewPopup, popup_mana
 
 
 
+
             //let _ = person_new_popup.root.activate_action("container.popup_close", None);
 
-            popup_manager.close();
+            //popup_manager.close();
 
             form_submit.set_sensitive(true);
         }

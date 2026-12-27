@@ -9,7 +9,7 @@ use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, ToVariant, WidgetExt};
 use gtk4::StackPage;
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::media_view::MediaView;
-use crate::gtk4::components::person_new_popup::PersonNewPopup;
+use crate::gtk4::components::person_new_view::PersonNewView;
 use crate::gtk4::components::person_view::PersonView;
 use crate::models::media::Media;
 use crate::models::person::Person;
@@ -41,7 +41,7 @@ pub fn register_container_actions(container_view: &ContainerView) {
         let container_view = container_view.clone();
         move |_, _| {
             container_view.popup_manager.clear();
-            container_view.popup_manager.show(&PersonNewPopup::new(&container_view.popup_manager).root);
+            //container_view.popup_manager.show(&PersonNewPopup::new(&container_view).root);
         }
     });
     actions.add_action(&action);
@@ -82,13 +82,15 @@ pub fn register_container_actions(container_view: &ContainerView) {
 
                     MediaView::from_media(&media, &container_view.fs, &container_view.db).upcast()
                 }
-
                 "person_view" => {
                     let Ok(Some(person)) = dict.lookup::<Person>("person") else {
                         return;
                     };
 
                     PersonView::from_person(&person, &container_view.fs, &container_view.db).upcast()
+                }
+                "person_new_view" => {
+                    PersonNewView::new(&container_view.fs, &container_view.db).upcast()
                 }
 
                 _ => return,

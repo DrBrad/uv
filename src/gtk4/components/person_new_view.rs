@@ -10,12 +10,15 @@ use gtk4::prelude::{Cast, EditableExt, StaticType, WidgetExt};
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget, Entry, DropDown, TextView};
 use std::cell::RefCell;
 use std::rc::Rc;
+use uv_format::FileSystem;
 use crate::gtk4::actions::person_new_actions::register_person_new_actions;
+use crate::gtk4::components::containers_view::ContainersView;
 use crate::gtk4::components::inter::popup_manager::PopupManager;
+use crate::gtk4::components::person_view::PersonView;
 use crate::models::person::Person;
 
 #[derive(Clone)]
-pub struct PersonNewPopup {
+pub struct PersonNewView {
     pub root: gtk4::Box,
     pub form_fname: Entry,
     pub form_lname: Entry,
@@ -26,10 +29,10 @@ pub struct PersonNewPopup {
     pub form_submit: Button,
 }
 
-impl PersonNewPopup {
+impl PersonNewView {
 
-    pub fn new(popup_manager: &PopupManager) -> Self {
-        let builder = Builder::from_resource("/com/uv/rust/res/ui/person_new_popup.ui");
+    pub fn new(fs: &Rc<FileSystem>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
+        let builder = Builder::from_resource("/com/uv/rust/res/ui/person_new_view.ui");
 
         let provider = CssProvider::new();
         provider.load_from_resource("/com/uv/rust/res/ui/form.css");
@@ -37,35 +40,35 @@ impl PersonNewPopup {
 
         let root: gtk4::Box = builder
             .object("root")
-            .expect("Couldn't find 'root' in person_new_popup.ui");
+            .expect("Couldn't find 'root' in person_new_view.ui");
 
         let form_fname: Entry = builder
             .object("form_fname")
-            .expect("Couldn't find 'form_fname' in person_new_popup.ui");
+            .expect("Couldn't find 'form_fname' in person_new_view.ui");
 
         let form_lname: Entry = builder
             .object("form_lname")
-            .expect("Couldn't find 'form_lname' in person_new_popup.ui");
+            .expect("Couldn't find 'form_lname' in person_new_view.ui");
 
         let form_age: Entry = builder
             .object("form_age")
-            .expect("Couldn't find 'form_age' in person_new_popup.ui");
+            .expect("Couldn't find 'form_age' in person_new_view.ui");
 
         let form_race: DropDown = builder
             .object("form_race")
-            .expect("Couldn't find 'form_race' in person_new_popup.ui");
+            .expect("Couldn't find 'form_race' in person_new_view.ui");
 
         let form_hair_color: DropDown = builder
             .object("form_hair_color")
-            .expect("Couldn't find 'form_hair_color' in person_new_popup.ui");
+            .expect("Couldn't find 'form_hair_color' in person_new_view.ui");
 
         let form_notes: TextView = builder
             .object("form_notes")
-            .expect("Couldn't find 'form_notes' in person_new_popup.ui");
+            .expect("Couldn't find 'form_notes' in person_new_view.ui");
 
         let form_submit: Button = builder
             .object("form_submit")
-            .expect("Couldn't find 'form_submit' in person_new_popup.ui");
+            .expect("Couldn't find 'form_submit' in person_new_view.ui");
 
         let _self = Self {
             root,
@@ -78,8 +81,23 @@ impl PersonNewPopup {
             form_submit,
         };
 
-        register_person_new_actions(&_self, popup_manager);
+        //register_person_new_actions(&_self);
 
         _self
+    }
+}
+
+impl Stackable for PersonNewView {
+
+    fn get_name(&self) -> String {
+        String::from("person_new_view")
+    }
+
+    fn get_root(&self) -> &Widget {
+        self.root.upcast_ref()
+    }
+
+    fn upcast(self) -> Box<dyn Stackable> {
+        Box::new(self)
     }
 }
