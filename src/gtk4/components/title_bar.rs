@@ -55,6 +55,7 @@ impl TitleBar {
                 .object("menubar")
                 .expect("Couldn't find 'menubar' in title_bar.ui");
 
+            /*
             let navigation_buttons: gtk4::Box = builder
                 .object("navigation_buttons")
                 .expect("Couldn't find 'navigation_buttons' in title_bar.ui");
@@ -68,15 +69,17 @@ impl TitleBar {
                     navigation_buttons.show();
                 }
             });
+            */
 
-            let builder = Builder::from_resource("/com/uv/rust/res/ui/ethernaught_ui.xml");
+            let builder = Builder::from_resource("/com/uv/rust/res/ui/uv_ui.xml");
             let model: gio::MenuModel = builder
                 .object("main_window_menu")
-                .expect("Couldn't find 'main_window_menu' in ethernaught_ui.xml");
+                .expect("Couldn't find 'main_window_menu' in uv_ui.xml");
             menubar.set_menu_model(Some(&model));
             menubar.show();
             menubar.hide();
 
+            /*
             let action = SimpleAction::new("menu", None);
             action.connect_activate({
                 let navigation_buttons = navigation_buttons.clone();
@@ -86,7 +89,7 @@ impl TitleBar {
                     //menubar.select_first(true);
                 }
             });
-            window.add_action(&action);
+            window.add_action(&action);*/
         }
 
 

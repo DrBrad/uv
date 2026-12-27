@@ -1,7 +1,7 @@
 use std::fs;
 use std::error::Error;
 use std::future::poll_fn;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::task::Poll;
 use gtk4::glib;
@@ -19,9 +19,12 @@ pub async fn create_container(
     password: Option<&str>,
     algorithm: EncryptionAlgorithm,
 ) -> Result<(FileSystem, ContainerDatabase), Box<dyn Error>> {
+    fs::create_dir_all(CONTAINER_PATH).expect("Couldn't create container directory.");
+    let container_path = format!("{}/{}.uv", CONTAINER_PATH, title.to_lowercase());
+
     let fs = match algorithm {
-        EncryptionAlgorithm::None => FileSystem::create_unencrypted(format!("{}/{}.uv", CONTAINER_PATH, title.to_lowercase()), &title),
-        (algorithm) => FileSystem::create(format!("{}/{}.uv", CONTAINER_PATH, title.to_lowercase()), &title, password, algorithm),
+        EncryptionAlgorithm::None => FileSystem::create_unencrypted(&container_path, &title),
+        (algorithm) => FileSystem::create(&container_path, &title, password, algorithm),
     }?;
 
     fs.create_dir_all("database").await.expect("Couldn't create database directory.");

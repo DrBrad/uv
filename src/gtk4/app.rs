@@ -29,7 +29,7 @@ impl App {
                 settings.set_property("gtk-application-prefer-dark-theme", &true);
             }
 
-            let resource_data = include_bytes!("../../res/resources.gresources");
+            let resource_data = include_bytes!("../../res/res.gresources");
 
             let resource = Resource::from_data(&Bytes::from(resource_data)).unwrap();
             resources_register(&resource);
