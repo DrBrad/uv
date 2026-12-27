@@ -71,8 +71,6 @@ impl PersonDetailsView {
             form_hair_color.set_selected(person.hair_color_id.unwrap().value() as u32);
         }
 
-        println!("{:?} {:?}", person.race_id, person.hair_color_id);
-
         let form_notes: TextView = builder
             .object("form_notes")
             .expect("Couldn't find 'form_notes' in person_details_view.ui");
