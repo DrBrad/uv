@@ -55,6 +55,11 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
                             window.stack.pop_stack();
                             window.stack.push_to_stack(ContainerView::from_container(&window, fs, db).upcast());
                         }
+                        Err(e) if e.downcast_ref::<std::io::Error>()
+                            .is_some_and(|e| e.kind() == std::io::ErrorKind::WouldBlock) =>
+                        {
+                            window.stack.next_page();
+                        }
                         Err(e) => {
                             form_submit.set_sensitive(true);
                             eprintln!("Failed to open container: {}", e);

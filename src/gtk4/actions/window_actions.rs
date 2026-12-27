@@ -118,6 +118,11 @@ pub fn register_stack_actions(window: &MainWindow) {
                                             Ok((fs, db)) => {
                                                 window.stack.push_to_stack(ContainerView::from_container(&window, fs, db).upcast());
                                             }
+                                            Err(e) if e.downcast_ref::<std::io::Error>()
+                                                .is_some_and(|e| e.kind() == std::io::ErrorKind::WouldBlock) =>
+                                            {
+                                                window.stack.next_page();
+                                            }
                                             Err(e) => {
                                                 eprintln!("Failed to open container: {}", e);
                                             }
