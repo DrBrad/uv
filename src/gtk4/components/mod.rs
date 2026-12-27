@@ -19,3 +19,4 @@ pub mod person_view;
 pub mod person_details_view;
 pub mod person_new_view;
 pub mod person_avatar_edit_popup;
+pub mod media_tags_edit_popup;

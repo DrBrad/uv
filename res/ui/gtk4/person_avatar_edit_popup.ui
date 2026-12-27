@@ -11,7 +11,7 @@
 
         <child>
             <object class="GtkLabel">
-                <property name="label">Edit profile picture</property>
+                <property name="label">Edit Avatar</property>
                 <style>
                     <class name="popup_title" />
                 </style>

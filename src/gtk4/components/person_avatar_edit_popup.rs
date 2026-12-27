@@ -4,7 +4,7 @@ use std::rc::Rc;
 use gio::glib;
 use gio::glib::{Variant, VariantDict};
 use gio::prelude::ToVariant;
-use gtk4::{Builder, Button, DrawingArea, Image, Label, ListBoxRow, Picture, Scale};
+use gtk4::{style_context_add_provider_for_display, Builder, Button, CssProvider, DrawingArea, Image, Label, ListBoxRow, Picture, Scale, gdk};
 use gtk4::gdk::Texture;
 use gtk4::gdk_pixbuf::PixbufLoader;
 use gtk4::prelude::{ActionableExt, ButtonExt, PixbufLoaderExt, WidgetExt};
@@ -25,6 +25,11 @@ impl PersonAvatarEditPopup {
 
     pub fn from_person(person: &Person, avatar_path: &str, fs: &Rc<FileSystem>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/person_avatar_edit_popup.ui");
+
+        let provider = CssProvider::new();
+        provider.load_from_resource("/com/uv/rust/res/ui/form.css");
+        style_context_add_provider_for_display(&gdk::Display::default().unwrap(), &provider, gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION);
+        
         let root: gtk4::Box = builder
             .object("root")
             .expect("Couldn't find 'root' in person_avatar_edit_popup.ui");

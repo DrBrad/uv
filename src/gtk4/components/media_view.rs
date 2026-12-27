@@ -2,7 +2,7 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
-use gstreamer::prelude::ObjectExt;
+use gstreamer::prelude::{ObjectExt, TagSetterExtManual};
 use gstreamer_video::gst;
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label, FlowBox, ScrolledWindow, glib, EditableLabel};
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
@@ -51,12 +51,37 @@ impl MediaView {
 
         match media.media_type_id {
             Some(media_type) => {
-                if media_type.is_video() {
-                    media_view.prepend(&VideoView::from_media(&media, &fs).root);
+                let content_view = if media_type.is_video() {
+                    VideoView::from_media(&media, &fs).root
 
                 } else {
-                    media_view.prepend(&ImageView::from_media(&media, &fs).root);
-                }
+                    ImageView::from_media(&media, &fs).root
+                };
+
+                media_view.prepend(&content_view);
+
+                let adjustment = media_scroll_layout.vadjustment();
+
+                adjustment.connect_page_size_notify({
+                    move |adjustment| {
+                        let height = (adjustment.page_size() * 0.85).round() as i32;
+
+                        if height <= 0 || content_view.height_request() == height {
+                            return;
+                        }
+
+                        glib::idle_add_local_once({
+                            let content_view = content_view.clone();
+                            let media_scroll_layout = media_scroll_layout.clone();
+                            move || {
+                                content_view.set_height_request(height);
+
+                                content_view.queue_resize();
+                                media_scroll_layout.queue_resize();
+                            }
+                        });
+                    }
+                });
             }
             None => {}
         }
@@ -147,17 +172,26 @@ impl MediaView {
                 );
             }
         });
+
         /*
-        let tag = db.add_tag("purple").unwrap();
-        db.add_media_tag(media.id, tag);
+        glib::spawn_future_local({
+            let media = media.clone();
+            let db = db.clone();
+            async move {
+                let tag = db.borrow().add_tag("purple").unwrap();
+                db.borrow().add_media_tag(media.id, tag).unwrap();
 
-        let category = db.add_category("vector").unwrap();
-        db.add_media_category(media.id, category);
+                let category = db.borrow().add_category("vector").unwrap();
+                db.borrow().add_media_category(media.id, category).unwrap();
 
-        let people = db.get_random_people(1).unwrap();
-        db.add_media_person(media.id, people.get(0).unwrap().id);
+                let people = db.borrow().get_random_people(1).unwrap();
+                db.borrow().add_media_person(media.id, people.get(0).unwrap().id).unwrap();
 
-        db.save();
+                db.borrow_mut().save().await.unwrap();
+
+                println!("TAGS AND CATEGORIES FINISHED");
+            }
+        });
         */
 
         match db.borrow().get_all_media_data(media.id) {

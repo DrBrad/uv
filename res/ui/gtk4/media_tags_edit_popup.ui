@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+    <requires lib="gtk+" version="4.0"/>
+
+    <object class="GtkBox" id="root">
+        <property name="visible">True</property>
+        <property name="hexpand">true</property>
+        <property name="vexpand">true</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">20</property>
+
+        <child>
+            <object class="GtkLabel">
+                <property name="label">Manage Tags</property>
+                <style>
+                    <class name="popup_title" />
+                </style>
+            </object>
+        </child>
+
+        <child>
+            <object class="GtkLabel">
+                <property name="label">Add or remove tags associated with this media.</property>
+                <style>
+                    <class name="popup_description"/>
+                </style>
+            </object>
+        </child>
+
+
+
+
+
+
+        <child>
+            <object class="GtkSearchEntry" id="form_search">
+                <property name="hexpand">True</property>
+                <property name="placeholder-text">Search tags...</property>
+                <property name="search-delay">0</property>
+            </object>
+        </child>
+
+        <child>
+            <object class="GtkLabel">
+                <property name="label">Selected tags</property>
+                <property name="halign">start</property>
+                <style>
+                    <class name="dim-label"/>
+                </style>
+            </object>
+        </child>
+
+        <child>
+            <object class="GtkFlowBox" id="selected_tags">
+                <property name="selection-mode">none</property>
+                <property name="homogeneous">False</property>
+                <property name="column-spacing">6</property>
+                <property name="row-spacing">6</property>
+                <property name="max-children-per-line">20</property>
+                <property name="halign">start</property>
+            </object>
+        </child>
+
+        <child>
+            <object class="GtkSeparator"/>
+        </child>
+
+        <child>
+            <object class="GtkLabel">
+                <property name="label">Available tags</property>
+                <property name="halign">start</property>
+                <style>
+                    <class name="dim-label"/>
+                </style>
+            </object>
+        </child>
+
+        <child>
+            <object class="GtkScrolledWindow">
+                <property name="height-request">240</property>
+                <property name="hscrollbar-policy">never</property>
+                <property name="vscrollbar-policy">automatic</property>
+
+                <child>
+                    <object class="GtkListBox" id="tag_results">
+                        <property name="selection-mode">none</property>
+                        <style>
+                            <class name="tag_results"/>
+                        </style>
+                    </object>
+                </child>
+            </object>
+        </child>
+
+
+
+
+
+
+
+        <child>
+            <object class="GtkButton" id="form_submit">
+                <property name="visible">True</property>
+                <property name="hexpand">True</property>
+                <property name="label">Save Tags</property>
+                <property name="action-name">tags_edit.submit</property>
+                <style>
+                    <class name="form_submit" />
+                </style>
+            </object>
+        </child>
+
+        <child>
+            <object class="GtkButton">
+                <property name="visible">True</property>
+                <property name="label">Cancel</property>
+                <property name="action-name">container.popup_close</property>
+                <style>
+                    <class name="form_cancel" />
+                </style>
+            </object>
+        </child>
+
+        <style>
+            <class name="tags_edit" />
+        </style>
+    </object>
+</interface>
