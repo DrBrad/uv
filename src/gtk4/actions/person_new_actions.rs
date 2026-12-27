@@ -20,7 +20,7 @@ pub fn register_person_new_actions(person_new_popup: &PersonNewPopup, popup_mana
 
     let action = SimpleAction::new("submit", None);
     action.connect_activate({
-        let popup_manager = popup_manager.clone();
+        //let person_new_popup = person_new_popup.clone();
         let form_submit = person_new_popup.form_submit.clone();
         let form_fname = person_new_popup.form_fname.clone();
         let form_lname = person_new_popup.form_lname.clone();
@@ -31,7 +31,9 @@ pub fn register_person_new_actions(person_new_popup: &PersonNewPopup, popup_mana
         move |action, _| {
             form_submit.set_sensitive(false);
 
-            popup_manager.close();
+            //let _ = person_new_popup.root.activate_action("container.popup_close", None);
+
+            //popup_manager.close();
 
             form_submit.set_sensitive(true);
         }

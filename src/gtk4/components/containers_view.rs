@@ -15,7 +15,8 @@ use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
 
 pub struct ContainersView {
-    pub root: gtk4::Box
+    pub root: gtk4::Box,
+    pub containers_list: FlowBox,
 }
 
 impl ContainersView {
@@ -62,11 +63,8 @@ impl ContainersView {
         }
 
         Self {
-            //show_title_bar,
-            //show_capture_bar: Some(show_capture_bar),
             root,
-            //sidebar,
-            //event_listener
+            containers_list,
         }
     }
 }
