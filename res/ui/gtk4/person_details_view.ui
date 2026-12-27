@@ -257,6 +257,17 @@
                     </object>
                 </child>
 
+                <child>
+                    <object class="GtkButton" id="form_submit">
+                        <property name="visible">True</property>
+                        <property name="hexpand">True</property>
+                        <property name="label">Update Person</property>
+                        <property name="action-name">person_details.submit</property>
+                        <style>
+                            <class name="form_submit" />
+                        </style>
+                    </object>
+                </child>
             </object>
         </child>
 

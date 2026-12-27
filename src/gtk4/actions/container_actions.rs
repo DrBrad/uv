@@ -90,9 +90,8 @@ pub fn register_container_actions(container_view: &ContainerView) {
                     PersonView::from_person(&person, &container_view.fs, &container_view.db).upcast()
                 }
                 "person_new_view" => {
-                    PersonNewView::new(&container_view.fs, &container_view.db).upcast()
+                    PersonNewView::new(&container_view.db).upcast()
                 }
-
                 _ => return,
             };
 

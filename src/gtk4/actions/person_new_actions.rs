@@ -45,13 +45,13 @@ pub fn register_person_new_actions(person_new_view: &PersonNewView, db: &Rc<RefC
             let race_id = if form_race.selected() == 0 {
                 None
             } else {
-                Some(Race::from(form_race.selected() as i64 - 1))
+                Some(Race::from(form_race.selected() as i64))
             };
 
             let hair_color_id = if form_hair_color.selected() == 0 {
                 None
             } else {
-                Some(HairColor::from(form_hair_color.selected() as i64 - 1))
+                Some(HairColor::from(form_hair_color.selected() as i64))
             };
 
             let buffer = form_notes.buffer();

@@ -104,7 +104,7 @@ impl PersonView {
         let person_details: gtk4::Box = builder
             .object("person_details")
             .expect("Couldn't find 'person_details' in person_view.ui");
-        person_details.append(&PersonDetailsView::from_person(person).root);
+        person_details.append(&PersonDetailsView::from_person(person, db).root);
 
         let person_media: gtk4::Box = builder
             .object("person_media")

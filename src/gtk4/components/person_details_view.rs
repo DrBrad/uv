@@ -10,6 +10,8 @@ use gtk4::prelude::{Cast, EditableExt, StaticType, TextViewExt, WidgetExt, TextB
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget, Entry, DropDown, TextView};
 use std::cell::RefCell;
 use std::rc::Rc;
+use uv_format::FileSystem;
+use crate::gtk4::actions::person_details_actions::register_person_details_actions;
 use crate::models::person::Person;
 
 #[derive(Clone)]
@@ -21,11 +23,13 @@ pub struct PersonDetailsView {
     pub form_race: DropDown,
     pub form_hair_color: DropDown,
     pub form_notes: TextView,
+    pub form_submit: Button,
+    pub person: Person,
 }
 
 impl PersonDetailsView {
 
-    pub fn from_person(person: &Person) -> Self {
+    pub fn from_person(person: &Person, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/person_details_view.ui");
 
         let provider = CssProvider::new();
@@ -56,19 +60,29 @@ impl PersonDetailsView {
         let form_race: DropDown = builder
             .object("form_race")
             .expect("Couldn't find 'form_race' in person_details_view.ui");
-        form_race.set_selected(person.race_id.unwrap_or_default().value() as u32);
+        if person.race_id.is_some() {
+            form_race.set_selected(person.race_id.unwrap().value() as u32);
+        }
 
         let form_hair_color: DropDown = builder
             .object("form_hair_color")
             .expect("Couldn't find 'form_hair_color' in person_details_view.ui");
-        form_hair_color.set_selected(person.hair_color_id.unwrap_or_default().value() as u32);
+        if person.hair_color_id.is_some() {
+            form_hair_color.set_selected(person.hair_color_id.unwrap().value() as u32);
+        }
+
+        println!("{:?} {:?}", person.race_id, person.hair_color_id);
 
         let form_notes: TextView = builder
             .object("form_notes")
             .expect("Couldn't find 'form_notes' in person_details_view.ui");
         form_notes.buffer().set_text(&person.notes.as_deref().unwrap_or_default());
 
-        Self {
+        let form_submit: Button = builder
+            .object("form_submit")
+            .expect("Couldn't find 'form_submit' in person_new_view.ui");
+
+        let _self = Self {
             root,
             form_fname,
             form_lname,
@@ -76,7 +90,13 @@ impl PersonDetailsView {
             form_race,
             form_hair_color,
             form_notes,
-        }
+            form_submit,
+            person: person.clone(),
+        };
+
+        register_person_details_actions(&_self, db);
+
+        _self
     }
 }
 

@@ -31,7 +31,7 @@ pub struct PersonNewView {
 
 impl PersonNewView {
 
-    pub fn new(fs: &Rc<FileSystem>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
+    pub fn new(db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/person_new_view.ui");
 
         let provider = CssProvider::new();
