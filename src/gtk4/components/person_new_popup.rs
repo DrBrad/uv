@@ -14,11 +14,13 @@ use crate::models::person::Person;
 
 #[derive(Clone)]
 pub struct PersonNewPopup {
-    //pub show_capture_bar: Option<Rc<RefCell<dyn Fn(bool)>>>,
-    //pub show_title_bar: Box<dyn Fn(bool)>,
     pub root: gtk4::Box,
-    //pub sidebar: Rc<RefCell<Option<SidebarView>>>,
-    //pub event_listener: Option<RefCell<u32>>
+    pub form_fname: Entry,
+    pub form_lname: Entry,
+    pub form_age: Entry,
+    pub form_race: DropDown,
+    pub form_hair_color: DropDown,
+    pub form_notes: TextView,
 }
 
 impl PersonNewPopup {
@@ -59,11 +61,13 @@ impl PersonNewPopup {
             .expect("Couldn't find 'form_notes' in person_new_popup.ui");
 
         Self {
-            //show_title_bar,
-            //show_capture_bar: Some(show_capture_bar),
             root,
-            //sidebar,
-            //event_listener
+            form_fname,
+            form_lname,
+            form_age,
+            form_race,
+            form_hair_color,
+            form_notes,
         }
     }
 }
