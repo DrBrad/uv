@@ -10,6 +10,8 @@ use gtk4::prelude::{Cast, EditableExt, StaticType, WidgetExt};
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget, Entry, DropDown, TextView};
 use std::cell::RefCell;
 use std::rc::Rc;
+use crate::gtk4::actions::person_new_actions::register_person_new_actions;
+use crate::gtk4::components::inter::popup_manager::PopupManager;
 use crate::models::person::Person;
 
 #[derive(Clone)]
@@ -21,11 +23,12 @@ pub struct PersonNewPopup {
     pub form_race: DropDown,
     pub form_hair_color: DropDown,
     pub form_notes: TextView,
+    pub form_submit: Button,
 }
 
 impl PersonNewPopup {
 
-    pub fn new() -> Self {
+    pub fn new(popup_manager: &PopupManager) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/person_new_popup.ui");
 
         let provider = CssProvider::new();
@@ -60,7 +63,11 @@ impl PersonNewPopup {
             .object("form_notes")
             .expect("Couldn't find 'form_notes' in person_new_popup.ui");
 
-        Self {
+        let form_submit: Button = builder
+            .object("form_submit")
+            .expect("Couldn't find 'form_submit' in person_new_popup.ui");
+
+        let _self = Self {
             root,
             form_fname,
             form_lname,
@@ -68,6 +75,11 @@ impl PersonNewPopup {
             form_race,
             form_hair_color,
             form_notes,
-        }
+            form_submit,
+        };
+
+        register_person_new_actions(&_self, popup_manager);
+
+        _self
     }
 }

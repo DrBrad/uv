@@ -40,7 +40,8 @@ pub fn register_container_actions(container_view: &ContainerView) {
     action.connect_activate({
         let container_view = container_view.clone();
         move |_, _| {
-            container_view.popup_manager.show(&PersonNewPopup::new().root);
+            container_view.popup_manager.clear();
+            container_view.popup_manager.show(&PersonNewPopup::new(&container_view.popup_manager).root);
         }
     });
     actions.add_action(&action);
@@ -51,7 +52,6 @@ pub fn register_container_actions(container_view: &ContainerView) {
         let container_view = container_view.clone();
         move |_, _| {
             container_view.popup_manager.close();
-            container_view.popup_manager.clear();
         }
     });
     actions.add_action(&action);
@@ -61,6 +61,7 @@ pub fn register_container_actions(container_view: &ContainerView) {
         let container_view = container_view.clone();
         move |_, param| {
             container_view.popup_manager.close();
+
             let Some(param) = param else {
                 return;
             };
@@ -104,7 +105,6 @@ pub fn register_container_actions(container_view: &ContainerView) {
     let action = SimpleAction::new("update_navigation", None);
     action.connect_activate({
         let stack = container_view.stack.clone();
-
         move |_, _| {
             let (back, next) = stack.navigation_state();
 
@@ -125,9 +125,9 @@ pub fn register_container_actions(container_view: &ContainerView) {
 
         action.connect_activate({
             let container_view = container_view.clone();
-
             move |_, _| {
                 container_view.popup_manager.close();
+
                 let handled = match name {
                     "back" => container_view.stack.back_page(),
                     "next" => container_view.stack.next_page(),
@@ -161,7 +161,6 @@ pub fn register_container_actions(container_view: &ContainerView) {
 
     container_view.stack.pages().connect_items_changed({
         let stack = container_view.stack.downgrade();
-
         move |_, _, _, _| {
             if let Some(stack) = stack.upgrade() {
                 let _ = stack.activate_action("container.update_navigation", None);

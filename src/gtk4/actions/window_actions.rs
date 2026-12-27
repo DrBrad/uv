@@ -143,7 +143,6 @@ pub fn register_stack_actions(window: &MainWindow) {
     action.connect_activate({
         let stack = window.stack.clone();
         let title_bar = window.title_bar.clone();
-
         move |_, param| {
             let (main_back, main_next) = stack.navigation_state();
 
@@ -172,7 +171,6 @@ pub fn register_stack_actions(window: &MainWindow) {
     action.connect_activate({
         let stack = window.stack.clone();
         let title_bar = window.title_bar.clone();
-
         move |_, _| {
             if stack.visible_child_name().as_deref() == Some("container_view") {
                 if let Some(child) = stack.visible_child() {
@@ -199,7 +197,6 @@ pub fn register_stack_actions(window: &MainWindow) {
 
         action.connect_activate({
             let stack = window.stack.clone();
-
             move |_, _| {
                 match name {
                     "back" => {
@@ -223,7 +220,6 @@ pub fn register_stack_actions(window: &MainWindow) {
 
         action.connect_activate({
             let stack = window.stack.clone();
-
             move |_, _| {
                 if stack.visible_child_name().as_deref() == Some("container_view") {
                     if let Some(child) = stack.visible_child() {
@@ -249,7 +245,6 @@ pub fn register_stack_actions(window: &MainWindow) {
 
     window.stack.pages().connect_items_changed({
         let stack = window.stack.downgrade();
-
         move |_, _, _, _| {
             if let Some(stack) = stack.upgrade() {
                 let _ = stack.activate_action("win.refresh_navigation", None);

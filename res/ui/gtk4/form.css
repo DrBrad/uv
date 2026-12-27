@@ -102,6 +102,7 @@
 }
 
 .form_submit:disabled {
+    color: @text_secondary;
     background-color: @card_active;
 }
 
