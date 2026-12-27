@@ -46,6 +46,28 @@ impl PersonView {
             .object("avatar")
             .expect("Couldn't find 'avatar' in person_view.ui");
 
+        glib::spawn_future_local({
+            let fs = fs.clone();
+            let avatar = avatar.clone();
+            let avatar_file = person.avatar.clone();
+            async move {
+                let avatar_file = match &avatar_file {
+                    Some(avatar_file) => {
+                        match fs.read_file(&format!("avatars/{}", avatar_file)).await {
+                            Ok(buf) => Self::create_picture(&buf),
+                            Err(e) => {
+                                eprintln!("{}", e);
+                                Self::create_picture(&[])
+                            }
+                        }
+                    }
+                    None => Self::create_picture(&[]),
+                };
+
+                avatar.set_paintable(avatar_file.paintable().as_ref());
+            }
+        });
+
         let avatar_edit: Button = builder
             .object("avatar_edit")
             .expect("Couldn't find 'avatar_edit' in person_view.ui");
