@@ -21,7 +21,7 @@
                         <property name="pixel-size">24</property>
 
                         <style>
-                            <class name="card_container_icon" />
+                            <class name="container_card_icon" />
                         </style>
                     </object>
                 </child>
@@ -31,7 +31,7 @@
                         <property name="label">Create Container</property>
 
                         <style>
-                            <class name="card_container_title" />
+                            <class name="container_card_title" />
                         </style>
                     </object>
                 </child>
@@ -39,7 +39,7 @@
         </child>
 
         <style>
-            <class name="card_container_new" />
+            <class name="container_card_new" />
         </style>
     </object>
 </interface>

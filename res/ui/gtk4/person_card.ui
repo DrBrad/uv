@@ -38,7 +38,7 @@
         </child>
 
         <style>
-            <class name="card_person" />
+            <class name="person_card" />
         </style>
     </object>
 </interface>

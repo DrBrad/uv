@@ -23,7 +23,7 @@
                                 <property name="pixel-size">24</property>
 
                                 <style>
-                                    <class name="card_container_icon" />
+                                    <class name="container_card_icon" />
                                 </style>
                             </object>
                         </child>
@@ -57,7 +57,7 @@
                                 <property name="ellipsize">end</property>
 
                                 <style>
-                                    <class name="card_container_title" />
+                                    <class name="container_card_title" />
                                 </style>
                             </object>
                         </child>
@@ -69,7 +69,7 @@
                                 <property name="ellipsize">middle</property>
 
                                 <style>
-                                    <class name="card_container_path" />
+                                    <class name="container_card_path" />
                                 </style>
                             </object>
                         </child>
@@ -95,7 +95,7 @@
                         </child>
 
                         <style>
-                            <class name="card_container_size" />
+                            <class name="container_card_size" />
                         </style>
                     </object>
                 </child>
@@ -103,7 +103,7 @@
         </child>
 
         <style>
-            <class name="card_container" />
+            <class name="container_card" />
         </style>
     </object>
 </interface>

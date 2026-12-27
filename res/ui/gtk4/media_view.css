@@ -84,7 +84,7 @@
     background-color: @ripple;
 }
 
-.card_person {
+.person_card {
     background: transparent;
     border: none;
     padding: 5px;
@@ -92,7 +92,7 @@
     border-radius: 10px;
 }
 
-.card_person picture {
+.person_card picture {
     border-radius: 50%;
     background-color: @background_secondary;
 }

@@ -18,7 +18,7 @@
     background-color: @ripple;
 }
 
-.card_person, .card_person_new {
+.person_card, .person_new_card {
     background: transparent;
     border: none;
     padding: 5px;
@@ -26,18 +26,18 @@
     border-radius: 10px;
 }
 
-.card_person picture {
+.person_card picture {
     border-radius: 50%;
     background-color: @background_secondary;
 }
 
-.card_person_new image {
+.person_new_card image {
     color: @text_secondary;
     border-radius: 50%;
     background-color: @background_secondary;
 }
 
-.card_media {
+.media_card {
     background: transparent;
     border: none;
     padding: 0;
@@ -45,16 +45,16 @@
     box-shadow: none;
 }
 
-.card_media picture {
+.media_card picture {
     border-radius: 5px;
     background-color: @background_secondary;
 }
 
-.card_media:hover {
+.media_card:hover {
     opacity: 0.85;
 }
 
-.card_media .video_duration {
+.media_card .video_duration {
     background-color: rgba(0, 0, 0, 0.75);
     color: white;
     border-radius: 4px;
