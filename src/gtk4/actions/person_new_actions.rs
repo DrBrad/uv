@@ -36,7 +36,7 @@ pub fn register_person_new_actions(person_new_view: &PersonNewView, db: &Rc<RefC
         let form_race = person_new_view.form_race.clone();
         let form_hair_color = person_new_view.form_hair_color.clone();
         let form_notes = person_new_view.form_notes.clone();
-        move |action, _| {
+        move |_, _| {
             form_submit.set_sensitive(false);
 
             let Some(first_name) = optional_text(&form_fname.text()) else {

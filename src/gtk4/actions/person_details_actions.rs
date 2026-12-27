@@ -36,7 +36,7 @@ pub fn register_person_details_actions(person_details_view: &PersonDetailsView, 
         let form_notes = person_details_view.form_notes.clone();
 
         let person = person_details_view.person.clone();
-        move |action, _| {
+        move |_, _| {
             form_submit.set_sensitive(false);
 
             let Some(first_name) = optional_text(&form_fname.text()) else {

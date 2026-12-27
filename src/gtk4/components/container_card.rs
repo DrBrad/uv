@@ -12,7 +12,6 @@ pub struct ContainerCard {
     pub title: Label,
     pub path: Label,
     pub size: Label,
-    //pub description: Label
 }
 
 impl ContainerCard {

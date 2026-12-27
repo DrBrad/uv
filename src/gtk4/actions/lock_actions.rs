@@ -40,7 +40,7 @@ pub fn register_lock_actions(window: &MainWindow, lock_view: &LockView) {
         let form_submit = lock_view.form_submit.clone();
         let form_password = lock_view.form_password.clone();
         let container_path = lock_view.container_path.clone();
-        move |action, _| {
+        move |_, _| {
             form_submit.set_sensitive(false);
 
             let context = glib::MainContext::ref_thread_default();

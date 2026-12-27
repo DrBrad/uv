@@ -43,7 +43,7 @@ pub fn register_container_new_actions(window: &MainWindow, container_new_view: &
         let form_algorithm = container_new_view.form_algorithm.clone();
         let form_password = container_new_view.form_password.clone();
         let form_rpassword = container_new_view.form_rpassword.clone();
-        move |action, _| {
+        move |_, _| {
             form_submit.set_sensitive(false);
 
             let form_title = form_title.text().to_string();
