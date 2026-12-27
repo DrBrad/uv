@@ -9,7 +9,7 @@ $env:GTK_DEBUG="interactive"
 
 COMPILE
 glib-compile-res res/gtk4/linux.gresources.xml --target=res/res.gresources
-glib-compile-res res/gtk4/windows.gresources.xml --target=res/res.gresources
+glib-compile-resources.exe res/gtk4/windows.gresources.xml --target=res/res.gresources
 glib-compile-res res/gtk4/macos.gresources.xml --target=res/res.gresources
 
 WINDOWS TEST BUILD
