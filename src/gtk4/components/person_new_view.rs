@@ -81,7 +81,7 @@ impl PersonNewView {
             form_submit,
         };
 
-        //register_person_new_actions(&_self);
+        register_person_new_actions(&_self, db);
 
         _self
     }

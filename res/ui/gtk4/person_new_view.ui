@@ -21,8 +21,9 @@
                     <object class="GtkBox">
                         <property name="visible">True</property>
                         <property name="orientation">vertical</property>
-                        <property name="hexpand">True</property>
+                        <property name="halign">center</property>
                         <property name="valign">center</property>
+                        <property name="width-request">500</property>
                         <property name="spacing">20</property>
 
                         <child>

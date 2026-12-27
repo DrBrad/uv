@@ -20,13 +20,11 @@ impl PersonNewCard {
             .object("root")
             .expect("Couldn't find 'root' in person_new_card.ui");
 
-        /*
         let dict = VariantDict::new(None);
-        dict.insert_value("name", &Variant::from("person_view_new"));
+        dict.insert_value("name", &Variant::from("person_new_view"));
         let params = dict.end();
 
         root.set_action_target_value(Some(&params));
-        */
 
         Self {
             root

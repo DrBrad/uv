@@ -32,6 +32,21 @@ impl Race {
     }
 }
 
+impl From<i64> for Race {
+
+    fn from(value: i64) -> Self {
+        match value {
+            1 => Self::White,
+            2 => Self::Hispanic,
+            3 => Self::Asian,
+            4 => Self::Black,
+            5 => Self::Desi,
+            6 => Self::NativeAmerican,
+            _ => Self::default(),
+        }
+    }
+}
+
 impl FromSql for Race {
 
     fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
@@ -102,6 +117,24 @@ impl HairColor {
 
     pub const fn value(self) -> i64 {
         self as i64
+    }
+}
+
+impl From<i64> for HairColor {
+
+    fn from(value: i64) -> Self {
+        match value {
+            1 => Self::Brunette,
+            2 => Self::Brown,
+            3 => Self::Blonde,
+            4 => Self::Ginger,
+            5 => Self::Red,
+            6 => Self::Gray,
+            7 => Self::White,
+            8 => Self::Bald,
+            9 => Self::Other,
+            _ => Self::default(),
+        }
     }
 }
 

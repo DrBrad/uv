@@ -66,8 +66,6 @@ impl MediaView {
             .expect("Couldn't find 'title' in media_view.ui");
         title.set_text(&media.title);
 
-        let context = glib::MainContext::default();
-
         title.connect_editing_notify({
             let media = media.clone();
             let db = db.clone();
@@ -83,7 +81,7 @@ impl MediaView {
                 let mut db = db.clone();
                 let media_id = media.id;
 
-                context.spawn_local(async move {
+                glib::spawn_future_local(async move {
                     if let Err(e) = db.borrow().update_media(media_id, &media_input) {
                         eprintln!("Failed to update database: {}", e);
                         return;
