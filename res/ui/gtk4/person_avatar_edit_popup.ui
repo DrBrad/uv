@@ -65,7 +65,7 @@
                 <property name="visible">True</property>
                 <property name="hexpand">True</property>
                 <property name="label">Save Picture</property>
-                <property name="action-name">person_new.submit</property>
+                <property name="action-name">person_avatar_edit.submit</property>
                 <style>
                     <class name="form_submit" />
                 </style>

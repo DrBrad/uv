@@ -1,12 +1,15 @@
+use std::env;
+use std::path::{Path, PathBuf};
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::lock_view::LockView;
 use crate::gtk4::components::container_view::ContainerView;
 use crate::gtk4::windows::main_window::MainWindow;
-use gio::prelude::{ActionMapExt, Cast, ListModelExt};
-use gio::{SimpleAction, SimpleActionGroup};
+use gio::prelude::{ActionMapExt, Cast, FileExt, ListModelExt};
+use gio::{File, SimpleAction, SimpleActionGroup};
 use gio::glib::{VariantDict, VariantTy};
-use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, ToVariant, WidgetExt};
-use gtk4::StackPage;
+use gtk4::prelude::{EditableExt, EntryExt, FileChooserExt, FileChooserExtManual, IsA, NativeDialogExt, ObjectExt, ToVariant, WidgetExt};
+use gtk4::{FileChooserAction, FileChooserNative, ResponseType, StackPage, Widget, Window};
+use uv_format::FileSystem;
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::media_view::MediaView;
 use crate::gtk4::components::person_avatar_edit_popup::PersonAvatarEditPopup;
@@ -60,11 +63,49 @@ pub fn register_container_actions(container_view: &ContainerView) {
                     let Ok(Some(person)) = dict.lookup::<Person>("person") else {
                         return;
                     };
-                    PersonAvatarEditPopup::from_person(&person, &container_view.fs, &container_view.db).root
+
+                    let Some(window) = get_window(&container_view.root) else {
+                        return;
+                    };
+
+                    let dialog = FileChooserNative::new(Some("Open File"), Some(&window), FileChooserAction::Open, Some("Open"), Some("Cancel"));
+
+                    let default_path = if let Ok(sudo_user) = env::var("SUDO_USER") {
+                        let user_home = format!("/home/{}", sudo_user);
+                        Path::new(&user_home).to_path_buf()
+                    } else {
+                        env::var("HOME").map(PathBuf::from).unwrap_or_else(|_| PathBuf::from("/"))
+                    };
+
+                    dialog.set_current_folder(Some(&File::for_path(default_path))).unwrap();
+                    //dialog.set_current_folder(Some(&default_path));
+
+                    let filter = gtk4::FileFilter::new();
+
+                    filter.set_name(Some("Image"));
+                    filter.add_pattern("*.png");
+
+                    dialog.connect_response({
+                        let popup_manager = container_view.popup_manager.clone();
+                        let fs = container_view.fs.clone();
+                        let db = container_view.db.clone();
+                        move |dialog, response| {
+                            if response == ResponseType::Accept {
+                                if let Some(file) = dialog.file() {
+                                    if let Some(path) = file.path() {
+                                        popup_manager.show(&PersonAvatarEditPopup::from_person(&person, &path.display().to_string(), &fs, &db).root);
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    dialog.show();
+                    return;
                 }
                 _ => return,
             };
-            container_view.popup_manager.show(&view);
+            //container_view.popup_manager.show(&view);
         }
     });
     actions.add_action(&action);
@@ -192,4 +233,8 @@ pub fn register_container_actions(container_view: &ContainerView) {
             }
         }
     });
+}
+
+fn get_window(widget: &impl IsA<Widget>) -> Option<Window> {
+    widget.root()?.downcast::<Window>().ok()
 }

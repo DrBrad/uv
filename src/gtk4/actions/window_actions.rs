@@ -44,8 +44,13 @@ pub fn register_window_actions(window: &MainWindow) {
                     if response == ResponseType::Accept {
                         if let Some(file) = dialog.file() {
                             if let Some(path) = file.path() {
-                                let exif = FileSystem::read_metadata(Path::new(&path)).expect("Unable to read metadata.");
-                                window.stack.push_to_stack(Box::new(LockView::from_container(&window, &path.display().to_string(), &exif)));
+                                let meta = FileSystem::read_metadata(Path::new(&path)).expect("Unable to read metadata.");
+
+                                if meta.algorithm.is_encrypted() {
+                                    window.stack.push_to_stack(Box::new(LockView::from_container(&window, &path.display().to_string(), &meta)));
+                                } else {
+                                    println!("IMPLEMENT OPENING UNENCRYPTED IN THIS FORM...")
+                                }
                             }
                         }
                     }
@@ -98,48 +103,55 @@ pub fn register_stack_actions(window: &MainWindow) {
     action.connect_activate({
         let window = window.clone();
         move |_, param| {
-            if let Some(param) = param {
-                if let Some(dict) = param.get::<VariantDict>() {
-                    if let Some(name) = dict.lookup::<String>("name").ok().unwrap() {
-                        match name.as_str() {
-                            "lock_view" => {
-                                let container_path = dict.lookup::<String>("path").ok().unwrap().unwrap();
-                                let meta = dict.lookup::<HeaderVariant>("meta").ok().unwrap().unwrap();
-                                window.stack.push_to_stack(LockView::from_container(&window, &container_path, &meta.0).upcast());
-                            }
-                            "container_view" => {
-                                let container_path = dict.lookup::<String>("path").ok().unwrap().unwrap();
+            let Some(param) = param else {
+                return;
+            };
 
-                                let context = glib::MainContext::ref_thread_default();
-                                context.spawn_local({
-                                    let window = window.clone();
-                                    async move {
-                                        match open_container(Path::new(&container_path), None).await {
-                                            Ok((fs, db)) => {
-                                                window.stack.push_to_stack(ContainerView::from_container(&window, fs, db).upcast());
-                                            }
-                                            Err(e) if e.downcast_ref::<std::io::Error>()
-                                                .is_some_and(|e| e.kind() == std::io::ErrorKind::WouldBlock) =>
-                                            {
-                                                window.stack.next_page();
-                                            }
-                                            Err(e) => {
-                                                eprintln!("Failed to open container: {}", e);
-                                            }
-                                        }
-                                    }
-                                });
-                            }
-                            "container_new_view" => {
-                                window.stack.push_to_stack(ContainerNewView::new(&window).upcast());
-                            }
-                            _ => unimplemented!()
-                        }
+            let Some(dict) = param.get::<VariantDict>() else {
+                return;
+            };
 
-                        //window.stack.push_to_stack(view);
-                    }
+            let Ok(Some(name)) = dict.lookup::<String>("name") else {
+                return;
+            };
+
+            let view = match name.as_str() {
+                "lock_view" => {
+                    let container_path = dict.lookup::<String>("path").ok().unwrap().unwrap();
+                    let meta = dict.lookup::<HeaderVariant>("meta").ok().unwrap().unwrap();
+                    LockView::from_container(&window, &container_path, &meta.0).upcast()
                 }
-            }
+                "container_view" => {
+                    let container_path = dict.lookup::<String>("path").ok().unwrap().unwrap();
+
+                    let context = glib::MainContext::ref_thread_default();
+                    context.spawn_local({
+                        let window = window.clone();
+                        async move {
+                            match open_container(Path::new(&container_path), None).await {
+                                Ok((fs, db)) => {
+                                    window.stack.push_to_stack(ContainerView::from_container(&window, fs, db).upcast());
+                                }
+                                Err(e) if e.downcast_ref::<std::io::Error>()
+                                    .is_some_and(|e| e.kind() == std::io::ErrorKind::WouldBlock) =>
+                                    {
+                                        window.stack.next_page();
+                                    }
+                                Err(e) => {
+                                    eprintln!("Failed to open container: {}", e);
+                                }
+                            }
+                        }
+                    });
+                    return;
+                }
+                "container_new_view" => {
+                    ContainerNewView::new(&window).upcast()
+                }
+                _ => return,
+            };
+
+            window.stack.push_to_stack(view);
         }
     });
     window.window.add_action(&action);

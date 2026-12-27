@@ -9,6 +9,7 @@ use gtk4::gdk::Texture;
 use gtk4::gdk_pixbuf::PixbufLoader;
 use gtk4::prelude::{ActionableExt, ButtonExt, PixbufLoaderExt, WidgetExt};
 use uv_format::FileSystem;
+use crate::gtk4::actions::person_avatar_edit_actions::register_person_avatar_edit_actions;
 use crate::gtk4::components::inter::avatar_editor::AvatarEditor;
 use crate::models::person::Person;
 use crate::storage::database::container_database::ContainerDatabase;
@@ -16,11 +17,13 @@ use crate::storage::database::container_database::ContainerDatabase;
 #[derive(Clone)]
 pub struct PersonAvatarEditPopup {
     pub root: gtk4::Box,
+    pub form_submit: Button,
+    pub editor: AvatarEditor,
 }
 
 impl PersonAvatarEditPopup {
 
-    pub fn from_person(person: &Person, fs: &Rc<FileSystem>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
+    pub fn from_person(person: &Person, avatar_path: &str, fs: &Rc<FileSystem>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/person_avatar_edit_popup.ui");
         let root: gtk4::Box = builder
             .object("root")
@@ -34,10 +37,19 @@ impl PersonAvatarEditPopup {
             .object("form_zoom")
             .expect("Couldn't find 'form_zoom' in person_avatar_edit_popup.ui");
 
+        let form_submit: Button = builder
+            .object("form_submit")
+            .expect("Couldn't find 'form_submit' in person_new_view.ui");
+
+        let dict = VariantDict::new(None);
+        dict.insert_value("person", &person.to_variant());
+        let params = dict.end();
+
+        form_submit.set_action_target_value(Some(&params));
+
         let loader = PixbufLoader::new();
 
-
-        let buf = fs::read("/Users/brad/Downloads/old/PXL_20260420_211702813.TS-000.jpg").unwrap();
+        let buf = fs::read(avatar_path).unwrap();
         loader.write(&buf).unwrap();
         loader.close().unwrap();
 
@@ -49,8 +61,14 @@ impl PersonAvatarEditPopup {
             image,
         );
 
-        Self {
-            root
-        }
+        let _self = Self {
+            root,
+            form_submit,
+            editor,
+        };
+
+        register_person_avatar_edit_actions(&_self, fs, db);
+
+        _self
     }
 }

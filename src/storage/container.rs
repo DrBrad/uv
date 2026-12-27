@@ -12,6 +12,7 @@ use crate::utils::sha256::SHA256;
 
 use uv_format::{EncryptionAlgorithm, FileSystem};
 use crate::CONTAINER_PATH;
+use crate::models::person::{Person, PersonInput};
 
 pub async fn create_container(
     title: &str,
@@ -118,8 +119,7 @@ async fn write_media_file(
         return Ok(());
     };
 
-    let sha = SHA256::hash_file(path)?;
-    let sha = SHA256::to_hex(&sha);
+    let sha = SHA256::to_hex(&SHA256::hash_file(path)?);
 
     let title = path.file_stem()
         .and_then(|s| s.to_str())
@@ -171,6 +171,32 @@ async fn write_media_file(
     }
 
     println!("Wrote media to container: {}", title);
+
+    Ok(())
+}
+
+pub async fn write_person_avatar(
+    person: &Person,
+    buf: &Vec<u8>,
+    fs: &FileSystem,
+    db: &mut ContainerDatabase,
+) -> Result<(), Box<dyn Error>> {
+    fs.create_dir_all("avatars").await?;
+
+    let sha = SHA256::to_hex(&SHA256::hash(buf));
+    let avatar_path = format!("avatars/{}", sha);
+
+    let mut person_input = PersonInput::from(person);
+    person_input.avatar = Some(sha);
+
+    db.update_person(person.id, &person_input)?;
+
+    fs.write_file(
+        &avatar_path,
+        buf
+    ).await?;
+
+    db.save().await?;
 
     Ok(())
 }

@@ -76,9 +76,11 @@ pub fn register_person_new_actions(person_new_view: &PersonNewView, db: &Rc<RefC
             glib::spawn_future_local({
                 let db = db.clone();
                 let root = root.clone();
+                let form_submit = form_submit.clone();
                 async move {
                     if let Err(e) = db.borrow_mut().add_person(&person) {
                         eprintln!("Failed to update database: {}", e);
+                        form_submit.set_sensitive(true);
                         return;
                     }
 
