@@ -61,7 +61,7 @@
                                         </child>
 
                                         <style>
-                                            <class name="person_avatar_edit" />
+                                            <class name="person_avatar_edit_button" />
                                         </style>
                                     </object>
                                 </child>

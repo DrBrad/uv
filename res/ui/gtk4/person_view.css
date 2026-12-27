@@ -13,17 +13,17 @@
     background-color: @background_secondary;
 }
 
-.person_avatar_edit {
+.person_avatar_edit_button {
     all: unset;
     border-radius: 50%;
     background-color: @background;
 }
 
-.person_avatar_edit:hover {
+.person_avatar_edit_button:hover {
     background-color: @card_hover;
 }
 
-.person_avatar_edit:active image {
+.person_avatar_edit_button:active image {
     color: @primary;
 }
 

@@ -8,6 +8,7 @@ use gtk4::{
 
 use std::cell::RefCell;
 use std::rc::Rc;
+use gtk4::gdk_pixbuf::InterpType;
 
 struct AvatarState {
     image: Pixbuf,
@@ -180,5 +181,56 @@ impl AvatarEditor {
             state,
             area: area.clone(),
         }
+    }
+
+    pub fn crop(&self, output_size: i32) -> Pixbuf {
+        assert!(output_size > 0);
+
+        let state = self.state.borrow();
+
+        let size = self.area.width()
+            .min(self.area.height()) as f64;
+
+        assert!(size > 0.0, "Avatar editor is not allocated");
+
+        let scale = state.scale(size);
+
+        let crop_size = size / scale;
+
+        let x = (
+            state.image.width() as f64 / 2.0
+                - crop_size / 2.0
+                - state.x / scale
+        ).round() as i32;
+
+        let y = (
+            state.image.height() as f64 / 2.0
+                - crop_size / 2.0
+                - state.y / scale
+        ).round() as i32;
+
+        let crop_size = (crop_size.round() as i32)
+            .max(1)
+            .min(state.image.width())
+            .min(state.image.height());
+
+        let x = x.clamp(
+            0,
+            state.image.width() - crop_size,
+        );
+
+        let y = y.clamp(
+            0,
+            state.image.height() - crop_size,
+        );
+
+        state.image
+            .new_subpixbuf(x, y, crop_size, crop_size)
+            .scale_simple(
+                output_size,
+                output_size,
+                InterpType::Bilinear,
+            )
+            .unwrap()
     }
 }
