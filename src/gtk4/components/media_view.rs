@@ -100,8 +100,12 @@ impl MediaView {
                     return;
                 }
 
+                let Some(title) = optional_text(&title.text()) else {
+                    return;
+                };
+
                 let mut media_input = MediaInput::from(&media);
-                media_input.title = title.text().to_string();
+                media_input.title = title;
 
                 let mut db = db.clone();
                 let media_id = media.id;
@@ -258,4 +262,9 @@ impl Stackable for MediaView {
     fn upcast(self) -> Box<dyn Stackable> {
         Box::new(self)
     }
+}
+
+fn optional_text(text: &str) -> Option<String> {
+    let text = text.trim();
+    (!text.is_empty()).then(|| text.to_owned())
 }
