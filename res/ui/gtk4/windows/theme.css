@@ -58,8 +58,18 @@
     background-color: #e81123;
 }
 
-.window_controls .minimize, .window_controls .maximize, window.maximized .window_controls .maximize, .window_controls .close {
+.window_controls .minimize, .window_controls .close {
     color: #ffffff;
+}
+
+.window_controls .maximize {
+    color: #ffffff;
+    -gtk-icon-source: -gtk-icontheme("window-maximize-symbolic");
+}
+
+.main_window.maximized .window_controls .maximize {
+    color: #ffffff;
+    -gtk-icon-source: -gtk-icontheme("window-unmaximize-symbolic");
 }
 
 
@@ -74,22 +84,22 @@
 
 .main_window:backdrop .window_controls .maximize {
     color: #858789;
+    -gtk-icon-source: -gtk-icontheme("window-maximize-symbolic");
 }
 
 .main_window:backdrop .window_controls .maximize:hover {
     color: #ffffff;
+    -gtk-icon-source: -gtk-icontheme("window-maximize-symbolic");
 }
 
 .main_window.maximized:backdrop .window_controls .maximize {
     color: #858789;
+    -gtk-icon-source: -gtk-icontheme("window-unmaximize-symbolic");
 }
 
 .main_window.maximized:backdrop .window_controls .maximize:hover {
     color: #ffffff;
-}
-
-.main_window:backdrop .window_controls .close {
-    color: #858789;
+    -gtk-icon-source: -gtk-icontheme("window-unmaximize-symbolic");
 }
 
 .main_window:backdrop .window_controls .close:hover {
