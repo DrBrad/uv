@@ -2,12 +2,13 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
+use gio::glib::{Variant, VariantDict};
 use gstreamer::prelude::{ObjectExt, TagSetterExtManual};
 use gstreamer_video::gst;
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, Paned, StyleContext, Widget, ListBox, Video, Picture, Label, FlowBox, ScrolledWindow, glib, EditableLabel};
 use gtk4::gio::{SimpleAction, SimpleActionGroup};
 use gtk4::glib::property::PropertyGet;
-use gtk4::prelude::{ActionMapExt, AdjustmentExt, BoxExt, ButtonExt, Cast, EditableExt, MediaStreamExt, StyleContextExt, WidgetExt};
+use gtk4::prelude::{ActionMapExt, ActionableExt, AdjustmentExt, BoxExt, ButtonExt, Cast, EditableExt, MediaStreamExt, StyleContextExt, ToVariant, WidgetExt};
 use gstreamer::prelude::ElementExt;
 use uv_format::FileSystem;
 use crate::gtk4::components::person_card::PersonCard;
@@ -199,8 +200,21 @@ impl MediaView {
         */
 
         match db.borrow().get_all_media_data(media.id) {
-            Ok(Some(media)) => {
-                for tag in media.tags {
+            Ok(Some(media_data)) => {
+
+                let button = Button::with_label("+");
+                button.add_css_class("media_tag");
+                button.set_action_name(Some("container.popup_open"));
+
+                let dict = VariantDict::new(None);
+                dict.insert_value("name", &Variant::from("media_tags_edit_popup"));
+                dict.insert_value("media", &media.to_variant());
+                let params = dict.end();
+
+                button.set_action_target_value(Some(&params));
+                tags.append(&button);
+
+                for tag in media_data.tags {
                     let button = Button::with_label(&format!("#{}", tag.name));
 
                     button.add_css_class("media_tag");
@@ -212,7 +226,7 @@ impl MediaView {
                     tags.append(&button);
                 }
 
-                for category in media.categories {
+                for category in media_data.categories {
                     let button = Button::with_label(&category.name);
 
                     button.add_css_class("media_category");
@@ -226,7 +240,7 @@ impl MediaView {
 
                 people_list.append(&PersonNewCard::new().root);
 
-                for person in &media.people {
+                for person in &media_data.people {
                     people_list.append(&PersonCard::from_person(person, &fs).root);
                 }
             }
