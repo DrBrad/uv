@@ -39,7 +39,11 @@
 }
 
 .person_tabs > button:hover {
-    background-color: alpha(@secondary, 0.12);
+    background-color: @button_flat_hover;
+}
+
+.person_tabs > button:active {
+    background-color: @button_flat_active;
 }
 
 .person_tabs > button:checked {
