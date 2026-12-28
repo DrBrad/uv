@@ -1,28 +1,32 @@
+/* Brand */
 @define-color primary #7c3aed;
 @define-color secondary #a78bfa;
 
-@define-color background #09090a;
+/* Background */
+@define-color background #0c0c0e;
 
+/* Cards */
+@define-color card_background #161619;
+@define-color card_hover #1f1f24;
+@define-color card_active #2a2438;
 
+/* Buttons */
+@define-color button_background #222226;
+@define-color button_hover #2e2e34;
+@define-color button_active #393143;
+@define-color button_disabled #18181b;
 
+@define-color button_flat_hover #1c1c21;
+@define-color button_flat_active #292930;
 
-@define-color background_secondary #18181b;
-@define-color card_hover #202024;
-@define-color card_active #292431;
+/* Borders and outlines */
+@define-color outline #a78bfa;
+@define-color border #2c2c32;
 
-
-
+/* Text */
 @define-color text_primary #f4f4f5;
 @define-color text_secondary #a1a1aa;
 
-@define-color separator #303036;
-@define-color border #29292e;
-
-@define-color white #ffffff;
-@define-color black #000000;
-
-@define-color ripple rgba(255, 255, 255, 0.15);
-@define-color error #f55442;
 
 @define-color purple #784da1;
 @define-color green #57965C;

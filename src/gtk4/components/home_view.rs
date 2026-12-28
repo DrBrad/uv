@@ -9,6 +9,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, RwLock};
 use uv_format::FileSystem;
+use crate::gtk4::components::inter::event_manager::ContainerEvent;
 use crate::gtk4::components::media_card::MediaCard;
 use crate::gtk4::components::person_card::PersonCard;
 use crate::gtk4::components::person_new_card::PersonNewCard;
@@ -122,6 +123,28 @@ impl HomeView {
                 eprintln!("{}", e);
             }
         }
+
+        /*
+        events.subscribe({
+            let cards = Rc::downgrade(&people_view.cards);
+
+            move |event| {
+                let Some(cards) = cards.upgrade() else {
+                    return;
+                };
+
+                match event {
+                    ContainerEvent::PersonUpdated(id) => {
+                        if let Some(card) = cards.borrow().get(id) {
+                            card.refresh();
+                        }
+                    }
+
+                    _ => {}
+                }
+            }
+        });
+        */
 
         Self {
             //show_title_bar,

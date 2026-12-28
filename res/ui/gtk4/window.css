@@ -74,7 +74,11 @@ paned separator {
 }
 
 .navigation button:hover {
-    background-color: @background_secondary;
+    background-color: @button_flat_hover;
+}
+
+.navigation button:active {
+    background-color: @button_flat_active;
 }
 
 
@@ -160,57 +164,8 @@ window.release .bottom_bar #license {
     border: solid 1px @green;
 }
 
-.bottom_bar button {
-    min-height: 0;
-    padding: 0;
-    border-radius: 6px;
-    border: none;
-    background-color: transparent;
-    background-size: auto;
-    background-repeat: no-repeat;
-    background-position: center;
-}
-
-.bottom_bar button:hover {
-    background-color: @ripple;
-}
-
-.bottom_bar #warning {
-    background-image: url('../icons/ic_status_good.svg');
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-.bottom_bar #warning.warning {
-    background-image: url('../icons/ic_status_warning.svg');
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-.bottom_bar #warning.severe {
-    background-image: url('../icons/ic_status_severe.svg');
-    background-position: center;
-    background-repeat: no-repeat;
-}
 
 
-
-
-
-
-
-
-
-
-
-
-/*
-scrollbar {
-    min-width: 5px;
-    min-height: 5px;
-    border: none;
-}
-*/
 
 scrollbar {
     all: unset;

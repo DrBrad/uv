@@ -1,12 +1,5 @@
-/*
-#media #media_view {
-    padding-bottom: 15px;
-}
-*/
-
-
 .media_image, .media_video {
-    background-color: @black;
+    background-color: #000000;
     border-radius: 10px;
 }
 
@@ -49,50 +42,27 @@
 }
 
 .media_category {
-    background: #202024;
+    background: @card_background;
     border-radius: 8px;
     padding: 8px 14px;
     border: none;
 }
 
 .media_category:hover {
-    background: alpha(@secondary, 0.20);
+    background: @card_hover;
+}
+
+.media_category:active {
+    background: @card_active;
 }
 
 .media separator {
-    background-color: @separator;
+    background-color: @border;
     min-height: 1px;
 }
 
 .media_section_title {
     font-size: 22px;
     font-weight: bold;
-    color: white;
-}
-
-.person_carousel_arrow {
-    background: transparent;
-    border: none;
-    border-radius: 50%;
-    min-width: 32px;
-    min-height: 32px;
-    padding: 0;
-    box-shadow: none;
-}
-
-.person_carousel_arrow:hover {
-    background-color: @ripple;
-}
-
-.person_card {
-    background: transparent;
-    border: none;
-    padding: 5px;
-    box-shadow: none;
-    border-radius: 10px;
-}
-
-.person_card picture {
-    border-radius: 50%;
-    background-color: @background_secondary;
+    color: @text_primary;
 }

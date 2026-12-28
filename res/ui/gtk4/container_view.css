@@ -15,7 +15,11 @@
 }
 
 .container .sidebar button:hover {
-    background-color: @background_shimmer;
+    background-color: @button_flat_hover;
+}
+
+.container .sidebar button:active {
+    background-color: @button_flat_active;
 }
 
 .container .sidebar button:disabled {
@@ -49,7 +53,7 @@
 }
 
 .popup {
-    background-color: @background_secondary;
+    background-color: @card_background;
     border-radius: 10px;
     padding: 24px;
     border: solid 1px @border;

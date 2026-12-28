@@ -5,29 +5,23 @@ use crate::gtk4::windows::main_window::MainWindow;
 use crate::storage::container::write_media;
 use crate::storage::database::container_database::ContainerDatabase;
 use gio::prelude::FileExt;
-use gtk4::glib::property::PropertyGet;
 use gtk4::prelude::{Cast, StaticType, WidgetExt};
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget, glib};
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::sync::{Arc, Mutex};
-use gstreamer::context;
-use rusqlite::fallible_iterator::FallibleIterator;
 use uv_format::FileSystem;
 use crate::gtk4::actions::container_actions::register_container_actions;
+use crate::gtk4::components::inter::event_manager::EventManager;
 use crate::gtk4::components::inter::popup_manager::PopupManager;
 
 #[derive(Clone)]
 pub struct ContainerView {
-    //pub show_capture_bar: Option<Rc<RefCell<dyn Fn(bool)>>>,
-    //pub show_title_bar: Box<dyn Fn(bool)>,
     pub root: gtk4::Box,
     pub stack: Stack,
     pub fs: Rc<FileSystem>,
     pub db: Rc<RefCell<ContainerDatabase>>,
     pub popup_manager: PopupManager,
-    //pub sidebar: Rc<RefCell<Option<SidebarView>>>,
-    //pub event_listener: Option<RefCell<u32>>
+    //pub event_manager: EventManager,
 }
 
 impl ContainerView {
@@ -123,6 +117,7 @@ impl ContainerView {
 
 
 
+        //let event_manager = EventManager::new();
         stack.push_to_stack(Box::new(HomeView::new(&fs, &db)));
 
 
@@ -132,15 +127,12 @@ impl ContainerView {
 
 
         let _self = Self {
-            //show_title_bar,
-            //show_capture_bar: Some(show_capture_bar),
             root,
             stack,
             fs,
             db,
             popup_manager,
-            //sidebar,
-            //event_listener
+            //event_manager,
         };
 
         register_container_actions(&_self);

@@ -10,7 +10,7 @@
 
 .container_card, .container_card_new {
     background-image: none;
-    background-color: @background_secondary;
+    background-color: @card_background;
     border: 1px solid @border;
     border-radius: 10px;
     box-shadow: none;
@@ -21,7 +21,7 @@
 
 .container_card:hover, .container_card_new:hover  {
     background-color: @card_hover;
-    border-color: @primary;
+    border-color: @outline;
 }
 
 .container_card:active, .container_card_new:active {
@@ -29,7 +29,7 @@
 }
 
 .container separator {
-    background-color: @separator;
+    background-color: @border;
     min-height: 1px;
 }
 
