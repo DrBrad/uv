@@ -65,13 +65,9 @@
 
         <file preprocess="xml-stripblanks">res/icons/dialog-close-symbolic.svg</file>
 
-        <file preprocess="xml-stripblanks">res/icons/status-good-symbolic.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/status-warning-symbolic.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/status-severe-symbolic.svg</file>
-
-        <file preprocess="xml-stripblanks">res/icons/notification-info-symbolic.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/notification-warning-symbolic.svg</file>
-        <file preprocess="xml-stripblanks">res/icons/notification-error-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/chevron-right-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/chevron-left-symbolic.svg</file>
+        <file preprocess="xml-stripblanks">res/icons/search-symbolic.svg</file>
 
 
         <file preprocess="xml-stripblanks">res/icons/photos-symbolic.svg</file>

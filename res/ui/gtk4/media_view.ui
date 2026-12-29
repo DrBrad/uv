@@ -121,7 +121,7 @@
 
                                 <child>
                                     <object class="GtkButton" id="people_previous">
-                                        <property name="icon-name">go-previous-symbolic</property>
+                                        <property name="icon-name">chevron-left-symbolic</property>
                                         <style>
                                             <class name="person_carousel_arrow" />
                                         </style>
@@ -130,7 +130,7 @@
 
                                 <child>
                                     <object class="GtkButton" id="people_next">
-                                        <property name="icon-name">go-next-symbolic</property>
+                                        <property name="icon-name">chevron-right-symbolic</property>
                                         <style>
                                             <class name="person_carousel_arrow" />
                                         </style>

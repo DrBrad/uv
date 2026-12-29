@@ -25,9 +25,9 @@ impl MediaTagsEditPopup {
     pub fn from_media(media: &Media, fs: &Rc<FileSystem>, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/media_tags_edit_popup.ui");
 
-        let provider = CssProvider::new();
-        provider.load_from_resource("/com/uv/rust/res/ui/media_tags_edit_popup.css");
-        style_context_add_provider_for_display(&gdk::Display::default().unwrap(), &provider, gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION);
+        //let provider = CssProvider::new();
+        //provider.load_from_resource("/com/uv/rust/res/ui/media_tags_edit_popup.css");
+        //style_context_add_provider_for_display(&gdk::Display::default().unwrap(), &provider, gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION);
         
         let root: gtk4::Box = builder
             .object("root")
