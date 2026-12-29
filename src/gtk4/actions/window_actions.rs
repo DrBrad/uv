@@ -38,6 +38,8 @@ pub fn register_window_actions(window: &MainWindow) {
             filter.set_name(Some("UV Container"));
             filter.add_pattern("*.uv");
 
+            dialog.add_filter(&filter);
+
             dialog.connect_response({
                 let window = window.clone();
                 move |dialog, response| {

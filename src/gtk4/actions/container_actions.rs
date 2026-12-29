@@ -83,8 +83,18 @@ pub fn register_container_actions(container_view: &ContainerView) {
 
                     let filter = gtk4::FileFilter::new();
 
-                    filter.set_name(Some("Image"));
+                    filter.set_name(Some("Image Files (JPEG, JPG, GIF, PNG)"));
+
+                    filter.add_pattern("*.jpeg");
+                    filter.add_pattern("*.JPEG");
+                    filter.add_pattern("*.jpg");
+                    filter.add_pattern("*.JPG");
+                    filter.add_pattern("*.gif");
+                    filter.add_pattern("*.GIF");
                     filter.add_pattern("*.png");
+                    filter.add_pattern("*.PNG");
+
+                    dialog.add_filter(&filter);
 
                     dialog.connect_response({
                         let popup_manager = container_view.popup_manager.clone();
