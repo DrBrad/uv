@@ -55,10 +55,10 @@
     padding: 0;
     margin: 0;
     box-shadow: none;
+    border-radius: 10px;
 }
 
 .media_card picture {
-    border-radius: 10px;
     background-color: @card_background;
 }
 

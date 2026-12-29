@@ -19,6 +19,8 @@
 @define-color button_flat_hover #1c1c21;
 @define-color button_flat_active #292930;
 
+@define-color entry_background #161619;
+
 /* Borders and outlines */
 @define-color outline #a78bfa;
 @define-color border #2c2c32;

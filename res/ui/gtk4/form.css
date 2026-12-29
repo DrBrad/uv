@@ -21,24 +21,24 @@
     color: @text_secondary;
 }
 
-.form_entry {
+.form_entry, .form_rpassword {
     all: unset;
     padding: 12px;
     font-size: 14px;
-    background-color: @background_secondary;
+    background-color: @entry_background;
     border: 1px solid @border;
     border-radius: 10px;
 }
 
-.form_entry:focus-within {
-    border: 1px solid @primary;
+.form_entry:focus-within, .form_rpassword:focus-within {
+    border: 1px solid @outline;
 }
 
 .form_password {
     all: unset;
     padding: 10px;
     font-size: 14px;
-    background-color: @background_secondary;
+    background-color: @entry_background;
     border-top: 1px solid @border;
     border-left: 1px solid @border;
     border-bottom: 1px solid @border;
@@ -47,29 +47,16 @@
 }
 
 .form_password:focus-within {
-    border-top: 1px solid @primary;
-    border-left: 1px solid @primary;
-    border-bottom: 1px solid @primary;
-}
-
-.form_rpassword {
-    all: unset;
-    padding: 10px;
-    font-size: 14px;
-    background-color: @background_secondary;
-    border: 1px solid @border;
-    border-radius: 10px;
-}
-
-.form_rpassword:focus-within {
-    border: 1px solid @primary;
+    border-top: 1px solid @outline;
+    border-left: 1px solid @outline;
+    border-bottom: 1px solid @outline;
 }
 
 .form_password_toggle {
     all: unset;
     padding: 10px;
     color: @text-primary;
-    background-color: @background_secondary;
+    background-color: @entry_background;
     border-top: 1px solid @border;
     border-right: 1px solid @border;
     border-bottom: 1px solid @border;
@@ -78,9 +65,9 @@
 }
 
 .form_password:focus-within ~ .form_password_toggle {
-    border-top: 1px solid @primary;
-    border-right: 1px solid @primary;
-    border-bottom: 1px solid @primary;
+    border-top: 1px solid @outline;
+    border-right: 1px solid @outline;
+    border-bottom: 1px solid @outline;
 }
 
 .form_submit {
@@ -89,21 +76,21 @@
     border-radius: 10px;
     font-weight: bold;
     color: @text_primary;
-    background-color: @primary;
+    background-color: @button_background;
     font-size: 14px;
 }
 
 .form_submit:hover {
-    background-color: @secondary;
+    background-color: @button_hover;
 }
 
 .form_submit:active {
-    background-color: @secondary;
+    background-color: @button_active;
 }
 
 .form_submit:disabled {
     color: @text_secondary;
-    background-color: @card_active;
+    background-color: @button_disabled;
 }
 
 .form_cancel {
@@ -116,17 +103,21 @@
 }
 
 .form_cancel:hover {
-    color: @secondary;
+    background-color: @button_flat_hover;
+}
+
+.form_cancel:active {
+    background-color: @button_flat_active;
 }
 
 .form_cancel:focus, .form_submit:focus {
-    outline: 1px solid @secondary;
+    outline: 1px solid @outline;
     outline-offset: -1px;
 }
 
 .form_dropdown > button {
     all: unset;
-    background: @background_secondary;
+    background: @entry_background;
     color: @text_primary;
     border: 1px solid @border;
     border-radius: 10px;
@@ -135,7 +126,7 @@
 }
 
 .form_dropdown > button:checked, .form_dropdown > button:focus-visible {
-    border: 1px solid @primary;
+    border: 1px solid @outline;
 }
 /*
 .form_dropdown popover contents {
@@ -146,5 +137,5 @@
 */
 .form_dropdown popover row:selected {
     color: @text_primary;
-    background-color: alpha(@primary, 0.25);
+    background-color: alpha(@secondary, 0.12);
 }
