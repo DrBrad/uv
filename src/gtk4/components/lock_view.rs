@@ -28,10 +28,6 @@ impl LockView {
     pub fn from_container(window: &MainWindow, container_path: &str, meta: &Header) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/lock_view.ui");
 
-        let provider = CssProvider::new();
-        provider.load_from_resource("/com/uv/rust/res/ui/form.css");
-        style_context_add_provider_for_display(&gdk::Display::default().unwrap(), &provider, gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION);
-
         let root: gtk4::Box = builder
             .object("root")
             .expect("Couldn't find 'root' in lock_view.ui");

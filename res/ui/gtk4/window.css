@@ -197,3 +197,186 @@ scrollbar.horizontal slider {
 overshoot {
     background-image: linear-gradient(transparent, transparent);
 }
+
+
+
+
+
+
+
+
+
+
+
+.form_icon {
+    color: @secondary;
+    background-color: alpha(@secondary, 0.12);
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.form_title {
+    font-size: 16px;
+    font-weight: bold;
+    color: @text_primary;
+}
+
+.form_description {
+    font-size: 12px;
+    color: @text_secondary;
+}
+
+.form_entry_label {
+    font-size: 12px;
+    color: @text_secondary;
+}
+
+.form_entry, .form_rpassword {
+    all: unset;
+    padding: 12px;
+    font-size: 14px;
+    background-color: @entry_background;
+    border: 1px solid @border;
+    border-radius: 10px;
+}
+
+.form_entry:focus-within, .form_rpassword:focus-within {
+    border: 1px solid @outline;
+}
+
+.form_password {
+    all: unset;
+    padding: 10px;
+    font-size: 14px;
+    background-color: @entry_background;
+    border-top: 1px solid @border;
+    border-left: 1px solid @border;
+    border-bottom: 1px solid @border;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+}
+
+.form_password:focus-within {
+    border-top: 1px solid @outline;
+    border-left: 1px solid @outline;
+    border-bottom: 1px solid @outline;
+}
+
+.form_password_toggle {
+    all: unset;
+    padding: 10px;
+    color: @text-primary;
+    background-color: @entry_background;
+    border-top: 1px solid @border;
+    border-right: 1px solid @border;
+    border-bottom: 1px solid @border;
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+.form_password:focus-within ~ .form_password_toggle {
+    border-top: 1px solid @outline;
+    border-right: 1px solid @outline;
+    border-bottom: 1px solid @outline;
+}
+
+.form_submit {
+    all: unset;
+    padding: 15px 0;
+    border-radius: 10px;
+    font-weight: bold;
+    color: @text_primary;
+    background-color: @button_background;
+    font-size: 14px;
+}
+
+.form_submit:hover {
+    background-color: @button_hover;
+}
+
+.form_submit:active {
+    background-color: @button_active;
+}
+
+.form_submit:disabled {
+    color: @text_secondary;
+    background-color: @button_disabled;
+}
+
+.form_cancel {
+    all: unset;
+    padding: 15px 0;
+    border-radius: 10px;
+    font-weight: normal;
+    color: @text_secondary;
+    font-size: 14px;
+}
+
+.form_cancel:hover {
+    background-color: @button_flat_hover;
+}
+
+.form_cancel:active {
+    background-color: @button_flat_active;
+}
+
+.form_cancel:focus, .form_submit:focus {
+    outline: 1px solid @outline;
+    outline-offset: -1px;
+}
+
+.form_dropdown > button {
+    all: unset;
+    background: @entry_background;
+    color: @text_primary;
+    border: 1px solid @border;
+    border-radius: 10px;
+    box-shadow: none;
+    padding: 12px;
+}
+
+.form_dropdown > button:checked, .form_dropdown > button:focus-visible {
+    border: 1px solid @outline;
+}
+/*
+.form_dropdown popover contents {
+    background: #18181b;
+    border: 1px solid #303035;
+    border-radius: 8px;
+}
+*/
+.form_dropdown popover row:selected {
+    color: @text_primary;
+    background-color: alpha(@secondary, 0.12);
+}
+
+scale trough {
+    background-color: @text_secondary;
+    background-image: none;
+}
+
+scale slider {
+    background-color: @primary;
+    background-image: none;
+}
+
+scale trough highlight {
+    background-color: @primary;
+    background-image: none;
+    opacity: 1.0;
+}
+
+switch slider {
+    background-color: @primary;
+    background-image: none;
+}
+
+switch {
+    background-color: @text_secondary;
+    background-image: none;
+}
+
+switch:checked {
+    background-color: @primary;
+}
+

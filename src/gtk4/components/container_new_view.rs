@@ -31,10 +31,6 @@ impl ContainerNewView {
     pub fn new(window: &MainWindow) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/container_new_view.ui");
 
-        let provider = CssProvider::new();
-        provider.load_from_resource("/com/uv/rust/res/ui/form.css");
-        style_context_add_provider_for_display(&gdk::Display::default().unwrap(), &provider, gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION);
-
         let root: gtk4::Box = builder
             .object("root")
             .expect("Couldn't find 'root' in container_new_view.ui");

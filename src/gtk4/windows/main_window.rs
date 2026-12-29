@@ -5,7 +5,6 @@ use crate::gtk4::components::containers_view::ContainersView;
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::inter::stackable::Stackable;
 //use crate::gtk4::views::main_view::MainView;
-use crate::gtk4::components::notification_view::{NotificationTypes, NotificationView};
 use crate::gtk4::components::title_bar::TitleBar;
 use gtk4::prelude::{BoxExt, GestureSingleExt, GtkWindowExt, WidgetExt};
 use gtk4::{Application, ApplicationWindow, Builder, CssProvider, GestureClick, Stack, Widget, gdk, style_context_add_provider_for_display};

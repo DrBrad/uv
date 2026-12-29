@@ -4,7 +4,6 @@
         <file preprocess="xml-stripblanks">res/ui/uv_ui.xml</file>
         <file alias="res/ui/title_bar.ui" preprocess="xml-stripblanks">res/ui/gtk4/macos/title_bar.ui</file>
         <file alias="res/ui/bottom_bar.ui" preprocess="xml-stripblanks">res/ui/gtk4/bottom_bar.ui</file>
-        <file alias="res/ui/notification_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/notification_view.ui</file>
 
 
         <file alias="res/ui/window.ui" preprocess="xml-stripblanks">res/ui/gtk4/window.ui</file>
@@ -27,10 +26,8 @@
         <file alias="res/ui/container_new_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/container_new_view.ui</file>
 
         <file alias="res/ui/lock_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/lock_view.ui</file>
-        <file alias="res/ui/form.css">res/ui/gtk4/form.css</file>
 
         <file alias="res/ui/home_view.ui" preprocess="xml-stripblanks">res/ui/gtk4/home_view.ui</file>
-        <file alias="res/ui/home_view.css">res/ui/gtk4/home_view.css</file>
 
         <file alias="res/ui/media_card.ui" preprocess="xml-stripblanks">res/ui/gtk4/media_card.ui</file>
         <file alias="res/ui/person_card.ui" preprocess="xml-stripblanks">res/ui/gtk4/person_card.ui</file>

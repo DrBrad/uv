@@ -2,7 +2,6 @@ pub mod inter;
 pub mod title_bar;
 pub mod bottom_bar;
 pub mod container_view;
-pub mod notification_view;
 pub mod containers_view;
 pub mod container_card;
 pub mod container_new_card;

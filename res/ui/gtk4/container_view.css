@@ -69,3 +69,88 @@
 .popup_description {
     color: @text_secondary;
 }
+
+
+
+
+
+
+
+.home_section_title {
+    font-size: 22px;
+    font-weight: bold;
+    color: white;
+}
+
+.person_carousel_arrow {
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    box-shadow: none;
+}
+
+.person_carousel_arrow:hover {
+    background-color: @button_flat_hover;
+}
+
+.person_carousel_arrow:active {
+    background-color: @button_flat_active;
+}
+
+.person_card, .person_new_card {
+    background: transparent;
+    border: none;
+    padding: 5px;
+    box-shadow: none;
+    border-radius: 10px;
+}
+
+.person_card picture, .person_new_card image {
+    border: 1px solid @border;
+    border-radius: 50%;
+    background-color: @card_background;
+}
+
+.person_new_card image {
+    color: @text_secondary;
+}
+
+.person_card:hover picture, .person_new_card:hover image {
+    background-color: @card_hover;
+    border-color: @outline;
+}
+
+.person_card:active picture, .person_new_card:active image {
+    background-color: @card_active;
+}
+
+.media_card {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    border-radius: 10px;
+}
+
+.media_card picture {
+    background-color: @card_background;
+}
+
+.media_card:hover {
+    opacity: 0.85;
+    outline: 1px solid @outline;
+    outline-offset: -1px;
+}
+
+.media_card .video_duration {
+    background-color: rgba(0, 0, 0, 0.75);
+    color: white;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-size: 12px;
+}
+

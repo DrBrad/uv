@@ -32,10 +32,6 @@ impl PersonDetailsView {
     pub fn from_person(person: &Person, db: &Rc<RefCell<ContainerDatabase>>) -> Self {
         let builder = Builder::from_resource("/com/uv/rust/res/ui/person_details_view.ui");
 
-        let provider = CssProvider::new();
-        provider.load_from_resource("/com/uv/rust/res/ui/form.css");
-        style_context_add_provider_for_display(&gdk::Display::default().unwrap(), &provider, gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION);
-
         let root: gtk4::Box = builder
             .object("root")
             .expect("Couldn't find 'root' in person_details_view.ui");
