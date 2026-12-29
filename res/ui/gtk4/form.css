@@ -139,3 +139,33 @@
     color: @text_primary;
     background-color: alpha(@secondary, 0.12);
 }
+
+scale trough {
+    background-color: @text_secondary;
+    background-image: none;
+}
+
+scale slider {
+    background-color: @primary;
+    background-image: none;
+}
+
+scale trough highlight {
+    background-color: @primary;
+    background-image: none;
+    opacity: 1.0;
+}
+
+switch slider {
+    background-color: @primary;
+    background-image: none;
+}
+
+switch {
+    background-color: @text_secondary;
+    background-image: none;
+}
+
+switch:checked {
+    background-color: @primary;
+}
