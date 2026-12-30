@@ -37,6 +37,9 @@
                 <property name="hexpand">True</property>
                 <property name="placeholder-text">Search tags...</property>
                 <property name="primary-icon-name">search-symbolic</property>
+                <style>
+                    <class name="form_entry"/>
+                </style>
             </object>
         </child>
 
