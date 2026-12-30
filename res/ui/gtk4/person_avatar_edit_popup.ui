@@ -22,7 +22,7 @@
             <object class="GtkLabel">
                 <property name="label">Drag the image to reposition it.</property>
                 <style>
-                    <class name="popup_description"/>
+                    <class name="popup_description" />
                 </style>
             </object>
         </child>

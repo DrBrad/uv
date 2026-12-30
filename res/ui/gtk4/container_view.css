@@ -76,10 +76,10 @@
 
 
 
-.home_section_title {
+.section_title {
     font-size: 22px;
     font-weight: bold;
-    color: white;
+    color: @text_primary;
 }
 
 .person_carousel_arrow {

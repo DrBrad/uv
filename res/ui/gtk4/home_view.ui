@@ -35,7 +35,7 @@
                                         <property name="hexpand">True</property>
                                         <property name="xalign">0</property>
                                         <style>
-                                            <class name="home_section_title" />
+                                            <class name="section_title" />
                                         </style>
                                     </object>
                                 </child>
@@ -86,7 +86,7 @@
                                 <property name="label">Media</property>
                                 <property name="xalign">0</property>
                                 <style>
-                                    <class name="home_section_title" />
+                                    <class name="section_title" />
                                 </style>
                             </object>
                         </child>

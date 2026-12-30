@@ -204,8 +204,33 @@ overshoot {
 
 
 
+list {
+    background-color: transparent;
+}
+
+list row {
+    all: unset;
+    background-color: transparent;
+    outline: none;
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+}
+
+list row:hover {
+    background-color: @button_flat_hover;
+}
+
+list row:hover {
+    background-color: @button_flat_active;
+}
 
 
+separator {
+    background-color: @border;
+    min-height: 1px;
+}
 
 
 .form_icon {

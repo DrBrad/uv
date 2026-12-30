@@ -55,14 +55,3 @@
 .media_category:active {
     background: @card_active;
 }
-
-.media separator {
-    background-color: @border;
-    min-height: 1px;
-}
-
-.media_section_title {
-    font-size: 22px;
-    font-weight: bold;
-    color: @text_primary;
-}

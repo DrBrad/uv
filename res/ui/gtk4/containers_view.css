@@ -28,11 +28,6 @@
     background-color: @card_active;
 }
 
-.container separator {
-    background-color: @border;
-    min-height: 1px;
-}
-
 .container_card .container_card_icon {
     color: @secondary;
     background-color: alpha(@secondary, 0.12);
