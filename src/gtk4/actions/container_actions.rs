@@ -11,6 +11,7 @@ use gtk4::prelude::{EditableExt, EntryExt, FileChooserExt, FileChooserExtManual,
 use gtk4::{FileChooserAction, FileChooserNative, ResponseType, StackPage, Widget, Window};
 use uv_format::FileSystem;
 use crate::gtk4::components::inter::stack::Stacks;
+use crate::gtk4::components::media_categories_edit_popup::MediaCategoriesEditPopup;
 use crate::gtk4::components::media_tags_edit_popup::MediaTagsEditPopup;
 use crate::gtk4::components::media_view::MediaView;
 use crate::gtk4::components::person_avatar_edit_popup::PersonAvatarEditPopup;
@@ -120,6 +121,13 @@ pub fn register_container_actions(container_view: &ContainerView) {
                     };
 
                     MediaTagsEditPopup::from_media(&media, &container_view.fs, &container_view.db).root
+                }
+                "media_categories_edit_popup" => {
+                    let Ok(Some(media)) = dict.lookup::<Media>("media") else {
+                        return;
+                    };
+
+                    MediaCategoriesEditPopup::from_media(&media, &container_view.fs, &container_view.db).root
                 }
                 _ => return,
             };

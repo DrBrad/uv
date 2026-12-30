@@ -47,6 +47,7 @@
         <file alias="res/ui/person_avatar_edit_popup.ui" preprocess="xml-stripblanks">res/ui/gtk4/person_avatar_edit_popup.ui</file>
 
         <file alias="res/ui/media_tags_edit_popup.ui" preprocess="xml-stripblanks">res/ui/gtk4/media_tags_edit_popup.ui</file>
+        <file alias="res/ui/media_categories_edit_popup.ui" preprocess="xml-stripblanks">res/ui/gtk4/media_categories_edit_popup.ui</file>
 
 
 

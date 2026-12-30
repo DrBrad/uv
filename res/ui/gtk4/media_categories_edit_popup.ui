@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+    <requires lib="gtk+" version="4.0"/>
+
+    <object class="GtkBox" id="root">
+        <property name="visible">True</property>
+        <property name="hexpand">true</property>
+        <property name="vexpand">true</property>
+
+        <child>
+            <object class="GtkScrolledWindow">
+                <property name="hexpand">True</property>
+                <property name="vexpand">True</property>
+                <property name="propagate-natural-height">True</property>
+                <property name="propagate-natural-width">True</property>
+                <property name="overlay-scrolling">True</property>
+                <property name="hscrollbar-policy">never</property>
+                <property name="vscrollbar-policy">automatic</property>
+
+                <child>
+                    <object class="GtkBox">
+                        <property name="visible">True</property>
+                        <property name="orientation">vertical</property>
+                        <property name="halign">center</property>
+                        <property name="valign">center</property>
+                        <property name="width-request">500</property>
+                        <property name="spacing">20</property>
+
+                        <child>
+                            <object class="GtkLabel">
+                                <property name="label">Manage Categories</property>
+                                <style>
+                                    <class name="popup_title" />
+                                </style>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkLabel">
+                                <property name="label">Add or remove categories associated with this media.</property>
+                                <style>
+                                    <class name="popup_description" />
+                                </style>
+                            </object>
+                        </child>
+
+
+
+
+
+
+                        <child>
+                            <object class="GtkEntry" id="form_search">
+                                <property name="hexpand">True</property>
+                                <property name="placeholder-text">Search categories...</property>
+                                <property name="primary-icon-name">search-symbolic</property>
+                                <style>
+                                    <class name="form_entry"/>
+                                </style>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkLabel">
+                                <property name="label">Selected categories</property>
+                                <property name="halign">start</property>
+                                <style>
+                                    <class name="form_entry_label"/>
+                                </style>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkFlowBox" id="media_categories_selected">
+                                <property name="selection-mode">none</property>
+                                <property name="homogeneous">False</property>
+                                <property name="column-spacing">6</property>
+                                <property name="row-spacing">6</property>
+                                <property name="max-children-per-line">20</property>
+                                <property name="halign">start</property>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkSeparator" />
+                        </child>
+
+                        <child>
+                            <object class="GtkLabel">
+                                <property name="label">Available categories</property>
+                                <property name="halign">start</property>
+                                <style>
+                                    <class name="form_entry_label"/>
+                                </style>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkScrolledWindow">
+                                <property name="height-request">240</property>
+                                <property name="hscrollbar-policy">never</property>
+                                <property name="vscrollbar-policy">automatic</property>
+
+                                <child>
+                                    <object class="GtkListBox" id="media_categories_results">
+                                        <property name="selection-mode">none</property>
+                                        <style>
+                                            <class name="category_results"/>
+                                        </style>
+                                    </object>
+                                </child>
+                            </object>
+                        </child>
+
+
+
+
+
+
+
+                        <child>
+                            <object class="GtkButton" id="form_submit">
+                                <property name="visible">True</property>
+                                <property name="hexpand">True</property>
+                                <property name="label">Save Categories</property>
+                                <property name="action-name">categories_edit.submit</property>
+                                <style>
+                                    <class name="form_submit" />
+                                </style>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkButton">
+                                <property name="visible">True</property>
+                                <property name="label">Cancel</property>
+                                <property name="action-name">container.popup_close</property>
+                                <style>
+                                    <class name="form_cancel" />
+                                </style>
+                            </object>
+                        </child>
+                    </object>
+                </child>
+            </object>
+        </child>
+
+        <style>
+            <class name="media_categories_edit" />
+        </style>
+    </object>
+</interface>

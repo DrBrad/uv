@@ -71,7 +71,7 @@
                         </child>
 
                         <child>
-                            <object class="GtkFlowBox" id="media_selected_tags">
+                            <object class="GtkFlowBox" id="media_tags_selected">
                                 <property name="selection-mode">none</property>
                                 <property name="homogeneous">False</property>
                                 <property name="column-spacing">6</property>
@@ -102,7 +102,7 @@
                                 <property name="vscrollbar-policy">automatic</property>
 
                                 <child>
-                                    <object class="GtkListBox" id="media_tag_results">
+                                    <object class="GtkListBox" id="media_tags_results">
                                         <property name="selection-mode">none</property>
                                         <style>
                                             <class name="tag_results"/>
