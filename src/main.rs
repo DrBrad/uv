@@ -12,14 +12,17 @@ const CONTAINER_PATH: &str = "./containers";
 
 /*
 Restyle
-form.css
-media_tags_edit_pop.css
-
-make sure we style slider for the avatar editor
 
 
 work on better handling for form submissions
 work on passing details back after updates - currently nothing updates
+
+cleanup whats sent back and forth between views
+change upload media to just home view, not entire container
+
+add sets by making files a separate db
+- then keep the media and allow files within media to be ids and an array of file ids
+- keep thumbnail on media but not on files
 
 */
 
