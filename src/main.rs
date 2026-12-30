@@ -24,6 +24,8 @@ add sets by making files a separate db
 - then keep the media and allow files within media to be ids and an array of file ids
 - keep thumbnail on media but not on files
 
+add title and info to media view...
+
 */
 
 fn main() {
