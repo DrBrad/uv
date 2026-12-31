@@ -1,10 +1,4 @@
-use gtk4::{
-    gdk_pixbuf::Pixbuf,
-    prelude::*,
-    DrawingArea,
-    GestureDrag,
-    Scale,
-};
+use gtk4::{gdk_pixbuf::Pixbuf, prelude::*, DrawingArea, GestureDrag, Scale, EventControllerScroll, EventControllerScrollFlags, glib};
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -176,6 +170,57 @@ impl AvatarEditor {
                 area.queue_draw();
             }
         });
+
+        // Handle mouse wheel zooming.
+        let scroll = gtk4::EventControllerScroll::new(
+            gtk4::EventControllerScrollFlags::VERTICAL,
+        );
+
+        scroll.connect_scroll({
+            let state = state.clone();
+            let area = area.downgrade();
+            let zoom = zoom.downgrade();
+
+            move |_, _, dy| {
+                let Some(area) = area.upgrade() else {
+                    return glib::Propagation::Proceed;
+                };
+
+                let factor = if dy < 0.0 {
+                    1.1
+                } else {
+                    0.9
+                };
+
+                let mut state = state.borrow_mut();
+
+                let new_zoom = (state.zoom * factor)
+                    .clamp(1.0, 5.0);
+
+                let ratio = new_zoom / state.zoom;
+
+                state.x *= ratio;
+                state.y *= ratio;
+                state.zoom = new_zoom;
+
+                state.clamp(
+                    area.width().min(area.height()) as f64
+                );
+
+                area.queue_draw();
+
+                drop(state);
+
+                // Keep the slider synchronized.
+                if let Some(zoom) = zoom.upgrade() {
+                    zoom.set_value(new_zoom);
+                }
+
+                glib::Propagation::Stop
+            }
+        });
+
+        area.add_controller(scroll);
 
         Self {
             state,

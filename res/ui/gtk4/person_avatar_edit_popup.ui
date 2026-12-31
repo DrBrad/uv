@@ -50,7 +50,7 @@
                         <property name="adjustment">
                             <object class="GtkAdjustment">
                                 <property name="lower">1</property>
-                                <property name="upper">4</property>
+                                <property name="upper">5</property>
                                 <property name="value">1</property>
                                 <property name="step-increment">0.01</property>
                             </object>
