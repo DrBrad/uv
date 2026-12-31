@@ -11,7 +11,6 @@ use rusqlite::types::{
     FromSql, FromSqlError, FromSqlResult,
     ToSql, ToSqlOutput, ValueRef,
 };
-use crate::models::media::MediaType;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(i64)]
@@ -308,15 +307,15 @@ pub struct PersonInput {
     pub hair_color_id: Option<HairColor>,
 }
 
-impl From<&Person> for PersonInput {
+impl From<Person> for PersonInput {
 
-    fn from(person: &Person) -> Self {
+    fn from(person: Person) -> Self {
         Self {
-            first_name: person.first_name.clone(),
-            last_name: person.last_name.clone(),
+            first_name: person.first_name,
+            last_name: person.last_name,
             age: person.age,
-            avatar: person.avatar.clone(),
-            notes: person.notes.clone(),
+            avatar: person.avatar,
+            notes: person.notes,
             race_id: person.race_id,
             hair_color_id: person.hair_color_id,
         }

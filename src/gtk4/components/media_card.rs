@@ -31,8 +31,9 @@ impl MediaCard {
         glib::spawn_future_local({
             let fs = fs.clone();
             let image = image.clone();
-            let thumbnail = media.file.clone();
+            //let thumbnail = media.file.clone();
             async move {
+                /*
                 let thumbnail = match fs.read_file(&format!(".thumbnails/{}", thumbnail)).await {
                     Ok(buf) => Self::create_picture(&buf),
                     Err(e) => {
@@ -42,6 +43,7 @@ impl MediaCard {
                 };
 
                 image.set_paintable(thumbnail.paintable().as_ref());
+                */
             }
         });
 

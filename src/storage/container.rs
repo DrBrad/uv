@@ -113,6 +113,7 @@ async fn write_media_file(
     fs: &FileSystem,
     db: &mut ContainerDatabase,
 ) -> Result<(), Box<dyn Error>> {
+    /*
     let extension = path.extension()
         .and_then(|s| s.to_str())
         .unwrap_or_default();
@@ -174,6 +175,7 @@ async fn write_media_file(
     }
 
     println!("Wrote media to container: {}", title);
+    */
 
     Ok(())
 }
@@ -184,6 +186,7 @@ pub async fn write_person_avatar(
     fs: &FileSystem,
     db: &mut ContainerDatabase,
 ) -> Result<(), Box<dyn Error>> {
+    /*
     fs.create_dir_all("avatars").await?;
 
     let sha = SHA256::to_hex(&SHA256::hash(buf));
@@ -200,6 +203,7 @@ pub async fn write_person_avatar(
     ).await?;
 
     db.save().await?;
+    */
 
     Ok(())
 }

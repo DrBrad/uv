@@ -52,11 +52,10 @@ impl MediaView {
 
         match media.media_type_id {
             Some(media_type) => {
-                let content_view = if media_type.is_video() {
-                    VideoView::from_media(&media, &fs).root
-
-                } else {
-                    ImageView::from_media(&media, &fs).root
+                let content_view = match media_type {
+                    MediaType::Image => ImageView::from_media(&media, &fs).root,
+                    MediaType::Video => VideoView::from_media(&media, &fs).root,
+                    MediaType::Set => unimplemented!()
                 };
 
                 media_view.prepend(&content_view);
@@ -105,7 +104,7 @@ impl MediaView {
                     return;
                 };
 
-                let mut media_input = MediaInput::from(&media);
+                let mut media_input = MediaInput::from(media.clone());
                 media_input.title = title;
 
                 let mut db = db.clone();

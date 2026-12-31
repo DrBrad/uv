@@ -1,10 +1,11 @@
 use crate::models::media::{Media, MediaData, MediaInput};
 use crate::models::person::{Person, PersonInput};
-use rusqlite::{params, params_from_iter, Connection, MAIN_DB};
+use rusqlite::{params, params_from_iter, Connection, MAIN_DB, OptionalExtension};
 use std::io::{self, Cursor, ErrorKind};
 use rusqlite::types::Value;
 use uv_format::FileSystem;
 use crate::models::category::Category;
+use crate::models::file::{File, FileInput};
 use crate::models::tag::Tag;
 use crate::storage::database::media_search::MediaSearch;
 
@@ -113,23 +114,44 @@ impl ContainerDatabase {
                 FOREIGN KEY (hair_color_id) REFERENCES HairColors(id)
             );
 
-            CREATE TABLE IF NOT EXISTS MediaType (
+            CREATE TABLE IF NOT EXISTS FileType (
                 id INTEGER PRIMARY KEY,
-                extension TEXT NOT NULL UNIQUE,
-                type TEXT NOT NULL
+                extension TEXT NOT NULL UNIQUE
             );
 
-            INSERT OR IGNORE INTO MediaType (extension, type)
+            INSERT OR IGNORE INTO FileType (id, extension)
             VALUES
-                ('mp4', 'video'),
-                ('mov', 'video'),
-                ('avi', 'video'),
-                ('mkv', 'video'),
-                ('jpg', 'image'),
-                ('jpeg', 'image'),
-                ('png', 'image'),
-                ('gif', 'image'),
-                ('webp', 'image');
+                (1, 'mp4'),
+                (2, 'mov'),
+                (3, 'avi'),
+                (4, 'mkv'),
+                (5, 'jpg'),
+                (6, 'jpeg'),
+                (7, 'png'),
+                (8, 'gif'),
+                (9, 'webp');
+
+            CREATE TABLE IF NOT EXISTS File (
+                id INTEGER PRIMARY KEY,
+                name TEXT NOT NULL,
+                file TEXT NOT NULL UNIQUE,
+                file_type_id INTEGER,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+               FOREIGN KEY (file_type_id) REFERENCES FileType(id)
+            );
+
+            CREATE TABLE IF NOT EXISTS MediaType (
+                id INTEGER PRIMARY KEY,
+                type TEXT NOT NULL UNIQUE
+            );
+
+            INSERT OR IGNORE INTO MediaType (id, type)
+            VALUES
+                (1, 'image'),
+                (2, 'video'),
+                (3, 'set');
 
             CREATE TABLE IF NOT EXISTS Tags (
                 id INTEGER PRIMARY KEY,
@@ -144,12 +166,28 @@ impl ContainerDatabase {
             CREATE TABLE IF NOT EXISTS Media (
                 id INTEGER PRIMARY KEY,
                 title TEXT NOT NULL,
-                file TEXT NOT NULL UNIQUE,
                 media_type_id INTEGER,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
                 FOREIGN KEY (media_type_id) REFERENCES MediaType(id)
+            );
+
+            CREATE TABLE IF NOT EXISTS Media_Files (
+                media_id INTEGER NOT NULL,
+                file_id INTEGER NOT NULL,
+                position INTEGER NOT NULL DEFAULT 0,
+
+                PRIMARY KEY (media_id, file_id),
+                UNIQUE (media_id, position),
+
+                FOREIGN KEY (media_id)
+                    REFERENCES Media(id)
+                    ON DELETE CASCADE,
+
+                FOREIGN KEY (file_id)
+                    REFERENCES File(id)
+                    ON DELETE RESTRICT
             );
 
             CREATE TABLE IF NOT EXISTS Media_Tags (
@@ -209,6 +247,8 @@ impl ContainerDatabase {
 
 
 
+
+
             CREATE INDEX IF NOT EXISTS idx_media_updated
             ON Media (updated_at DESC, id DESC);
 
@@ -228,8 +268,8 @@ impl ContainerDatabase {
             CREATE INDEX IF NOT EXISTS idx_media_categories_category
             ON Media_Categories (category_id);
 
-            CREATE UNIQUE INDEX IF NOT EXISTS idx_media_file
-            ON Media(file);
+            CREATE INDEX IF NOT EXISTS idx_media_files_file
+            ON Media_Files (file_id);
 
             COMMIT;
             ",
@@ -388,6 +428,70 @@ impl ContainerDatabase {
 
 
 
+    pub fn get_file(
+        &self,
+        id: i64,
+    ) -> rusqlite::Result<Option<File>> {
+        use rusqlite::OptionalExtension;
+
+        self.conn.query_row(
+            "SELECT * FROM File WHERE id = ?1",
+            params![id],
+            File::from_row,
+        ).optional()
+    }
+
+    pub fn file_exists(
+        &self,
+        hash: &str,
+    ) -> rusqlite::Result<bool> {
+        self.conn.query_row(
+            "SELECT EXISTS (
+            SELECT 1
+            FROM File
+            WHERE file = ?1
+        )",
+            params![hash],
+            |row| row.get(0),
+        )
+    }
+
+    pub fn add_file(
+        &self,
+        file: &FileInput,
+    ) -> rusqlite::Result<i64> {
+        self.conn.execute(
+            "INSERT INTO File (
+            title,
+            file,
+            file_type_id
+         ) VALUES (?1, ?2, ?3)
+         ON CONFLICT(file) DO NOTHING",
+            params![
+            file.title,
+            file.file,
+            file.file_type_id,
+        ],
+        )?;
+
+        self.conn.query_row(
+            "SELECT id FROM File WHERE file = ?1",
+            params![file.file],
+            |row| row.get(0),
+        )
+    }
+
+    pub fn delete_file(
+        &self,
+        id: i64,
+    ) -> rusqlite::Result<bool> {
+        let changed = self.conn.execute(
+            "DELETE FROM File WHERE id = ?1",
+            params![id],
+        )?;
+
+        Ok(changed > 0)
+    }
 
 
 
@@ -418,7 +522,7 @@ impl ContainerDatabase {
 
         let items = stmt.query_map(
             params![page_size, offset],
-            Media::from_row,
+            |row| Media::from_row(row, &self.conn),
         )?.collect::<rusqlite::Result<Vec<_>>>()?;
 
         Ok(Page {
@@ -436,12 +540,10 @@ impl ContainerDatabase {
         &self,
         id: i64,
     ) -> rusqlite::Result<Option<Media>> {
-        use rusqlite::OptionalExtension;
-
         self.conn.query_row(
             "SELECT * FROM Media WHERE id = ?1",
             params![id],
-            Media::from_row,
+            |row| Media::from_row(row, &self.conn),
         ).optional()
     }
 
@@ -568,7 +670,7 @@ impl ContainerDatabase {
 
         let items = stmt.query_map(
             params_from_iter(values.iter()),
-            Media::from_row,
+            |row| Media::from_row(row, &self.conn),
         )?.collect::<rusqlite::Result<Vec<_>>>()?;
 
         Ok(Page {
@@ -582,18 +684,58 @@ impl ContainerDatabase {
         })
     }
 
+    pub fn get_media_file_ids(
+        &self,
+        media_id: i64,
+    ) -> rusqlite::Result<Vec<i64>> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT file_id
+         FROM Media_Files
+         WHERE media_id = ?1
+         ORDER BY position ASC"
+        )?;
+
+        let rows = stmt.query_map(
+            params![media_id],
+            |row| row.get::<_, i64>(0),
+        )?;
+
+        rows.collect()
+    }
+
+    pub fn get_media_files(
+        &self,
+        media_id: i64,
+    ) -> rusqlite::Result<Vec<File>> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT f.*
+         FROM File f
+         INNER JOIN Media_Files mf
+             ON mf.file_id = f.id
+         WHERE mf.media_id = ?1
+         ORDER BY mf.position ASC"
+        )?;
+
+        let rows = stmt.query_map(
+            params![media_id],
+            File::from_row,
+        )?;
+
+        rows.collect()
+    }
+
     pub fn media_exists(
         &self,
         hash: &str,
     ) -> rusqlite::Result<bool> {
         self.conn.query_row(
-            "
-        SELECT EXISTS(
+            "SELECT EXISTS (
             SELECT 1
-            FROM Media
-            WHERE file = ?1
-        )
-        ",
+            FROM Media_Files mf
+            INNER JOIN File f
+                ON f.id = mf.file_id
+            WHERE f.file = ?1
+        )",
             params![hash],
             |row| row.get(0),
         )
@@ -603,29 +745,42 @@ impl ContainerDatabase {
         &self,
         media: &MediaInput,
     ) -> rusqlite::Result<i64> {
-        let inserted = self.conn.execute(
-            "INSERT INTO Media (
-                title,
-                file,
-                media_type_id
-             ) VALUES (?1, ?2, ?3)
-            ON CONFLICT(file) DO NOTHING",
-            params![
-                media.title,
-                media.file,
-                media.media_type_id,
-            ],
-        )?  > 0;
+        let tx = self.conn.unchecked_transaction()?;
 
-        if inserted {
-            Ok(self.conn.last_insert_rowid())
-        } else {
-            self.conn.query_row(
-                "SELECT id FROM Media WHERE file = ?1",
-                params![media.file],
-                |row| row.get(0),
-            )
+        tx.execute(
+            "INSERT INTO Media (
+            title,
+            media_type_id
+         ) VALUES (?1, ?2)",
+            params![
+            media.title,
+            media.media_type_id,
+        ],
+        )?;
+
+        let media_id = tx.last_insert_rowid();
+
+        {
+            let mut stmt = tx.prepare_cached(
+                "INSERT INTO Media_Files (
+                media_id,
+                file_id,
+                position
+             ) VALUES (?1, ?2, ?3)"
+            )?;
+
+            for (position, file_id) in media.file_id.iter().enumerate() {
+                stmt.execute(params![
+                media_id,
+                file_id,
+                position as i64,
+            ])?;
+            }
         }
+
+        tx.commit()?;
+
+        Ok(media_id)
     }
 
     pub fn update_media(
@@ -633,22 +788,51 @@ impl ContainerDatabase {
         id: i64,
         media: &MediaInput,
     ) -> rusqlite::Result<bool> {
-        let changed = self.conn.execute(
+        let tx = self.conn.unchecked_transaction()?;
+
+        let changed = tx.execute(
             "UPDATE Media SET
-                title = ?1,
-                file = ?2,
-                media_type_id = ?3,
-                updated_at = CURRENT_TIMESTAMP
-             WHERE id = ?4",
+            title = ?1,
+            media_type_id = ?2,
+            updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?3",
             params![
-                media.title,
-                media.file,
-                media.media_type_id,
-                id,
-            ],
+            media.title,
+            media.media_type_id,
+            id,
+        ],
         )?;
 
-        Ok(changed > 0)
+        if changed == 0 {
+            return Ok(false);
+        }
+
+        tx.execute(
+            "DELETE FROM Media_Files WHERE media_id = ?1",
+            params![id],
+        )?;
+
+        {
+            let mut stmt = tx.prepare_cached(
+                "INSERT INTO Media_Files (
+                media_id,
+                file_id,
+                position
+             ) VALUES (?1, ?2, ?3)"
+            )?;
+
+            for (position, file_id) in media.file_id.iter().enumerate() {
+                stmt.execute(params![
+                id,
+                file_id,
+                position as i64,
+            ])?;
+            }
+        }
+
+        tx.commit()?;
+
+        Ok(true)
     }
 
     pub fn delete_media(
@@ -735,16 +919,16 @@ impl ContainerDatabase {
     ) -> rusqlite::Result<Vec<Media>> {
         let mut stmt = self.conn.prepare_cached(
             "SELECT Media.*
-             FROM Media
-             INNER JOIN Media_People
-                ON Media.id = Media_People.media_id
-             WHERE Media_People.people_id = ?1
-             ORDER BY Media.updated_at DESC, Media.id DESC"
+         FROM Media
+         INNER JOIN Media_People
+             ON Media.id = Media_People.media_id
+         WHERE Media_People.people_id = ?1
+         ORDER BY Media.updated_at DESC, Media.id DESC"
         )?;
 
         let rows = stmt.query_map(
             params![person_id],
-            Media::from_row,
+            |row| Media::from_row(row, &self.conn),
         )?;
 
         rows.collect()

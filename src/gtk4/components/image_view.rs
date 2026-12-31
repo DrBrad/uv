@@ -49,8 +49,9 @@ impl ImageView {
         glib::spawn_future_local({
             let fs = fs.clone();
             let image = image.clone();
-            let file = media.file.clone();
+            //let file = media.file.clone();
             async move {
+                /*
                 let file = match fs.read_file(&format!("media/{}", file)).await {
                     Ok(buf) => Self::create_picture(&buf),
                     Err(e) => {
@@ -60,6 +61,7 @@ impl ImageView {
                 };
 
                 image.set_paintable(file.paintable().as_ref());
+                */
             }
         });
 

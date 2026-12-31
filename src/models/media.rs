@@ -1,4 +1,4 @@
-use rusqlite::Row;
+use rusqlite::{params, Connection, Row};
 
 use gtk4::glib::Variant;
 use gtk4::glib::variant::{
@@ -27,15 +27,9 @@ pub struct MediaData {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(i64)]
 pub enum MediaType {
-    Mp4 = 1,
-    Mov = 2,
-    Avi = 3,
-    Mkv = 4,
-    Jpg = 5,
-    Jpeg = 6,
-    Png = 7,
-    Gif = 8,
-    Webp = 9,
+    Image = 1,
+    Video = 2,
+    Set = 3,
 }
 
 impl MediaType {
@@ -43,71 +37,15 @@ impl MediaType {
     pub const fn value(self) -> i64 {
         self as i64
     }
-
-    pub const fn extension(self) -> &'static str {
-        match self {
-            Self::Mp4 => "mp4",
-            Self::Mov => "mov",
-            Self::Avi => "avi",
-            Self::Mkv => "mkv",
-            Self::Jpg => "jpg",
-            Self::Jpeg => "jpeg",
-            Self::Png => "png",
-            Self::Gif => "gif",
-            Self::Webp => "webp",
-        }
-    }
-
-    pub const fn is_video(self) -> bool {
-        matches!(
-            self,
-            Self::Mp4 | Self::Mov | Self::Avi | Self::Mkv
-        )
-    }
-
-    pub const fn is_image(self) -> bool {
-        !self.is_video()
-    }
-
-    pub const fn media_type(self) -> &'static str {
-        if self.is_video() {
-            "video"
-        } else {
-            "image"
-        }
-    }
-
-    pub fn from_extension(extension: &str) -> Option<Self> {
-        match extension.trim_start_matches('.')
-            .to_ascii_lowercase().as_str()
-        {
-            "mp4" => Some(Self::Mp4),
-            "mov" => Some(Self::Mov),
-            "avi" => Some(Self::Avi),
-            "mkv" => Some(Self::Mkv),
-            "jpg" => Some(Self::Jpg),
-            "jpeg" => Some(Self::Jpeg),
-            "png" => Some(Self::Png),
-            "gif" => Some(Self::Gif),
-            "webp" => Some(Self::Webp),
-            _ => None,
-        }
-    }
 }
 
 impl FromSql for MediaType {
 
     fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
         match value.as_i64()? {
-            1 => Ok(Self::Mp4),
-            2 => Ok(Self::Mov),
-            3 => Ok(Self::Avi),
-            4 => Ok(Self::Mkv),
-            5 => Ok(Self::Jpg),
-            6 => Ok(Self::Jpeg),
-            7 => Ok(Self::Png),
-            8 => Ok(Self::Gif),
-            9 => Ok(Self::Webp),
+            1 => Ok(Self::Image),
+            2 => Ok(Self::Video),
+            3 => Ok(Self::Set),
             n => Err(FromSqlError::OutOfRange(n)),
         }
     }
@@ -140,15 +78,9 @@ impl FromVariant for MediaType {
 
     fn from_variant(variant: &Variant) -> Option<Self> {
         match variant.get::<i64>()? {
-            1 => Some(Self::Mp4),
-            2 => Some(Self::Mov),
-            3 => Some(Self::Avi),
-            4 => Some(Self::Mkv),
-            5 => Some(Self::Jpg),
-            6 => Some(Self::Jpeg),
-            7 => Some(Self::Png),
-            8 => Some(Self::Gif),
-            9 => Some(Self::Webp),
+            1 => Some(Self::Image),
+            2 => Some(Self::Video),
+            3 => Some(Self::Set),
             _ => None,
         }
     }
@@ -158,7 +90,7 @@ impl FromVariant for MediaType {
 pub struct Media {
     pub id: i64,
     pub title: String,
-    pub file: String,
+    pub file_id: Vec<i64>,
     pub media_type_id: Option<MediaType>,
     pub created_at: String,
     pub updated_at: String,
@@ -166,22 +98,50 @@ pub struct Media {
 
 impl Media {
 
-    pub fn from_row(row: &Row<'_>) -> rusqlite::Result<Self> {
+    pub fn from_row(
+        row: &Row<'_>,
+        conn: &Connection,
+    ) -> rusqlite::Result<Self> {
+        let id: i64 = row.get("id")?;
+
+        let mut stmt = conn.prepare_cached(
+            "SELECT file_id
+             FROM Media_Files
+             WHERE media_id = ?1
+             ORDER BY position ASC"
+        )?;
+
+        let file_id = stmt.query_map(
+            params![id],
+            |row| row.get::<_, i64>(0),
+        )?.collect::<rusqlite::Result<Vec<i64>>>()?;
+
         Ok(Self {
-            id: row.get("id")?,
+            id,
             title: row.get("title")?,
-            file: row.get("file")?,
+            file_id,
             media_type_id: row.get("media_type_id")?,
             created_at: row.get("created_at")?,
             updated_at: row.get("updated_at")?,
         })
     }
+/*
+    pub fn from_row(row: &Row<'_>) -> rusqlite::Result<Self> {
+        Ok(Self {
+            id: row.get("id")?,
+            title: row.get("title")?,
+            file_id: row.get("file_id")?,
+            media_type_id: row.get("media_type_id")?,
+            created_at: row.get("created_at")?,
+            updated_at: row.get("updated_at")?,
+        })
+    }*/
 }
 
 type MediaVariant = (
     i64,
     String,
-    String,
+    Vec<i64>,
     Option<MediaType>,
     String,
     String,
@@ -200,7 +160,7 @@ impl ToVariant for Media {
         (
             self.id,
             &self.title,
-            &self.file,
+            &self.file_id,
             self.media_type_id,
             &self.created_at,
             &self.updated_at,
@@ -214,7 +174,7 @@ impl FromVariant for Media {
         let (
             id,
             title,
-            file,
+            file_id,
             media_type_id,
             created_at,
             updated_at,
@@ -223,7 +183,7 @@ impl FromVariant for Media {
         Some(Self {
             id,
             title,
-            file,
+            file_id,
             media_type_id,
             created_at,
             updated_at,
@@ -234,16 +194,16 @@ impl FromVariant for Media {
 #[derive(Debug, Clone, Default)]
 pub struct MediaInput {
     pub title: String,
-    pub file: String,
+    pub file_id: Vec<i64>,
     pub media_type_id: Option<MediaType>,
 }
 
-impl From<&Media> for MediaInput {
+impl From<Media> for MediaInput {
 
-    fn from(media: &Media) -> Self {
+    fn from(media: Media) -> Self {
         Self {
-            title: media.title.clone(),
-            file: media.file.clone(),
+            title: media.title,
+            file_id: media.file_id,
             media_type_id: media.media_type_id,
         }
     }
