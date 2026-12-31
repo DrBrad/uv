@@ -37,7 +37,6 @@
 
 .container stack {
     margin-right: 10px;
-    border-radius: 10px;
 }
 
 .container stack.drag-active {
@@ -75,6 +74,16 @@
 
 
 
+
+.container stack > .home {
+    border-radius: 10px;
+}
+
+.container stack > .home.drag-active {
+    background-color: @card_hover;
+    outline: 1px solid @primary;
+    outline-offset: -1px;
+}
 
 .section_title {
     font-size: 22px;

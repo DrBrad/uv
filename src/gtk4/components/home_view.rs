@@ -2,9 +2,10 @@ use crate::gtk4::components::inter::stackable::Stackable;
 use crate::models::media::Media;
 use crate::models::person::Person;
 use crate::storage::database::container_database::{ContainerDatabase, Page};
+use gio::prelude::FileExt;
 use gtk4::gdk::Texture;
-use gtk4::prelude::{AdjustmentExt, BoxExt, ButtonExt, Cast, WidgetExt, WidgetExtManual};
-use gtk4::{Builder, Button, CssProvider, FlowBox, Label, Overlay, Picture, ScrolledWindow, Widget, gdk, glib, style_context_add_provider_for_display};
+use gtk4::prelude::{AdjustmentExt, BoxExt, ButtonExt, Cast, StaticType, WidgetExt, WidgetExtManual};
+use gtk4::{Builder, Button, CssProvider, FlowBox, Label, Overlay, Picture, ScrolledWindow, Widget, gdk, glib, style_context_add_provider_for_display, DropTarget};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, RwLock};
@@ -13,6 +14,7 @@ use crate::gtk4::components::inter::event_manager::ContainerEvent;
 use crate::gtk4::components::media_card::MediaCard;
 use crate::gtk4::components::person_card::PersonCard;
 use crate::gtk4::components::person_new_card::PersonNewCard;
+use crate::storage::container::write_media;
 
 pub struct HomeView {
     pub root: gtk4::Box,
@@ -141,6 +143,61 @@ impl HomeView {
             }
         });
         */
+
+
+        let drop_target = DropTarget::new(
+            gdk::FileList::static_type(),
+            gdk::DragAction::COPY,
+        );
+
+        drop_target.connect_drop({
+            let fs = fs.clone();
+            let db = db.clone();
+            move |_, value, _x, _y| {
+                let Ok(files) = value.get::<gdk::FileList>() else {
+                    return false;
+                };
+
+                glib::spawn_future_local({
+                    let fs = fs.clone();
+                    let db = db.clone();
+                    async move {
+                        println!("Database locked");
+
+                        for file in files.files() {
+                            if let Some(path) = file.path() {
+
+                                match write_media(&path, &fs, &mut *db.borrow_mut()).await {
+                                    Ok(()) => println!("Successfully wrote media"),
+                                    Err(err) => eprintln!("Failed to write media: {}", err),
+                                }
+                            }
+                        }
+                    }
+                });
+
+                true
+            }
+        });
+
+        drop_target.connect_enter({
+            let root = root.clone();
+
+            move |_, _, _| {
+                root.add_css_class("drag-active");
+                gdk::DragAction::COPY
+            }
+        });
+
+        drop_target.connect_leave({
+            let root = root.clone();
+
+            move |_| {
+                root.remove_css_class("drag-active");
+            }
+        });
+
+        root.add_controller(drop_target);
 
         Self {
             //show_title_bar,

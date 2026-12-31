@@ -4,7 +4,6 @@ use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::storage::container::write_media;
 use crate::storage::database::container_database::ContainerDatabase;
-use gio::prelude::FileExt;
 use gtk4::prelude::{Cast, StaticType, WidgetExt};
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget, glib};
 use std::cell::RefCell;
@@ -58,61 +57,6 @@ impl ContainerView {
         let db = Rc::new(RefCell::new(db));
 
 
-        let drop_target = DropTarget::new(
-            gdk::FileList::static_type(),
-            gdk::DragAction::COPY,
-        );
-
-        let context = glib::MainContext::default();
-
-        drop_target.connect_drop({
-            let fs = fs.clone();
-            let db = db.clone();
-            move |_, value, _x, _y| {
-                let Ok(files) = value.get::<gdk::FileList>() else {
-                    return false;
-                };
-
-                context.spawn_local({
-                    let fs = fs.clone();
-                    let db = db.clone();
-                    async move {
-                        println!("Database locked");
-
-                        for file in files.files() {
-                            if let Some(path) = file.path() {
-
-                                match write_media(&path, &fs, &mut *db.borrow_mut()).await {
-                                    Ok(()) => println!("Successfully wrote media"),
-                                    Err(err) => eprintln!("Failed to write media: {}", err),
-                                }
-                            }
-                        }
-                    }
-                });
-
-                true
-            }
-        });
-
-        drop_target.connect_enter({
-            let stack = stack.clone();
-
-            move |_, _, _| {
-                stack.add_css_class("drag-active");
-                gdk::DragAction::COPY
-            }
-        });
-
-        drop_target.connect_leave({
-            let stack = stack.clone();
-
-            move |_| {
-                stack.remove_css_class("drag-active");
-            }
-        });
-
-        stack.add_controller(drop_target);
 
 
 
