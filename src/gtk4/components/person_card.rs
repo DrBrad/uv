@@ -39,20 +39,15 @@ impl PersonCard {
             let avatar = avatar.clone();
             let avatar_file = person.avatar.clone();
             async move {
-                let avatar_file = match &avatar_file {
+                match &avatar_file {
                     Some(avatar_file) => {
                         match fs.read_file(&format!("avatars/{}", avatar_file)).await {
-                            Ok(buf) => Self::create_picture(&buf),
-                            Err(e) => {
-                                eprintln!("{}", e);
-                                Self::create_picture(&[])
-                            }
+                            Ok(buf) => avatar.set_paintable(Self::create_picture(&buf).paintable().as_ref()),
+                            Err(e) => eprintln!("{}", e)
                         }
                     }
-                    None => Self::create_picture(&[]),
-                };
-
-                avatar.set_paintable(avatar_file.paintable().as_ref());
+                    None => {},
+                }
             }
         });
 
