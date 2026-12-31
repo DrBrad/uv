@@ -62,7 +62,7 @@ pub fn register_person_avatar_edit_actions(person_avatar_edit: &PersonAvatarEdit
                 let root = root.clone();
                 let form_submit = form_submit.clone();
                 async move {
-                    match write_person_avatar(&person, &buf, &fs, &mut *db.borrow_mut()).await {
+                    match write_person_avatar(person, &buf, &fs, &mut *db.borrow_mut()).await {
                         Ok(_) => {
                             let _ = root.activate_action("container.popup_close", None);
                         }

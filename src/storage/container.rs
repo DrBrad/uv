@@ -181,21 +181,21 @@ async fn write_media_file(
 }
 
 pub async fn write_person_avatar(
-    person: &Person,
+    person: Person,
     buf: &Vec<u8>,
     fs: &FileSystem,
     db: &mut ContainerDatabase,
 ) -> Result<(), Box<dyn Error>> {
-    /*
     fs.create_dir_all("avatars").await?;
 
     let sha = SHA256::to_hex(&SHA256::hash(buf));
     let avatar_path = format!("avatars/{}", sha);
 
+    let person_id = person.id;
     let mut person_input = PersonInput::from(person);
     person_input.avatar = Some(sha);
 
-    db.update_person(person.id, &person_input)?;
+    db.update_person(person_id, &person_input)?;
 
     fs.write_file(
         &avatar_path,
@@ -203,7 +203,6 @@ pub async fn write_person_avatar(
     ).await?;
 
     db.save().await?;
-    */
 
     Ok(())
 }
