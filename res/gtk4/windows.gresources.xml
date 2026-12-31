@@ -63,8 +63,6 @@
         <file preprocess="xml-stripblanks">res/icons/back-symbolic.svg</file>
         <file preprocess="xml-stripblanks">res/icons/next-symbolic.svg</file>
 
-        <file preprocess="xml-stripblanks">res/icons/dialog-close-symbolic.svg</file>
-
         <file preprocess="xml-stripblanks">res/icons/chevron-right-symbolic.svg</file>
         <file preprocess="xml-stripblanks">res/icons/chevron-left-symbolic.svg</file>
         <file preprocess="xml-stripblanks">res/icons/search-symbolic.svg</file>
