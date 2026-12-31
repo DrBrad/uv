@@ -188,6 +188,10 @@ pub async fn write_person_avatar(
 ) -> Result<(), Box<dyn Error>> {
     fs.create_dir_all("avatars").await?;
 
+    if let Some(avatar) = &person.avatar {
+        fs.remove(format!("avatars/{}", avatar)).await?;
+    }
+
     let sha = SHA256::to_hex(&SHA256::hash(buf));
     let avatar_path = format!("avatars/{}", sha);
 
@@ -197,12 +201,12 @@ pub async fn write_person_avatar(
 
     db.update_person(person_id, &person_input)?;
 
+    db.save().await?;
+
     fs.write_file(
         &avatar_path,
         buf
     ).await?;
-
-    db.save().await?;
 
     Ok(())
 }
