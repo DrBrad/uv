@@ -61,6 +61,7 @@ pub async fn write_media(
     fs.create_dir_all("media").await?;
     fs.create_dir_all(".thumbnails").await?;
 
+    /*
     let mut paths = vec![path.to_path_buf()];
 
     while let Some(path) = paths.pop() {
@@ -104,6 +105,7 @@ pub async fn write_media(
     }
 
     db.save().await?;
+    */
 
     Ok(())
 }
