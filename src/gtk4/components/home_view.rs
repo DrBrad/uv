@@ -1,5 +1,5 @@
 use crate::gtk4::components::inter::stackable::Stackable;
-use crate::models::media::Media;
+use crate::models::media::{Media, MediaInput, MediaType};
 use crate::models::person::Person;
 use crate::storage::database::container_database::{ContainerDatabase, Page};
 use gio::prelude::FileExt;
@@ -14,6 +14,7 @@ use crate::gtk4::components::inter::event_manager::ContainerEvent;
 use crate::gtk4::components::media_card::MediaCard;
 use crate::gtk4::components::person_card::PersonCard;
 use crate::gtk4::components::person_new_card::PersonNewCard;
+use crate::storage::container::write_file;
 
 pub struct HomeView {
     pub root: gtk4::Box,
@@ -160,13 +161,44 @@ impl HomeView {
 
                 println!("{:?}", files);
 
-                /*
                 glib::spawn_future_local({
                     let fs = fs.clone();
                     let db = db.clone();
                     async move {
                         println!("Database locked");
 
+                        for file in files.files() {
+
+                            if let Some(path) = file.path() {
+
+                                let Ok(file_id) = write_file(&path, &fs, &mut *db.borrow_mut()).await else {
+                                    eprintln!("Failed to write file to database");
+                                    return;
+                                };
+
+                                if let Err(e) = db.borrow().add_media(&MediaInput {
+                                    title: String::from("test"),
+                                    file_id: vec![file_id],
+                                    media_type_id: Some(MediaType::Image),
+                                }) {
+                                    eprintln!("Failed to add media to database: {}", e);
+                                    return;
+                                }
+                                println!("Wrote media");
+
+                                if let Err(e) = db.borrow_mut().save().await {
+                                    eprintln!("Unable to save database: {}", e);
+                                }
+
+                                println!("Saved media into db");
+
+                            }
+
+                            break;
+                        }
+
+
+                        /*
                         for file in files.files() {
                             if let Some(path) = file.path() {
 
@@ -176,9 +208,9 @@ impl HomeView {
                                 }
                             }
                         }
+                        */
                     }
                 });
-                */
 
                 true
             }

@@ -67,7 +67,7 @@ pub async fn write_file(
     let thumbnail_path = format!(".thumbnails/{}", sha);
 
 
-    let title = path.file_stem()
+    let name = path.file_stem()
         .and_then(|s| s.to_str())
         .unwrap_or_default()
         .to_string();
@@ -95,7 +95,7 @@ pub async fn write_file(
     */
 
     let id = db.add_file(&FileInput {
-        title: title.clone(),
+        name,
         file: sha,
         file_type_id: Some(file_type),
     })?;
@@ -108,20 +108,14 @@ pub async fn write_file(
             FileType::Jpg | FileType::Jpeg | FileType::Png | FileType::Gif | FileType::Webp => image_thumbnail(path, 427, 240)?,
         };
 
-        fs.write_file(
-            &thumbnail_path,
-            &thumbnail_buf,
-        ).await?;
+        fs.write_file(&thumbnail_path, &thumbnail_buf).await?;
     }
 
     if !fs.exists(&media_path).await? {
-        fs.import_file(
-            path,
-            &media_path,
-        ).await?;
+        fs.import_file(path, &media_path).await?;
     }
 
-    println!("Wrote media to container: {}", title);
+    println!("Wrote media to container");
 
     /*
     let mut paths = vec![path.to_path_buf()];

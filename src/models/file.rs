@@ -125,7 +125,7 @@ impl FromVariant for FileType {
 #[derive(Debug, Clone)]
 pub struct File {
     pub id: i64,
-    pub title: String,
+    pub name: String,
     pub file: String,
     pub file_type_id: Option<FileType>,
     pub created_at: String,
@@ -137,7 +137,7 @@ impl File {
     pub fn from_row(row: &Row<'_>) -> rusqlite::Result<Self> {
         Ok(Self {
             id: row.get("id")?,
-            title: row.get("title")?,
+            name: row.get("name")?,
             file: row.get("file")?,
             file_type_id: row.get("file_type_id")?,
             created_at: row.get("created_at")?,
@@ -167,7 +167,7 @@ impl ToVariant for File {
     fn to_variant(&self) -> Variant {
         (
             self.id,
-            &self.title,
+            &self.name,
             &self.file,
             self.file_type_id,
             &self.created_at,
@@ -181,7 +181,7 @@ impl FromVariant for File {
     fn from_variant(variant: &Variant) -> Option<Self> {
         let (
             id,
-            title,
+            name,
             file,
             file_type_id,
             created_at,
@@ -190,7 +190,7 @@ impl FromVariant for File {
 
         Some(Self {
             id,
-            title,
+            name,
             file,
             file_type_id,
             created_at,
@@ -201,7 +201,7 @@ impl FromVariant for File {
 
 #[derive(Debug, Clone, Default)]
 pub struct FileInput {
-    pub title: String,
+    pub name: String,
     pub file: String,
     pub file_type_id: Option<FileType>,
 }
@@ -210,7 +210,7 @@ impl From<File> for FileInput {
 
     fn from(file: File) -> Self {
         Self {
-            title: file.title,
+            name: file.name,
             file: file.file,
             file_type_id: file.file_type_id,
         }

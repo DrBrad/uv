@@ -462,13 +462,13 @@ impl ContainerDatabase {
     ) -> rusqlite::Result<i64> {
         self.conn.execute(
             "INSERT INTO File (
-            title,
+            name,
             file,
             file_type_id
          ) VALUES (?1, ?2, ?3)
          ON CONFLICT(file) DO NOTHING",
             params![
-            file.title,
+            file.name,
             file.file,
             file.file_type_id,
         ],
