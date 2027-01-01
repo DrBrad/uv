@@ -2,7 +2,6 @@ use crate::gtk4::components::home_view::HomeView;
 use crate::gtk4::components::inter::stack::Stacks;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::windows::main_window::MainWindow;
-use crate::storage::container::write_media;
 use crate::storage::database::container_database::ContainerDatabase;
 use gtk4::prelude::{Cast, StaticType, WidgetExt};
 use gtk4::{gdk, style_context_add_provider_for_display, Builder, Button, CssProvider, DropTarget, Stack, Widget, glib};

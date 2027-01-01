@@ -32,7 +32,6 @@
 
                 <child>
                     <object class="GtkLabel" id="title">
-                        <property name="visible">True</property>
                         <property name="label">Container Name</property>
                         <style>
                             <class name="form_title" />
@@ -42,7 +41,6 @@
 
                 <child>
                     <object class="GtkLabel">
-                        <property name="visible">True</property>
                         <property name="label">Enter your password to unlock this container.</property>
                         <style>
                             <class name="form_description" />

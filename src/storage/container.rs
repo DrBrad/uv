@@ -1,4 +1,4 @@
-use std::fs;
+use std::{fs, io};
 use std::error::Error;
 use std::future::poll_fn;
 use std::path::{Path, PathBuf};
@@ -58,7 +58,7 @@ pub async fn write_file(
     path: &Path,
     fs: &FileSystem,
     db: &mut ContainerDatabase,
-) -> Result<(), Box<dyn Error>> {
+) -> Result<(i64), Box<dyn Error>> {
     fs.create_dir_all("media").await?;
     fs.create_dir_all(".thumbnails").await?;
 
@@ -77,18 +77,30 @@ pub async fn write_file(
         .unwrap_or_default();
 
     let Some(file_type) = FileType::from_extension(extension) else {
-        return Ok(());
+        return Err(Box::new(io::Error::new(io::ErrorKind::InvalidInput, "Invalid extension.")));
     };
 
-    if !db.file_exists(&sha)? {
-        db.add_file(&FileInput {
+    /*
+    let id = if !db.file_exists(&sha)? {
+        let id = db.add_file(&FileInput {
             title: title.clone(),
             file: sha,
             file_type_id: Some(file_type),
         })?;
 
         db.save().await?;
-    }
+
+        id
+    };
+    */
+
+    let id = db.add_file(&FileInput {
+        title: title.clone(),
+        file: sha,
+        file_type_id: Some(file_type),
+    })?;
+
+    db.save().await?;
 
     if !fs.exists(&thumbnail_path).await? {
         let thumbnail_buf = match file_type {
@@ -157,7 +169,7 @@ pub async fn write_file(
     db.save().await?;
     */
 
-    Ok(())
+    Ok(id)
 }
 
 async fn write_media_file(

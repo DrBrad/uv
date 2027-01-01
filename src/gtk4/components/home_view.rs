@@ -14,7 +14,6 @@ use crate::gtk4::components::inter::event_manager::ContainerEvent;
 use crate::gtk4::components::media_card::MediaCard;
 use crate::gtk4::components::person_card::PersonCard;
 use crate::gtk4::components::person_new_card::PersonNewCard;
-use crate::storage::container::write_media;
 
 pub struct HomeView {
     pub root: gtk4::Box,
@@ -158,6 +157,10 @@ impl HomeView {
                     return false;
                 };
 
+
+                println!("{:?}", files);
+
+                /*
                 glib::spawn_future_local({
                     let fs = fs.clone();
                     let db = db.clone();
@@ -175,6 +178,7 @@ impl HomeView {
                         }
                     }
                 });
+                */
 
                 true
             }

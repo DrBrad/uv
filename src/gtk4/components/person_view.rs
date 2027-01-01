@@ -97,30 +97,6 @@ impl PersonView {
         image.set_paintable(thumbnail.paintable().as_ref());
         */
 
-        let context = glib::MainContext::default();
-
-        context.spawn_local({
-            let fs = fs.clone();
-            let avatar = avatar.clone();
-            let avatar_file = person.avatar.clone();
-            async move {
-                let avatar_file = match &avatar_file {
-                    Some(avatar_file) => {
-                        match fs.read_file(&format!("avatar/{}", avatar_file)).await {
-                            Ok(buf) => Self::create_picture(&buf),
-                            Err(e) => {
-                                eprintln!("{}", e);
-                                Self::create_picture(&[])
-                            }
-                        }
-                    }
-                    None => Self::create_picture(&[]),
-                };
-
-                avatar.set_paintable(avatar_file.paintable().as_ref());
-            }
-        });
-
 
 
 
