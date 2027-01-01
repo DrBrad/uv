@@ -80,11 +80,11 @@
 
 
 
-.main_window:backdrop .window_controls .minimize {
+.main_window:backdrop .window_controls .minimize, .main_window:backdrop .window_controls .close {
     color: #858789;
 }
 
-.main_window:backdrop .window_controls .minimize:hover {
+.main_window:backdrop .window_controls .minimize:hover, .main_window:backdrop .window_controls .close:hover {
     color: #ffffff;
 }
 
@@ -106,8 +106,4 @@
 .main_window.maximized:backdrop .window_controls .maximize:hover {
     color: #ffffff;
     -gtk-icon-source: -gtk-icontheme("window-unmaximize-symbolic");
-}
-
-.main_window:backdrop .window_controls .close:hover {
-    color: #ffffff;
 }
