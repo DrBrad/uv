@@ -1313,9 +1313,9 @@ dependencies = [
 
 [[package]]
 name = "uv-format"
-version = "0.1.101"
+version = "0.1.102"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e4861afcefaaae42b54caf06cc16bfc5b916de32100339cf5f6b8a127ab20b01"
+checksum = "91918e7c49ba2139d03deba7fd9675fea2848d3f54a47482aca2b04760fe5252"
 dependencies = [
  "aes-gcm",
  "argon2",
