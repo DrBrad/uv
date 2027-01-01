@@ -12,6 +12,7 @@ use crate::utils::sha256::SHA256;
 
 use uv_format::{EncryptionAlgorithm, FileSystem};
 use crate::CONTAINER_PATH;
+use crate::models::file::{FileInput, FileType};
 use crate::models::person::{Person, PersonInput};
 
 pub async fn create_container(
@@ -53,13 +54,62 @@ pub async fn open_container(
     Ok((fs, db))
 }
 
-pub async fn write_media(
+pub async fn write_file(
     path: &Path,
     fs: &FileSystem,
     db: &mut ContainerDatabase,
 ) -> Result<(), Box<dyn Error>> {
     fs.create_dir_all("media").await?;
     fs.create_dir_all(".thumbnails").await?;
+
+    let sha = SHA256::to_hex(&SHA256::hash_file(path)?);
+    let media_path = format!("media/{}", sha);
+    let thumbnail_path = format!(".thumbnails/{}", sha);
+
+
+    let title = path.file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or_default()
+        .to_string();
+
+    let extension = path.extension()
+        .and_then(|s| s.to_str())
+        .unwrap_or_default();
+
+    let Some(file_type) = FileType::from_extension(extension) else {
+        return Ok(());
+    };
+
+    if !db.file_exists(&sha)? {
+        db.add_file(&FileInput {
+            title: title.clone(),
+            file: sha,
+            file_type_id: Some(file_type),
+        })?;
+
+        db.save().await?;
+    }
+
+    if !fs.exists(&thumbnail_path).await? {
+        let thumbnail_buf = match file_type {
+            FileType::Mp4 | FileType::Mov | FileType::Avi | FileType::Mkv => video_thumbnail(path, 427, 240)?,
+            FileType::Jpg | FileType::Jpeg | FileType::Png | FileType::Gif | FileType::Webp => image_thumbnail(path, 427, 240)?,
+        };
+
+        fs.write_file(
+            &thumbnail_path,
+            &thumbnail_buf,
+        ).await?;
+    }
+
+    if !fs.exists(&media_path).await? {
+        fs.import_file(
+            path,
+            &media_path,
+        ).await?;
+    }
+
+    println!("Wrote media to container: {}", title);
 
     /*
     let mut paths = vec![path.to_path_buf()];

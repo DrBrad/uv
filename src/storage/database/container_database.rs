@@ -724,23 +724,6 @@ impl ContainerDatabase {
         rows.collect()
     }
 
-    pub fn media_exists(
-        &self,
-        hash: &str,
-    ) -> rusqlite::Result<bool> {
-        self.conn.query_row(
-            "SELECT EXISTS (
-            SELECT 1
-            FROM Media_Files mf
-            INNER JOIN File f
-                ON f.id = mf.file_id
-            WHERE f.file = ?1
-        )",
-            params![hash],
-            |row| row.get(0),
-        )
-    }
-
     pub fn add_media(
         &self,
         media: &MediaInput,
