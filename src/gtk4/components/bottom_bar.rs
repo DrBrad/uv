@@ -1,4 +1,4 @@
-use gtk4::{gio, ApplicationWindow, Builder, Button, HeaderBar, Image, Label, Orientation, PackType, PopoverMenuBar, Widget, WindowControls, WindowHandle};
+use gtk4::{Builder, Label};
 
 #[derive(Clone)]
 pub struct BottomBar {

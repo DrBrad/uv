@@ -1,17 +1,11 @@
 use crate::gtk4::actions::window_actions::{register_stack_actions, register_window_actions};
-//use crate::gtk4::actions::window_actions::{register_stack_actions, register_window_actions};
 use crate::gtk4::components::bottom_bar::BottomBar;
 use crate::gtk4::components::containers_view::ContainersView;
 use crate::gtk4::components::inter::stack::Stacks;
-use crate::gtk4::components::inter::stackable::Stackable;
-//use crate::gtk4::views::main_view::MainView;
 use crate::gtk4::components::title_bar::TitleBar;
 use gtk4::prelude::{BoxExt, GestureSingleExt, GtkWindowExt, WidgetExt};
 use gtk4::{Application, ApplicationWindow, Builder, CssProvider, GestureClick, Stack, Widget, gdk, style_context_add_provider_for_display};
-use std::cell::RefCell;
-use std::collections::HashMap;
 use std::process::exit;
-use std::rc::Rc;
 
 #[derive(Clone)]
 pub struct MainWindow {
@@ -97,31 +91,6 @@ impl MainWindow {
             .object("stack")
             .expect("Failed to get the 'stack' from window.ui");
 
-        /*
-        let views: Rc<RefCell<HashMap<String, Box<dyn Stackable>>>> = Rc::new(RefCell::new(HashMap::new()));
-
-        stack.connect_visible_child_name_notify({
-            let views = views.clone();
-            let mut previous = RefCell::new(String::new());
-            move |stack| {
-                let current = stack.visible_child_name().unwrap_or_default().to_string();
-
-                if previous.borrow().is_empty() {
-                    *previous.borrow_mut() = current;
-                    return;
-                }
-
-                views.borrow().get(&*previous.borrow()).unwrap().on_pause();
-
-                if views.borrow().contains_key(&current) {
-                    views.borrow().get(&current).unwrap().on_resume();
-                }
-
-                *previous.borrow_mut() = current;
-            }
-        });
-        */
-
         let bottom_bar = BottomBar::new();
         root.append(&bottom_bar.root);
 
@@ -153,8 +122,6 @@ impl MainWindow {
         };
 
         _self.stack.push_to_stack(Box::new(ContainersView::new(&_self)));
-        //_self.stack.push_to_stack(Box::new(MainView::from_container(&_self, FileSystem::open("./containers/test.uv", "password").unwrap())));
-        //_self.stack.push_to_stack(Box::new(VideoView::new(&_self)));
 
         register_window_actions(&_self);
         register_stack_actions(&_self);
