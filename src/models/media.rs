@@ -1,4 +1,4 @@
-use rusqlite::{params, Connection, Row};
+use rusqlite::{params, Connection, Row, OptionalExtension};
 
 use gtk4::glib::Variant;
 use gtk4::glib::variant::{
@@ -15,6 +15,7 @@ use rusqlite::types::{
 use crate::models::person::Person;
 use crate::models::tag::Tag;
 use crate::models::category::Category;
+use crate::models::file::File;
 
 #[derive(Debug, Clone)]
 pub struct MediaData {
@@ -94,6 +95,7 @@ pub struct Media {
     pub media_type_id: Option<MediaType>,
     pub created_at: String,
     pub updated_at: String,
+    pub first_file: Option<File>,
 }
 
 impl Media {
@@ -104,17 +106,41 @@ impl Media {
     ) -> rusqlite::Result<Self> {
         let id: i64 = row.get("id")?;
 
-        let mut stmt = conn.prepare_cached(
-            "SELECT file_id
-             FROM Media_Files
-             WHERE media_id = ?1
-             ORDER BY position ASC"
-        )?;
+        // Get all associated file IDs.
+        let file_id = {
+            let mut stmt = conn.prepare_cached(
+                "
+            SELECT file_id
+            FROM Media_Files
+            WHERE media_id = ?1
+            ORDER BY position ASC
+            "
+            )?;
 
-        let file_id = stmt.query_map(
-            params![id],
-            |row| row.get::<_, i64>(0),
-        )?.collect::<rusqlite::Result<Vec<i64>>>()?;
+            stmt.query_map(params![id], |row| {
+                row.get::<_, i64>(0)
+            })?.collect::<rusqlite::Result<Vec<i64>>>()?
+        };
+
+        // Get the first associated file.
+        let first_file = {
+            let mut stmt = conn.prepare_cached(
+                "
+            SELECT f.*
+            FROM File f
+            INNER JOIN Media_Files mf
+                ON mf.file_id = f.id
+            WHERE mf.media_id = ?1
+            ORDER BY mf.position ASC
+            LIMIT 1
+            "
+            )?;
+
+            stmt.query_row(
+                params![id],
+                File::from_row,
+            ).optional()?
+        };
 
         Ok(Self {
             id,
@@ -123,6 +149,7 @@ impl Media {
             media_type_id: row.get("media_type_id")?,
             created_at: row.get("created_at")?,
             updated_at: row.get("updated_at")?,
+            first_file,
         })
     }
 /*
@@ -145,6 +172,7 @@ type MediaVariant = (
     Option<MediaType>,
     String,
     String,
+    Option<File>
 );
 
 impl StaticVariantType for Media {
@@ -164,6 +192,7 @@ impl ToVariant for Media {
             self.media_type_id,
             &self.created_at,
             &self.updated_at,
+            &self.first_file,
         ).to_variant()
     }
 }
@@ -178,6 +207,7 @@ impl FromVariant for Media {
             media_type_id,
             created_at,
             updated_at,
+            first_file,
         ) = variant.get::<MediaVariant>()?;
 
         Some(Self {
@@ -187,6 +217,7 @@ impl FromVariant for Media {
             media_type_id,
             created_at,
             updated_at,
+            first_file,
         })
     }
 }

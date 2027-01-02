@@ -147,6 +147,7 @@
 
 .media_card picture {
     background-color: @card_background;
+    border-radius: 10px;
 }
 
 .media_card:hover {
@@ -156,8 +157,8 @@
 }
 
 .media_card .video_duration {
+    color: @text_primary;
     background-color: rgba(0, 0, 0, 0.75);
-    color: white;
     border-radius: 4px;
     padding: 4px 6px;
     font-size: 12px;

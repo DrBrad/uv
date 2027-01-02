@@ -28,22 +28,18 @@ impl MediaCard {
             .expect("Couldn't find 'image' in media_card.ui");
 
 
+        println!("{:?}", media);
         glib::spawn_future_local({
             let fs = fs.clone();
             let image = image.clone();
-            //let thumbnail = media.file.clone();
+            let thumbnail = media.first_file.as_ref().unwrap().file.clone();
             async move {
-                /*
-                let thumbnail = match fs.read_file(&format!(".thumbnails/{}", thumbnail)).await {
-                    Ok(buf) => Self::create_picture(&buf),
+                match fs.read_file(&format!(".thumbnails/{}", thumbnail)).await {
+                    Ok(buf) => image.set_paintable(Self::create_picture(&buf).paintable().as_ref()),
                     Err(e) => {
                         eprintln!("{}", e);
-                        Self::create_picture(&[])
                     }
-                };
-
-                image.set_paintable(thumbnail.paintable().as_ref());
-                */
+                }
             }
         });
 
