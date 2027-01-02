@@ -104,8 +104,8 @@ impl MainWindow {
             let window = window.clone();
             move |gesture, _, _, _| {
                 match gesture.current_button() {
-                    8 => window.activate_action("win.back", None).unwrap(),
-                    9 => window.activate_action("win.next", None).unwrap(),
+                    4 => window.activate_action("win.back", None).unwrap(),
+                    5 => window.activate_action("win.next", None).unwrap(),
                     _ => {}
                 }
             }

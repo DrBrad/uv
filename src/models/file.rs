@@ -6,10 +6,13 @@ use gtk4::glib::variant::{
 };
 use gtk4::glib::VariantTy;
 use std::borrow::Cow;
+use std::path::{Path, PathBuf};
 use rusqlite::types::{
     FromSql, FromSqlError, FromSqlResult,
     ToSql, ToSqlOutput, ValueRef,
 };
+
+use std::io::Read;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(i64)]
@@ -19,10 +22,9 @@ pub enum FileType {
     Avi = 3,
     Mkv = 4,
     Jpg = 5,
-    Jpeg = 6,
-    Png = 7,
-    Gif = 8,
-    Webp = 9,
+    Png = 6,
+    Gif = 7,
+    Webp = 8,
 }
 
 impl FileType {
@@ -38,7 +40,6 @@ impl FileType {
             Self::Avi => "avi",
             Self::Mkv => "mkv",
             Self::Jpg => "jpg",
-            Self::Jpeg => "jpeg",
             Self::Png => "png",
             Self::Gif => "gif",
             Self::Webp => "webp",
@@ -54,12 +55,67 @@ impl FileType {
             "avi" => Some(Self::Avi),
             "mkv" => Some(Self::Mkv),
             "jpg" => Some(Self::Jpg),
-            "jpeg" => Some(Self::Jpeg),
             "png" => Some(Self::Png),
             "gif" => Some(Self::Gif),
             "webp" => Some(Self::Webp),
             _ => None,
         }
+    }
+
+    pub fn detect_file_type(path: &PathBuf) -> std::io::Result<Option<Self>> {
+        let mut file = std::fs::File::open(path)?;
+
+        let mut header = [0u8; 32];
+        let size = file.read(&mut header)?;
+        let bytes = &header[..size];
+
+        // JPEG / JPG
+        if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
+            return Ok(Some(Self::Jpg));
+        }
+
+        // PNG
+        if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+            return Ok(Some(Self::Png));
+        }
+
+        // GIF
+        if bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a") {
+            return Ok(Some(Self::Gif));
+        }
+
+        // WebP
+        if bytes.len() >= 12
+            && bytes.starts_with(b"RIFF")
+            && &bytes[8..12] == b"WEBP"
+        {
+            return Ok(Some(Self::Webp));
+        }
+
+        // AVI
+        if bytes.len() >= 12
+            && bytes.starts_with(b"RIFF")
+            && &bytes[8..12] == b"AVI "
+        {
+            return Ok(Some(Self::Avi));
+        }
+
+        // MKV (EBML)
+        if bytes.starts_with(b"\x1A\x45\xDF\xA3") {
+            return Ok(Some(Self::Mkv));
+        }
+
+        // MP4 / MOV (ISO Base Media File Format)
+        if bytes.len() >= 12 && &bytes[4..8] == b"ftyp" {
+            let brand = &bytes[8..12];
+
+            return Ok(match brand {
+                b"qt  " => Some(Self::Mov),
+                _ => Some(Self::Mp4),
+            });
+        }
+
+        Ok(None)
     }
 }
 
@@ -72,10 +128,9 @@ impl FromSql for FileType {
             3 => Ok(Self::Avi),
             4 => Ok(Self::Mkv),
             5 => Ok(Self::Jpg),
-            6 => Ok(Self::Jpeg),
-            7 => Ok(Self::Png),
-            8 => Ok(Self::Gif),
-            9 => Ok(Self::Webp),
+            6 => Ok(Self::Png),
+            7 => Ok(Self::Gif),
+            8 => Ok(Self::Webp),
             n => Err(FromSqlError::OutOfRange(n)),
         }
     }
@@ -113,10 +168,9 @@ impl FromVariant for FileType {
             3 => Some(Self::Avi),
             4 => Some(Self::Mkv),
             5 => Some(Self::Jpg),
-            6 => Some(Self::Jpeg),
-            7 => Some(Self::Png),
-            8 => Some(Self::Gif),
-            9 => Some(Self::Webp),
+            6 => Some(Self::Png),
+            7 => Some(Self::Gif),
+            8 => Some(Self::Webp),
             _ => None,
         }
     }

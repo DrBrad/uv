@@ -14,7 +14,7 @@ use crate::gtk4::components::inter::event_manager::ContainerEvent;
 use crate::gtk4::components::media_card::MediaCard;
 use crate::gtk4::components::person_card::PersonCard;
 use crate::gtk4::components::person_new_card::PersonNewCard;
-use crate::storage::container::write_file;
+use crate::storage::container::write_media;
 
 pub struct HomeView {
     pub root: gtk4::Box,
@@ -158,57 +158,25 @@ impl HomeView {
                     return false;
                 };
 
-
-                println!("{:?}", files);
-
                 glib::spawn_future_local({
                     let fs = fs.clone();
                     let db = db.clone();
                     async move {
-                        println!("Database locked");
+                        let paths = files.files()
+                            .into_iter()
+                            .filter_map(|file| file.path())
+                            .collect::<Vec<std::path::PathBuf>>();
 
-                        for file in files.files() {
-
-                            if let Some(path) = file.path() {
-
-                                let Ok(file_id) = write_file(&path, &fs, &mut *db.borrow_mut()).await else {
-                                    eprintln!("Failed to write file to database");
-                                    return;
-                                };
-
-                                if let Err(e) = db.borrow().add_media(&MediaInput {
-                                    title: String::from("test"),
-                                    file_id: vec![file_id],
-                                    media_type_id: Some(MediaType::Image),
-                                }) {
-                                    eprintln!("Failed to add media to database: {}", e);
-                                    return;
-                                }
-                                println!("Wrote media");
-
-                                if let Err(e) = db.borrow_mut().save().await {
-                                    eprintln!("Unable to save database: {}", e);
-                                }
-
-                                println!("Saved media into db");
-
-                            }
-
-                            break;
+                        if let Err(e) = write_media(
+                            "test",
+                            paths,
+                            &fs,
+                            &mut *db.borrow_mut()
+                        ).await {
+                            eprintln!("{}", e);
                         }
 
-
-                        /*
-                        for file in files.files() {
-                            if let Some(path) = file.path() {
-
-                                match write_media(&path, &fs, &mut *db.borrow_mut()).await {
-                                    Ok(()) => println!("Successfully wrote media"),
-                                    Err(err) => eprintln!("Failed to write media: {}", err),
-                                }
-                            }
-                        }
-                        */
+                        println!("Wrote media to container.");
                     }
                 });
 

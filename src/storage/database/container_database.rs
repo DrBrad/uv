@@ -126,10 +126,9 @@ impl ContainerDatabase {
                 (3, 'avi'),
                 (4, 'mkv'),
                 (5, 'jpg'),
-                (6, 'jpeg'),
-                (7, 'png'),
-                (8, 'gif'),
-                (9, 'webp');
+                (6, 'png'),
+                (7, 'gif'),
+                (8, 'webp');
 
             CREATE TABLE IF NOT EXISTS File (
                 id INTEGER PRIMARY KEY,
