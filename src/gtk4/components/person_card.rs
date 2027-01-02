@@ -7,6 +7,7 @@ use gtk4::{Builder, Button, Image, Label, ListBoxRow, Picture};
 use gtk4::gdk::Texture;
 use gtk4::prelude::{ActionableExt, ButtonExt, WidgetExt};
 use uv_format::FileSystem;
+use crate::gtk4::components::utils::image_utils::create_picture;
 use crate::models::person::Person;
 
 #[derive(Clone)]
@@ -42,7 +43,7 @@ impl PersonCard {
                 match &avatar_file {
                     Some(avatar_file) => {
                         match fs.read_file(&format!("avatars/{}", avatar_file)).await {
-                            Ok(buf) => avatar.set_paintable(Self::create_picture(&buf).paintable().as_ref()),
+                            Ok(buf) => avatar.set_paintable(create_picture(&buf).paintable().as_ref()),
                             Err(e) => eprintln!("{}", e)
                         }
                     }
@@ -63,20 +64,5 @@ impl PersonCard {
             avatar,
             name
         }
-    }
-
-    fn create_picture(bytes: &[u8]) -> Picture {
-        let picture = Picture::new();
-
-        picture.set_can_shrink(true);
-        //picture.set_content_fit(gtk4::ContentFit::Cover);
-
-        let bytes = glib::Bytes::from(bytes);
-
-        if let Ok(texture) = Texture::from_bytes(&bytes) {
-            picture.set_paintable(Some(&texture));
-        }
-
-        picture
     }
 }

@@ -15,6 +15,7 @@ use crate::gtk4::components::person_card::PersonCard;
 use crate::gtk4::components::image_view::ImageView;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::person_new_card::PersonNewCard;
+use crate::gtk4::components::utils::text_utils::optional_text;
 use crate::gtk4::components::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::models::media::{Media, MediaInput, MediaType};
@@ -275,9 +276,4 @@ impl Stackable for MediaView {
     fn upcast(self) -> Box<dyn Stackable> {
         Box::new(self)
     }
-}
-
-fn optional_text(text: &str) -> Option<String> {
-    let text = text.trim();
-    (!text.is_empty()).then(|| text.to_owned())
 }

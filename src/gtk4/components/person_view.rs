@@ -17,6 +17,7 @@ use uv_format::FileSystem;
 use crate::gtk4::components::image_view::ImageView;
 use crate::gtk4::components::inter::stackable::Stackable;
 use crate::gtk4::components::person_details_view::PersonDetailsView;
+use crate::gtk4::components::utils::image_utils::create_picture;
 use crate::gtk4::components::video_view::VideoView;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::models::media::{Media, MediaInput, MediaType};
@@ -54,7 +55,7 @@ impl PersonView {
                 match &avatar_file {
                     Some(avatar_file) => {
                         match fs.read_file(&format!("avatars/{}", avatar_file)).await {
-                            Ok(buf) => avatar.set_paintable(Self::create_picture(&buf).paintable().as_ref()),
+                            Ok(buf) => avatar.set_paintable(create_picture(&buf).paintable().as_ref()),
                             Err(e) => eprintln!("{}", e)
                         }
                     }
@@ -132,21 +133,6 @@ impl PersonView {
             avatar,
             name,
         }
-    }
-
-    fn create_picture(bytes: &[u8]) -> Picture {
-        let picture = Picture::new();
-
-        picture.set_can_shrink(true);
-        //picture.set_content_fit(gtk4::ContentFit::Cover);
-
-        let bytes = glib::Bytes::from(bytes);
-
-        if let Ok(texture) = Texture::from_bytes(&bytes) {
-            picture.set_paintable(Some(&texture));
-        }
-
-        picture
     }
 }
 

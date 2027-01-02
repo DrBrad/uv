@@ -1,4 +1,5 @@
 pub mod inter;
+pub mod utils;
 pub mod title_bar;
 pub mod bottom_bar;
 pub mod container_view;

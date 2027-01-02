@@ -12,6 +12,7 @@ use gstreamer::prelude::ElementExt;
 use gtk4::gdk::Texture;
 use uv_format::FileSystem;
 use crate::gtk4::components::inter::stackable::Stackable;
+use crate::gtk4::components::utils::image_utils::create_picture;
 use crate::gtk4::windows::main_window::MainWindow;
 use crate::models::media::Media;
 
@@ -49,19 +50,12 @@ impl ImageView {
         glib::spawn_future_local({
             let fs = fs.clone();
             let image = image.clone();
-            //let file = media.file.clone();
+            let file = media.first_file.as_ref().unwrap().file.clone();
             async move {
-                /*
-                let file = match fs.read_file(&format!("media/{}", file)).await {
-                    Ok(buf) => Self::create_picture(&buf),
-                    Err(e) => {
-                        eprintln!("{}", e);
-                        Self::create_picture(&[])
-                    }
-                };
-
-                image.set_paintable(file.paintable().as_ref());
-                */
+                match fs.read_file(&format!("media/{}", file)).await {
+                    Ok(buf) => image.set_paintable(create_picture(&buf).paintable().as_ref()),
+                    Err(e) => eprintln!("{}", e)
+                }
             }
         });
 
@@ -74,21 +68,6 @@ impl ImageView {
             //sidebar,
             //event_listener
         }
-    }
-
-    fn create_picture(bytes: &[u8]) -> Picture {
-        let picture = Picture::new();
-
-        picture.set_can_shrink(true);
-        //picture.set_content_fit(gtk4::ContentFit::Cover);
-
-        let bytes = glib::Bytes::from(bytes);
-
-        if let Ok(texture) = Texture::from_bytes(&bytes) {
-            picture.set_paintable(Some(&texture));
-        }
-
-        picture
     }
 }
 

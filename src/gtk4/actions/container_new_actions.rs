@@ -8,6 +8,7 @@ use gtk4::prelude::{EditableExt, EntryExt, ObjectExt, WidgetExt};
 use gtk4::glib;
 use uv_format::{EncryptionAlgorithm, FileSystem};
 use crate::CONTAINER_PATH;
+use crate::gtk4::components::utils::text_utils::optional_text;
 use crate::gtk4::components::container_new_view::ContainerNewView;
 use crate::storage::container::create_container;
 
@@ -87,9 +88,4 @@ pub fn register_container_new_actions(window: &MainWindow, container_new_view: &
         }
     });
     actions.add_action(&action);
-}
-
-fn optional_text(text: &str) -> Option<String> {
-    let text = text.trim();
-    (!text.is_empty()).then(|| text.to_owned())
 }

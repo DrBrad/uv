@@ -7,6 +7,7 @@ use gtk4::{Builder, Button, Image, Label, ListBoxRow, Picture};
 use gtk4::gdk::Texture;
 use gtk4::prelude::{ActionableExt, ButtonExt, ToVariant, WidgetExt};
 use uv_format::FileSystem;
+use crate::gtk4::components::utils::image_utils::create_picture;
 use crate::models::media::Media;
 
 #[derive(Clone)]
@@ -28,17 +29,14 @@ impl MediaCard {
             .expect("Couldn't find 'image' in media_card.ui");
 
 
-        println!("{:?}", media);
         glib::spawn_future_local({
             let fs = fs.clone();
             let image = image.clone();
             let thumbnail = media.first_file.as_ref().unwrap().file.clone();
             async move {
                 match fs.read_file(&format!(".thumbnails/{}", thumbnail)).await {
-                    Ok(buf) => image.set_paintable(Self::create_picture(&buf).paintable().as_ref()),
-                    Err(e) => {
-                        eprintln!("{}", e);
-                    }
+                    Ok(buf) => image.set_paintable(create_picture(&buf).paintable().as_ref()),
+                    Err(e) => eprintln!("{}", e)
                 }
             }
         });
@@ -67,20 +65,5 @@ impl MediaCard {
             root,
             image
         }
-    }
-
-    fn create_picture(bytes: &[u8]) -> Picture {
-        let picture = Picture::new();
-
-        picture.set_can_shrink(true);
-        //picture.set_content_fit(gtk4::ContentFit::Cover);
-
-        let bytes = glib::Bytes::from(bytes);
-
-        if let Ok(texture) = Texture::from_bytes(&bytes) {
-            picture.set_paintable(Some(&texture));
-        }
-
-        picture
     }
 }
