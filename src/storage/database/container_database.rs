@@ -939,6 +939,41 @@ impl ContainerDatabase {
         rows.collect()
     }
 
+    pub fn search_tags(
+        &self,
+        search: &str,
+        limit: u32,
+    ) -> rusqlite::Result<Vec<Tag>> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT *
+         FROM Tags
+         WHERE name LIKE ?1
+         ORDER BY
+             CASE
+                 WHEN name = ?2 COLLATE NOCASE THEN 0
+                 WHEN name LIKE ?3 COLLATE NOCASE THEN 1
+                 ELSE 2
+             END,
+             name COLLATE NOCASE
+         LIMIT ?4"
+        )?;
+
+        let search_start = format!("{}%", search);
+        let search_contains = format!("%{}%", search);
+
+        let rows = stmt.query_map(
+            params![
+            search_contains,
+            search,
+            search_start,
+            limit
+        ],
+            Tag::from_row,
+        )?;
+
+        rows.collect()
+    }
+
     pub fn add_tag(
         &self,
         name: &str,
@@ -985,6 +1020,41 @@ impl ContainerDatabase {
 
         let rows = stmt.query_map(
             params![media_id],
+            Category::from_row,
+        )?;
+
+        rows.collect()
+    }
+
+    pub fn search_categories(
+        &self,
+        search: &str,
+        limit: u32,
+    ) -> rusqlite::Result<Vec<Category>> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT *
+         FROM Categories
+         WHERE name LIKE ?1
+         ORDER BY
+             CASE
+                 WHEN name = ?2 COLLATE NOCASE THEN 0
+                 WHEN name LIKE ?3 COLLATE NOCASE THEN 1
+                 ELSE 2
+             END,
+             name COLLATE NOCASE
+         LIMIT ?4"
+        )?;
+
+        let search_start = format!("{}%", search);
+        let search_contains = format!("%{}%", search);
+
+        let rows = stmt.query_map(
+            params![
+            search_contains,
+            search,
+            search_start,
+            limit
+        ],
             Category::from_row,
         )?;
 
