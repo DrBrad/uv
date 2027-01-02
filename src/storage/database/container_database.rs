@@ -560,6 +560,7 @@ impl ContainerDatabase {
             people: self.get_media_people(media_id)?,
             tags: self.get_media_tags(media_id)?,
             categories: self.get_media_categories(media_id)?,
+            files: self.get_media_files(media_id)?,
         }))
     }
 

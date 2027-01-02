@@ -23,6 +23,7 @@ pub struct MediaData {
     pub people: Vec<Person>,
     pub tags: Vec<Tag>,
     pub categories: Vec<Category>,
+    pub files: Vec<File>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

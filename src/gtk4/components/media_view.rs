@@ -51,41 +51,41 @@ impl MediaView {
             .object("media")
             .expect("Couldn't find 'media' in media_view.ui");
 
-        match media.media_type_id {
-            Some(media_type) => {
-                let content_view = match media_type {
-                    MediaType::Image => ImageView::from_media(&media, &fs).root,
-                    MediaType::Video => VideoView::from_media(&media, &fs).root,
-                    MediaType::Set => unimplemented!()
-                };
 
-                media_view.prepend(&content_view);
+        let Some(media_type) = media.media_type_id else {
+            unreachable!()
+        };
 
-                let adjustment = media_scroll_layout.vadjustment();
+        let content_view = match media_type {
+            MediaType::Image => ImageView::from_media(&media, &fs).root,
+            MediaType::Video => VideoView::from_media(&media, &fs).root,
+            MediaType::Set => unimplemented!()
+        };
 
-                adjustment.connect_page_size_notify({
-                    move |adjustment| {
-                        let height = (adjustment.page_size() * 0.85).round() as i32;
+        media_view.prepend(&content_view);
 
-                        if height <= 0 || content_view.height_request() == height {
-                            return;
-                        }
+        let adjustment = media_scroll_layout.vadjustment();
 
-                        glib::idle_add_local_once({
-                            let content_view = content_view.clone();
-                            let media_scroll_layout = media_scroll_layout.clone();
-                            move || {
-                                content_view.set_height_request(height);
+        adjustment.connect_page_size_notify({
+            move |adjustment| {
+                let height = (adjustment.page_size() * 0.85).round() as i32;
 
-                                content_view.queue_resize();
-                                media_scroll_layout.queue_resize();
-                            }
-                        });
+                if height <= 0 || content_view.height_request() == height {
+                    return;
+                }
+
+                glib::idle_add_local_once({
+                    let content_view = content_view.clone();
+                    let media_scroll_layout = media_scroll_layout.clone();
+                    move || {
+                        content_view.set_height_request(height);
+
+                        content_view.queue_resize();
+                        media_scroll_layout.queue_resize();
                     }
                 });
             }
-            None => {}
-        }
+        });
 
         let title: EditableLabel = builder
             .object("title")
@@ -201,7 +201,6 @@ impl MediaView {
 
         match db.borrow().get_all_media_data(media.id) {
             Ok(Some(media_data)) => {
-
                 let button = Button::with_label("+");
                 button.add_css_class("media_tag");
                 button.set_action_name(Some("container.popup_open"));
